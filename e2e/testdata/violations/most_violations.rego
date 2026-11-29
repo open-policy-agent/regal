@@ -134,6 +134,7 @@ rule_assigns_default := false if {
 
 ### Idiomatic ###
 
+# regal ignore: unused-ignore-directive
 custom_has_key_construct(map, key) if {
 	_ = map[key]
 }

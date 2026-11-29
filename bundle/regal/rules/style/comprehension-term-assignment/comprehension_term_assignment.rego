@@ -30,6 +30,8 @@ report contains violation if {
 
 	some expr in comp.body
 
+	not expr.with
+
 	[lhs, rhs] := ast.assignment_terms(expr.terms)
 
 	lhs.type == comp.term.type

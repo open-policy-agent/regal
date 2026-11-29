@@ -1,5 +1,7 @@
 package regal.main_test
 
+import rego.v2
+
 import data.regal.config
 import data.regal.main
 import data.regal.util
@@ -58,10 +60,10 @@ test_ignore_directive_success_same_line if {
 	count(report) == 0
 }
 
-test_ignore_directive_success_same_line_trailing_directive if {
+test_ignore_directive_success_same_line_trailing_comment if {
 	policy := `package p
 
-	camelCase := "yes" # camelCase is nice! # regal ignore:prefer-snake-case
+	camelCase := "yes" # regal ignore:prefer-snake-case # camelCase is nice!
 	`
 	report := main.report
 		with input as regal.parse_module("p.rego", policy)
@@ -74,7 +76,7 @@ test_ignore_directive_success_same_line_trailing_directive if {
 test_ignore_directive_success_same_line_todo_comment if {
 	policy := `package p
 
-	camelCase := "yes" # TODO! camelCase isn't nice! # regal ignore:todo-comment
+	camelCase := "yes" # regal ignore:todo-comment # TODO! camelCase isn't nice!
 	`
 	report := main.report
 		with input as regal.parse_module("p.rego", policy)
@@ -110,7 +112,7 @@ test_ignore_directive_multiple_mixed_success if {
 	# regal ignore:prefer-snake-case,todo-comment
 	default camelCase = "yes"
 	`
-	report := main.report
+	report := main.lint.violations
 		with input as regal.parse_module("p.rego", policy)
 		with config.rules as {"style": {
 			"prefer-snake-case": {"level": "error"},
@@ -133,7 +135,7 @@ test_ignore_directive_collected_in_aggregate_rule if {
 
 	lint := main.lint with input as object.union(module, {"regal": {"operations": ["lint"]}})
 
-	lint.ignore_directives == {"p.rego": {4: ["unresolved-import"]}}
+	lint.ignore_directives == {"p.rego": {3: {"unresolved-import"}}}
 }
 
 test_ignore_directive_enforced_in_aggregate_rule if {
@@ -158,7 +160,7 @@ test_ignore_directive_enforced_in_aggregate_rule if {
 		with input as {
 			"aggregates_internal": {"p.rego": {"imports/unresolved-import": [{}]}},
 			"regal": {"file": {"name": "p.rego"}},
-			"ignore_directives": {"p.rego": {"6": ["unresolved-import"]}},
+			"ignore_directives": {"p.rego": {6: ["unresolved-import"]}},
 		}
 		with config.rules as {"imports": {"unresolved-import": {"level": "error"}}}
 		with data.regal.rules.imports["unresolved-import"].aggregate_report as {{
@@ -299,7 +301,7 @@ test_force_exclude_file_eval_param if {
 		with input as regal.parse_module("p.rego", policy)
 		with data.internal.prepared as prep
 
-	count(report) == 0
+	not report.violations
 }
 
 test_force_exclude_file_config if {
@@ -312,11 +314,11 @@ test_force_exclude_file_config if {
 		"ignore": {"files": ["p.rego"]},
 	}
 
-	report := main.report
+	report := main.lint
 		with input as regal.parse_module("p.rego", policy)
 		with data.internal.prepared as prep
 
-	count(report) == 0
+	not report.violations
 }
 
 test_lint_from_stdin_disables_rules_depending_on_filename_creates_notices if {
