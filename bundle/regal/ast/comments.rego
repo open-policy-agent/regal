@@ -24,11 +24,11 @@ comments_decoded := [decoded |
 # METADATA
 # description: |
 #   an array of partitions, i.e. arrays containing all comments grouped by their "blocks"
-comments["blocks"] := comment_blocks(comments_decoded)
+comments.blocks := comment_blocks(comments_decoded)
 
 # METADATA
 # description: set of all the standard metadata attribute names, as provided by OPA
-comments["metadata_attributes"] := {
+comments.metadata_attributes := {
 	"scope",
 	"title",
 	"description",
@@ -44,7 +44,7 @@ comments["metadata_attributes"] := {
 
 # METADATA
 # description: true if comment matches a metadata annotation attribute
-comments["annotation_match"](str) if regex.match(
+comments.annotation_match(str) if regex.match(
 	`^#?\s*(scope|title|description|labels|related_resources|authors|organizations|schemas|entrypoint|custom|compile)\s*:`,
 	str,
 )
@@ -53,14 +53,15 @@ comments["annotation_match"](str) if regex.match(
 # description: |
 #   map of all ignore directive comments, like ("# regal ignore:line-length")
 #   found in input AST, indexed by the row they're at
-ignore_directives[row] := rules if {
+ignore_directives[location.row] contains rule if {
 	some location in comments_decoded
 
-	contains(location.text, "regal ignore:")
+	regex.match(`^#+\s+regal ignore:`, location.text)
 
-	row := location.row + 1
+	directives := regex.replace(location.text, `^.*regal ignore:\s*(\S+)`, "$1")
+	no_comment := trim_space(substring(directives, 0, indexof(directives, "#")))
 
-	rules := regex.split(`,\s*`, trim_space(regex.replace(location.text, `^.*regal ignore:\s*(\S+)`, "$1")))
+	some rule in regex.split(`,\s*`, no_comment)
 }
 
 # METADATA

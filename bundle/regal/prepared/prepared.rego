@@ -5,18 +5,19 @@
 #   here, with the notable exception of input files to lint
 package regal.prepared
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.config
+import data.regal.ignored
 import data.regal.notices as ext_notices
 
 # METADATA
 # description: rules determined to run after accounting for configuration settings and overrides
 prepare.rules_to_run[category] contains title if {
-	some category, title
-	config.rules[category][title]
+	some category, titles in data.internal.rules
+	some title in titles
 
-	not config.ignored_rule(category, title)
+	not ignored.rule(category, title)
 }
 
 # METADATA

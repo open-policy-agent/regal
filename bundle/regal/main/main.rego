@@ -13,8 +13,11 @@
 #   scope of a single file
 package regal.main
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
+import data.regal.ignored
 import data.regal.notices
 import data.regal.prepared
 
@@ -37,19 +40,31 @@ lint.notices contains notice if {
 
 # METADATA
 # description: map of all ignore directives encountered when linting
-lint.ignore_directives[input.regal.file.name] := ast.ignore_directives if "lint" in input.regal.operations
+lint.ignore_directives[input.regal.file.name] := ast.ignore_directives if {
+	"lint" in input.regal.operations
+	ast.ignore_directives != {}
+}
 
 # METADATA
 # description: all violations from non-aggregate rules
-lint.violations := report if "lint" in input.regal.operations
+lint.violations := report if {
+	not _globally_ignored
+	"lint" in input.regal.operations
+}
 
 # METADATA
-# description: map of all aggregated data from aggregate rules, keyed by category/title
-lint.aggregates := aggregate if "collect" in input.regal.operations
+# description: map of all aggregated data from aggregate rules, keyed by filename
+lint.aggregates := aggregate if {
+	not _globally_ignored
+	"collect" in input.regal.operations
+}
 
 # METADATA
 # description: all violations from aggregate rules
-lint.aggregate.violations := aggregate_report if "aggregate" in input.regal.operations
+lint.aggregate.violations := aggregate_report if {
+	not _globally_ignored
+	"aggregate" in input.regal.operations
+}
 
 # METADATA
 # description: prepared state for linting, after Rego preparation step
@@ -80,35 +95,36 @@ report contains violation if {
 	}
 }
 
-# Check bundled rules
 report contains violation if {
+	some violation in _all_violations
+
+	not ignored.by_directive(violation)
+}
+
+# Check bundled rules
+_all_violations contains violation if {
 	some category, title
 	_rules_to_run[category][title]
 
-	object.get(prepared.notices, [category, title], set()) == set()
-	some violation in data.regal.rules[category][title].report
+	not prepared.notices[category][title]
 
-	not _ignored(violation, ast.ignore_directives)
+	some violation in data.regal.rules[category][title].report
 }
 
 # Check custom rules
-report contains violation if {
-	not _globally_ignored
-
-	file_name_relative_to_root := trim_prefix(input.regal.file.name, concat("", [config.path_prefix, "/"]))
-
+_all_violations contains violation if {
 	some category, title
 	violation := data.custom.regal.rules[category][title].report[_]
 
-	not config.ignored_rule(category, title)
-	not config.excluded_file(category, title, file_name_relative_to_root)
-	not _ignored(violation, ast.ignore_directives)
+	not ignored.rule(category, title)
+	not ignored.file(category, title, _filename_relative_to_root)
 }
 
-_filename_relative_to_root := trim_prefix(input.regal.file.name, "/") if config.path_prefix == "/"
-_filename_relative_to_root := trim_prefix(input.regal.file.name, concat("", [config.path_prefix, "/"])) if {
-	config.path_prefix != "/"
-}
+default _path_prefix := "/"
+
+_path_prefix := concat("", [config.path_prefix, "/"]) if config.path_prefix != "/"
+
+_filename_relative_to_root := trim_prefix(input.regal.file.name, _path_prefix)
 
 _globally_ignored if {
 	some compiled in data.internal.prepared.ignore_patterns.global
@@ -116,20 +132,8 @@ _globally_ignored if {
 }
 
 _rules_to_run[category] contains title if {
-	not _globally_ignored
-
 	some category, title
 	prepared.rules_to_run[category][title]
 
-	not config.excluded_file(category, title, _filename_relative_to_root)
-}
-
-_ignored(violation, directives) if {
-	ignored_rules := directives[violation.location.row]
-	violation.title in ignored_rules
-}
-
-_ignored(violation, directives) if {
-	ignored_rules := directives[violation.location.row + 1]
-	violation.title in ignored_rules
+	not ignored.file(category, title, _filename_relative_to_root)
 }

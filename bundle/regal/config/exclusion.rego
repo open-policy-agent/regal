@@ -2,18 +2,6 @@ package regal.config
 
 # METADATA
 # description: |
-#   determines if file should be excluded, either because of an override,
-#   or because the specific rule configuration excludes it
-#
-#   imitates .gitignore pattern matching as best it can
-#   ref: https://git-scm.com/docs/gitignore#_pattern_format
-excluded_file(category, title, file) if {
-	some compiled in data.internal.prepared.ignore_patterns.files[category][title]
-	glob.match(compiled, ["/"], file)
-}
-
-# METADATA
-# description: |
 #   pattern_compiler transforms a glob pattern into a set of glob
 #   patterns to make the combined set behave as .gitignore
 patterns_compiler(patterns) := {_middle_doublestar(compiled) |

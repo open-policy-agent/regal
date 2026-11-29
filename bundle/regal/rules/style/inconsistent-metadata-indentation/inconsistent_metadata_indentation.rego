@@ -13,7 +13,7 @@ import data.regal.result
 # description: reports metadata blocks whose multi-line strings are indented differently than the configured step
 report contains violation if {
 	some block in ast.comments.blocks
-	regex.match(`^#\s*METADATA\s*$`, block[0].text)
+	block[0].row < block[0].end.row
 
 	# One violation per block, at the first line that deviates.
 	deviating := sort([row | some [row, step] in scalar_lines(block); step != expected_step])
@@ -28,7 +28,7 @@ report contains violation if {
 # description: reports metadata blocks whose array items are indented differently than the configured step
 report contains violation if {
 	some block in ast.comments.blocks
-	regex.match(`^#\s*METADATA\s*$`, block[0].text)
+	block[0].row < block[0].end.row
 
 	# One violation per block, at the first item that deviates.
 	deviating := sort([row | some [row, step] in array_items(block); step != expected_array_step])

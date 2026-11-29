@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/comprehension-term-assignment
 package regal.rules.style["comprehension-term-assignment"]
 
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.result
@@ -29,6 +29,8 @@ report contains violation if {
 	comp.term.type == "var"
 
 	some expr in comp.body
+
+	not expr.with
 
 	[lhs, rhs] := ast.assignment_terms(expr.terms)
 

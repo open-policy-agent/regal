@@ -33,10 +33,6 @@ has_duplicates(arr, item) if count([1 |
 all_paths(arr) := [array.slice(arr, 0, n) | some n in numbers.range(1, count(arr))]
 
 # METADATA
-# description: attempts to turn any key in provided object into numeric form
-keys_to_numbers(obj) := {to_number(key): val | some key, val in obj}
-
-# METADATA
 # description: returns a substring cut off at stop_str, or the whole string if not found
 substring_to(text, start, stop_str) := substring(text, start, indexof(text, stop_str))
 
