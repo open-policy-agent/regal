@@ -113,8 +113,7 @@ Or using curl (if available):
 curl -L -o regal.exe https://github.com/open-policy-agent/regal/releases/latest/download/regal_Windows_x86_64.exe
 ```
 
-On Windows on ARM, download `regal_Windows_arm64.exe` instead. Windows arm64 builds are not tested in CI and have
-limited support.
+On Windows on ARM, download `regal_Windows_arm64.exe` instead.
 
 Add the Regal binary to your PATH by creating a Tools directory for it:
 

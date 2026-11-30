@@ -114,8 +114,6 @@ chmod 755 ./regal
 
 **Windows (arm64)**
 
-Windows arm64 builds are not tested in CI and have limited support.
-
 ```powershell
 Invoke-WebRequest -Uri "https://github.com/open-policy-agent/regal/releases/latest/download/regal_Windows_arm64.exe" -OutFile "regal.exe"
 ```
