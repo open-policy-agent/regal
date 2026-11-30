@@ -13,9 +13,6 @@ builds:
     goarch:
       - amd64
       - arm64
-    ignore:
-      - goos: windows
-        goarch: arm64
     tags:
       - regal_standalone
       - regal_enable_novelty
