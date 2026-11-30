@@ -68,8 +68,15 @@ jobs:
   # Windows runs only the Go tests for now. The rq tool, used by the full build
   # pipeline above, has issues on Windows. We can revisit this once those are fixed.
   test-windows:
-    name: Windows
-    runs-on: windows-latest
+    name: ${{ matrix.os.name }}
+    strategy:
+      matrix:
+        os:
+          - runner: windows-latest
+            name: Windows
+          - runner: windows-11-arm
+            name: Windows arm64
+    runs-on: ${{ matrix.os.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0

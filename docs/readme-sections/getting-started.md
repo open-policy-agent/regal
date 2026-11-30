@@ -40,6 +40,12 @@ curl -L -o regal "https://github.com/open-policy-agent/regal/releases/latest/dow
 chmod 755 ./regal
 ```
 
+**Windows (arm64)**
+
+```powershell
+Invoke-WebRequest -Uri "https://github.com/open-policy-agent/regal/releases/latest/download/regal_Windows_arm64.exe" -OutFile "regal.exe"
+```
+
 **Docker**
 
 ```shell
