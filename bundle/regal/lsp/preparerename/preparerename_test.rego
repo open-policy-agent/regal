@@ -1,5 +1,7 @@
 package regal.lsp.preparerename_test
 
+import rego.v2
+
 import data.regal.lsp.preparerename
 
 test_preparerename_arg if {

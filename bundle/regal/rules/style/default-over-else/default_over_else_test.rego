@@ -1,5 +1,7 @@
 package regal.rules.style["default-over-else_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 

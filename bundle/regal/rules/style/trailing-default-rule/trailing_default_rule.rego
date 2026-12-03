@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/trailing-default-rule
 package regal.rules.style["trailing-default-rule"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/import-shadows-import
 package regal.rules.imports["import-shadows-import"]
 
+import rego.v2
+
 import data.regal.capabilities
 import data.regal.result
 

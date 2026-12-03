@@ -12,6 +12,8 @@
 #   `input.request.method, and so on
 package regal.lsp.completion.providers.inputdotjson
 
+import rego.v2
+
 import data.regal.lsp.completion.kind
 import data.regal.lsp.location
 

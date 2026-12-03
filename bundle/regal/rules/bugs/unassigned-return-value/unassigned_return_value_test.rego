@@ -1,5 +1,7 @@
 package regal.rules.bugs["unassigned-return-value_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.config

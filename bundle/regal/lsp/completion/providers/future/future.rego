@@ -5,6 +5,8 @@
 #   that any are found in the determined capabilities
 package regal.lsp.completion.providers.future
 
+import rego.v2
+
 import data.regal.lsp.completion.kind
 import data.regal.lsp.location
 

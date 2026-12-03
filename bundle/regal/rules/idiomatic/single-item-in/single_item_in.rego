@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/single-item-in
 package regal.rules.idiomatic["single-item-in"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

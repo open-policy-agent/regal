@@ -142,7 +142,7 @@ func RegalIsFormatted(_ rego.BuiltinContext, operands []*ast.Term, iter func(*as
 		return err
 	}
 
-	regoVersion := ast.RegoV1
+	regoVersion := ast.DefaultRegoVersion
 	if rast.GetString(optionsObj, "rego_version") == "v0" {
 		regoVersion = ast.RegoV0
 	}

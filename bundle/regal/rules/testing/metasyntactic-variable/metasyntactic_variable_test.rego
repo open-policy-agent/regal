@@ -1,5 +1,7 @@
 package regal.rules.testing["metasyntactic-variable_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.testing["metasyntactic-variable"] as rule

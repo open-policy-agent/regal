@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["ambiguous-scope_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["ambiguous-scope"] as rule

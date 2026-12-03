@@ -6,6 +6,8 @@
 #   - input.params: schema.regal.lsp.textdocument
 package regal.lsp.semantictokens.vars.imports
 
+import rego.v2
+
 import data.regal.util
 
 # METADATA

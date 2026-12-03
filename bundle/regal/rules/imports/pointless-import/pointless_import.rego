@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/pointless-import
 package regal.rules.imports["pointless-import"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

@@ -5,6 +5,8 @@
 #   - input.params: schema.regal.lsp.signaturehelp
 package regal.lsp.signaturehelp
 
+import rego.v2
+
 # METADATA
 # entrypoint: true
 result["response"] := signature

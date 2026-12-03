@@ -7,6 +7,8 @@
 #   - input.params:         schema.regal.lsp.textdocumentposition
 package regal.lsp.preparerename
 
+import rego.v2
+
 import data.regal.lsp.util.range
 import data.regal.lsp.util.references
 

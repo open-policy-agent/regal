@@ -1,5 +1,7 @@
 package regal.rules.style["trailing-default-rule_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.style["trailing-default-rule"] as rule

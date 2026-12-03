@@ -62,7 +62,7 @@ func TestLintFileFromStdin(t *testing.T) {
 	var rep report.Report
 
 	regal("lint", "-f", "json", "-").
-		stdinFrom(strings.NewReader("package p\n\nallow = true")).
+		stdinFrom(strings.NewReader("package p\n\nimport rego.v2\n\nallow = true")).
 		expectExitCode(3).
 		expectStdout(unmarshalsTo(&rep)).
 		verify(t)
@@ -267,7 +267,7 @@ func TestLintRuleNamingConventionFromCustomCategory(t *testing.T) {
 }
 
 func TestAggregatesAreCollectedAndUsed(t *testing.T) {
-	t.Run("two policies — no violations expected", func(t *testing.T) {
+	t.Run("two policies - no violations expected", func(t *testing.T) {
 		regal("lint", "--format", "json", "--config-file", cwd("e2e_conf.yaml"), "--disable=unresolved-reference",
 			cwd("testdata/aggregates/custom/regal/rules/testcase/aggregates/custom_rules_using_aggregates.rego"),
 			cwd("testdata/aggregates/two_policies")).
@@ -275,7 +275,7 @@ func TestAggregatesAreCollectedAndUsed(t *testing.T) {
 			verify(t)
 	})
 
-	t.Run("single policy — no aggregate violations expected", func(t *testing.T) {
+	t.Run("single policy - no aggregate violations expected", func(t *testing.T) {
 		regal("lint", "--format", "json", "--rules",
 			cwd("testdata/aggregates/custom/regal/rules/testcase/aggregates/custom_rules_using_aggregates.rego"),
 			cwd("testdata/aggregates/two_policies/policy_1.rego")).
@@ -364,7 +364,6 @@ func TestTestRegalTestWithVarValues(t *testing.T) {
 		).
 		verify(t)
 }
-
 
 // Both of the template creating tests are skipped on Windows for the time being,
 // as the "regal test" command fails with a "no such file or directory" error, even

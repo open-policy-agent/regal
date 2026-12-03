@@ -1,5 +1,7 @@
 package regal.rules.style["prefer-some-in-iteration_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.config

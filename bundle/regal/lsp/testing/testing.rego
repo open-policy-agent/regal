@@ -2,6 +2,8 @@
 # description: Package testing provides test helpers for the language server policies
 package regal.lsp.testing
 
+import rego.v2
+
 # METADATA
 # description: |
 #   input and parsed module for a snippet, where the cursor is on the character before the "@" in the

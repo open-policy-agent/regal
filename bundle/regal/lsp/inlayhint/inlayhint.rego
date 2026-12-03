@@ -8,6 +8,8 @@
 #   - input.params: schema.regal.lsp.inlayhint
 package regal.lsp.inlayhint
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.util
 

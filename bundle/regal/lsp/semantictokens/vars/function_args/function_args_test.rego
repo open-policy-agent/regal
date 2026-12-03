@@ -1,5 +1,7 @@
 package regal.lsp.semantictokens.vars.function_args_test
 
+import rego.v2
+
 import data.regal.lsp.semantictokens.vars.function_args
 
 test_function_args_with_declarations_and_references if {

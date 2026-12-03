@@ -1,5 +1,7 @@
 package regal.rules.style["opa-fmt_test"]
 
+import rego.v2
+
 import data.regal.rules.style["opa-fmt"] as rule
 
 test_fail_not_formatted if {

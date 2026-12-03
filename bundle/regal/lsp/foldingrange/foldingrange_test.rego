@@ -1,5 +1,7 @@
 package regal.lsp.foldingrange_test
 
+import rego.v2
+
 import data.regal.lsp.foldingrange
 
 comment_blocks_module := regal.parse_module("p.rego", `

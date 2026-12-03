@@ -1,5 +1,7 @@
 package regal.lsp.selectionrange_test
 
+import rego.v2
+
 import data.regal.lsp.selectionrange
 
 test_selection_range_no_position if {

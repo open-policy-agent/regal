@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/if-empty-object
 package regal.rules.bugs["if-empty-object"]
 
+import rego.v2
+
 import data.regal.capabilities
 import data.regal.result
 

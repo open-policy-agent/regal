@@ -1,5 +1,7 @@
 package regal.rules.style["avoid-get-and-list-prefix_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.style["avoid-get-and-list-prefix"] as rule

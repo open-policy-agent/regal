@@ -25,7 +25,6 @@ func TestLanguageServerSingleFile(t *testing.T) {
 
 	mainRegoContents := `package main
 
-import rego.v1
 allow = true
 `
 
@@ -35,6 +34,9 @@ allow = true
 rules:
   idiomatic:
     directory-package-mismatch:
+      level: ignore
+  imports:
+    use-rego-v2:
       level: ignore`,
 	}
 
@@ -66,6 +68,7 @@ rules:
 	// no response to the call is expected
 	notifyDocumentChange(t, connClient, mainRegoURI, `package main
 import rego.v1
+
 allow := true
 `)
 
@@ -82,6 +85,9 @@ rules:
       level: ignore
   style:
     opa-fmt:
+      level: ignore
+  imports:
+    use-rego-v2:
       level: ignore
 `
 

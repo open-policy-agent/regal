@@ -1,5 +1,7 @@
 package regal.rules.bugs["impossible-not_test"]
 
+import rego.v2
+
 import data.regal.util
 
 import data.regal.rules.bugs["impossible-not"] as rule

@@ -1,5 +1,7 @@
 package regal.ast_test
 
+import rego.v2
+
 import data.regal.ast
 
 test_find_some_decl_names_in_scope if {

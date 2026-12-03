@@ -13,6 +13,8 @@
 #   - input.params: schema.regal.lsp.textdocument
 package regal.lsp.semantictokens
 
+import rego.v2
+
 import data.regal.lsp.semantictokens.vars.comprehensions
 import data.regal.lsp.semantictokens.vars.every_expr
 import data.regal.lsp.semantictokens.vars.function_args

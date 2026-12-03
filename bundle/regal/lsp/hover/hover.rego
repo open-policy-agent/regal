@@ -9,6 +9,8 @@
 # scope: subpackages
 package regal.lsp.hover
 
+import rego.v2
+
 import data.regal.util
 
 import data.regal.lsp.location

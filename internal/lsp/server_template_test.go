@@ -258,7 +258,7 @@ func TestTemplateWorkerSkipsDidOpenWhenTemplating(t *testing.T) {
 	}
 
 	// Now didOpen should work normally
-	newContent := "package foo.bar\n\nimport rego.v1\n"
+	newContent := "package foo.bar\n\nimport rego.v2\n"
 	openParams := types.DidOpenTextDocumentParams{
 		TextDocument: types.TextDocumentItem{URI: newFileURI, LanguageID: "rego", Version: 2, Text: newContent},
 	}

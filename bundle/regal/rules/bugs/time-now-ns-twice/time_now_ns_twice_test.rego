@@ -1,5 +1,7 @@
 package regal.rules.bugs["time-now-ns-twice_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.bugs["time-now-ns-twice"] as rule

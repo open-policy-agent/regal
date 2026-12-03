@@ -1,5 +1,7 @@
 package regal.rules.testing["todo-test_test"]
 
+import rego.v2
+
 import data.regal.rules.testing["todo-test"] as rule
 
 test_fail_todo_test if {

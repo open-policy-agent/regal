@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/invalid-regexp
 package regal.rules.bugs["invalid-regexp"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

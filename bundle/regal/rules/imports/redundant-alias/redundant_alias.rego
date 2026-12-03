@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/redundant-alias
 package regal.rules.imports["redundant-alias"]
 
+import rego.v2
+
 import data.regal.result
 
 report contains violation if {

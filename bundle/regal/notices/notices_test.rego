@@ -1,5 +1,7 @@
 package regal.notices_test
 
+import rego.v2
+
 import data.regal.notices
 
 test_promoted_notices_with_level_error if {

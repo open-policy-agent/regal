@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/internal-entrypoint
 package regal.rules.bugs["internal-entrypoint"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

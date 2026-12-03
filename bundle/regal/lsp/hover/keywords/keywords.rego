@@ -4,6 +4,8 @@
 #   - input.params: schema.regal.lsp.textdocument
 package regal.lsp.hover.keywords
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.util
 

@@ -1,5 +1,7 @@
 package regal.config
 
+import rego.v2
+
 # METADATA
 # description: |
 #   pattern_compiler transforms a glob pattern into a set of glob

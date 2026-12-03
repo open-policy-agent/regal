@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/not-equals-in-loop
 package regal.rules.bugs["not-equals-in-loop"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

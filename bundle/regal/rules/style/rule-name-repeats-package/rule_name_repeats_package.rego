@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/rule-name-repeats-package
 package regal.rules.style["rule-name-repeats-package"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 import data.regal.util

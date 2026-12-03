@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/custom-has-key-construct
 package regal.rules.idiomatic["custom-has-key-construct"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.result
