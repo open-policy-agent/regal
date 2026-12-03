@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["custom-in-construct_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["custom-in-construct"] as rule

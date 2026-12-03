@@ -1,5 +1,7 @@
 package regal.lsp.semantictokens_test
 
+import rego.v2
+
 import data.regal.lsp.semantictokens
 
 test_result if {

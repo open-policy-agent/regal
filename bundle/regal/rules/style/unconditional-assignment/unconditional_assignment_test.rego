@@ -1,5 +1,7 @@
 package regal.rules.style["unconditional-assignment_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.rules.style["unconditional-assignment"] as rule
 

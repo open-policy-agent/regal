@@ -2,6 +2,8 @@
 # description: Completion resolver for built-in function documentation
 package regal.lsp.completion.resolvers.builtins
 
+import rego.v2
+
 import data.regal.lsp.template
 
 # METADATA

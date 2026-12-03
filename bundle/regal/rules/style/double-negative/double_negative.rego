@@ -7,6 +7,8 @@
 #   - input: schema.regal.ast
 package regal.rules.style["double-negative"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

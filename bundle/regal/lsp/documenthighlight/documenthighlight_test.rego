@@ -1,5 +1,7 @@
 package regal.lsp.documenthighlight_test
 
+import rego.v2
+
 import data.regal.lsp.documenthighlight
 
 test_metadata_header_highlight if {

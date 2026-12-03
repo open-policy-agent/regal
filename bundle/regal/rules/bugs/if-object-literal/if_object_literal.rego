@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/if-object-literal
 package regal.rules.bugs["if-object-literal"]
 
+import rego.v2
+
 import data.regal.capabilities
 import data.regal.result
 

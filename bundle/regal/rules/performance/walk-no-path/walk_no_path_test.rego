@@ -1,5 +1,7 @@
 package regal.rules.performance["walk-no-path_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.performance["walk-no-path"] as rule

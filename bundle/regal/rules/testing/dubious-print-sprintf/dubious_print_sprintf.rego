@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/testing/dubious-print-sprintf
 package regal.rules.testing["dubious-print-sprintf"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

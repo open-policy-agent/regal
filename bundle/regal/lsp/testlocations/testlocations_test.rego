@@ -1,5 +1,7 @@
 package regal.lsp.testlocations_test
 
+import rego.v2
+
 import data.regal.lsp.testlocations
 
 test_multiple_test_rules if {

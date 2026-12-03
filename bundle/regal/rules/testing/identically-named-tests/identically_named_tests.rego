@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/testing/identically-named-tests
 package regal.rules.testing["identically-named-tests"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

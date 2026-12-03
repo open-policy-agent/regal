@@ -1,5 +1,7 @@
 package regal.lsp.linkededitingrange_test
 
+import rego.v2
+
 import data.regal.lsp.linkededitingrange
 
 test_linked_editing_range_function_arg if {

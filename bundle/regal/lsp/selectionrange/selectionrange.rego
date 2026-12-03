@@ -7,6 +7,8 @@
 #   - input.params: schema.regal.lsp.selectionrange
 package regal.lsp.selectionrange
 
+import rego.v2
+
 import data.regal.util
 
 import data.regal.lsp.util.find

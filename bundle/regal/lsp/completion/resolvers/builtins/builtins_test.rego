@@ -1,5 +1,7 @@
 package regal.lsp.completion.resolvers.builtins_test
 
+import rego.v2
+
 import data.regal.lsp.completion.resolvers.builtins
 
 test_resolve_builtin_documentation if {

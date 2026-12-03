@@ -1,5 +1,7 @@
 package regal.rules.bugs["zero-arity-function_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.bugs["zero-arity-function"] as rule

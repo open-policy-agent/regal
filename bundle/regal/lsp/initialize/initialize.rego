@@ -10,6 +10,8 @@
 # scope: subpackages
 package regal.lsp.initialize
 
+import rego.v2
+
 # METADATA
 # entrypoint: true
 result.response.serverInfo := _serverInfo

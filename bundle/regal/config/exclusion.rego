@@ -1,5 +1,7 @@
 package regal.config
 
+import rego.v2
+
 # METADATA
 # description: |
 #   determines if file should be excluded, either because of an override,

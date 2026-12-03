@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/use-strings-count
 package regal.rules.idiomatic["use-strings-count"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.result

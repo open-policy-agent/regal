@@ -1,13 +1,10 @@
-features:
-  remote:
-    check-version: true
 rules:
   bugs:
     annotation-without-metadata:
       level: error
     argument-always-wildcard:
-      except-function-name-pattern: ^mock_
       level: error
+      except-function-name-pattern: ^mock_
     constant-condition:
       level: error
     deprecated-builtin:
@@ -59,8 +56,8 @@ rules:
     unused-output-variable:
       level: error
     var-shadows-builtin:
-      except-names: []
       level: error
+      except-names: []
     zero-arity-function:
       level: ignore
   custom:
@@ -69,8 +66,8 @@ rules:
     disallow-rego-v1:
       level: ignore
     forbidden-function-call:
-      forbidden-functions: []
       level: ignore
+      forbidden-functions: []
     missing-metadata:
       level: ignore
       ignore:
@@ -95,8 +92,8 @@ rules:
     custom-in-construct:
       level: error
     directory-package-mismatch:
-      exclude-test-suffix: true
       level: error
+      exclude-test-suffix: true
     equals-pattern-matching:
       level: error
     in-wildcard-key:
@@ -161,11 +158,13 @@ rules:
     unresolved-import:
       level: error
     unresolved-reference:
+      level: error
       excepted_export_patterns:
         - "**.test_*"
-      level: error
     use-rego-v1:
       level: error
+    use-rego-v2:
+      level: ignore # optional for now
   performance:
     defer-assignment:
       level: error
@@ -200,13 +199,13 @@ rules:
       level: error
       max-file-length: 500
     function-arg-return:
+      level: error
       except-functions:
         - walk
-      level: error
     inconsistent-metadata-indentation:
+      level: error
       array-indent-num-spaces: 2
       indent-num-spaces: 2
-      level: error
     line-length:
       level: error
       max-line-length: 120
@@ -224,13 +223,13 @@ rules:
     prefer-snake-case:
       level: error
     prefer-some-in-iteration:
+      level: error
       ignore-if-sub-attribute: true
       ignore-nesting-level: 2
-      level: error
     rule-length:
+      level: error
       count-comments: false
       except-empty-body: true
-      level: error
       max-rule-length: 30
       max-test-rule-length: 60
     rule-name-repeats-package:
@@ -262,3 +261,6 @@ rules:
       level: error
     todo-test:
       level: error
+features:
+  remote:
+    check-version: true

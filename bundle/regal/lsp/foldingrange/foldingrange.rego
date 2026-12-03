@@ -9,6 +9,8 @@
 #   - input.params: schema.regal.lsp.textdocument
 package regal.lsp.foldingrange
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.lsp.client
 

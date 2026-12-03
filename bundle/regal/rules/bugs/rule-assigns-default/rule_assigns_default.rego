@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/rule-assigns-default
 package regal.rules.bugs["rule-assigns-default"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

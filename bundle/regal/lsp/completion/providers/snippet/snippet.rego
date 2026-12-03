@@ -8,6 +8,8 @@
 #     ref: https://code.visualstudio.com/docs/editor/userdefinedsnippets
 package regal.lsp.completion.providers.snippet
 
+import rego.v2
+
 import data.regal.lsp.completion.kind
 import data.regal.lsp.location
 

@@ -1,5 +1,7 @@
 package regal.ast_test
 
+import rego.v2
+
 import data.regal.ast
 
 test_imports_keyword_rego_v1[keyword] if {

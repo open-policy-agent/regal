@@ -1,5 +1,7 @@
 package regal.rules.performance["non-loop-expression_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.performance["non-loop-expression"] as rule

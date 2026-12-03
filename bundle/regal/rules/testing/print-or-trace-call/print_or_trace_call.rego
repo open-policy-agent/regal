@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/testing/print-or-trace-call
 package regal.rules.testing["print-or-trace-call"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 import data.regal.util

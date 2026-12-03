@@ -1,5 +1,7 @@
 package regal.result_test
 
+import rego.v2
+
 import data.regal.result
 
 test_no_related_resources_in_result_fail_on_custom_rule_unless_provided if {

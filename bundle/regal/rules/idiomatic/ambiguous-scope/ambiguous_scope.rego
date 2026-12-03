@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/ambiguous-scope
 package regal.rules.idiomatic["ambiguous-scope"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 import data.regal.util

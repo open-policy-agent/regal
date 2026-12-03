@@ -1,5 +1,7 @@
 package regal.lsp.util.references_test
 
+import rego.v2
+
 import data.regal.lsp.util.references
 
 test_rule_local_name_hides_the_rule_only_in_its_own_scope[scope] if {

@@ -1,5 +1,7 @@
 package regal.rules.style["rule-name-repeats-package_test"]
 
+import rego.v2
+
 import data.regal.rules.style["rule-name-repeats-package"] as rule
 
 base_result := {

@@ -2,6 +2,8 @@
 # description: Completion resolver for the 'input' keyword's documentation
 package regal.lsp.completion.resolvers.input
 
+import rego.v2
+
 # METADATA
 # description: provides documentation for the `input` keyword completion item
 resolve := object.union(input.params, {

@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/in-wildcard-key
 package regal.rules.idiomatic["in-wildcard-key"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

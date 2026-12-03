@@ -8,4 +8,4 @@
 #   y: 2
 package bug
 
-import rego.v1
+import rego.v2

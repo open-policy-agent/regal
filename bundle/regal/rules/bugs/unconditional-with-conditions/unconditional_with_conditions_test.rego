@@ -1,5 +1,7 @@
 package regal.rules.bugs["unconditional-with-conditions_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.bugs["unconditional-with-conditions"] as rule

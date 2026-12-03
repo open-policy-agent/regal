@@ -1,5 +1,7 @@
 package regal.rules.imports["redundant-data-import_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.imports["redundant-data-import"] as rule

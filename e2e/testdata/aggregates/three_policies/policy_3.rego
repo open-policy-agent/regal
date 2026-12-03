@@ -1,6 +1,6 @@
 package three_policies
 
-import rego.v1
+import rego.v2
 
 # METADATA
 # title: my_policy_3

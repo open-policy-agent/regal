@@ -1,5 +1,7 @@
 package regal.config_test
 
+import rego.v2
+
 import data.regal.config
 
 params(override) := object.union(

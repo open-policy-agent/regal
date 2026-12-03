@@ -1,5 +1,7 @@
 package regal.lsp.semantictokens.vars.every_expr_test
 
+import rego.v2
+
 import data.regal.lsp.semantictokens.vars.every_expr
 
 test_every_two_vars if {

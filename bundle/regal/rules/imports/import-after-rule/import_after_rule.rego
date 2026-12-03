@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/import-after-rule
 package regal.rules.imports["import-after-rule"]
 
+import rego.v2
+
 import data.regal.result
 import data.regal.util
 

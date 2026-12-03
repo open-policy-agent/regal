@@ -6,6 +6,8 @@
 #   - input.params.newName: {type: "string"}
 package regal.lsp.rename
 
+import rego.v2
+
 import data.regal.lsp.util.references
 
 # METADATA

@@ -2,7 +2,7 @@
 # title: three policies
 package three_policies
 
-import rego.v1
+import rego.v2
 
 # METADATA
 # entrypoint: true

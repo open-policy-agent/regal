@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["prefer-string-interpolation_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["prefer-string-interpolation"] as rule

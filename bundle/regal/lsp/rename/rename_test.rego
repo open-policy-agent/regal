@@ -1,5 +1,7 @@
 package regal.lsp.rename_test
 
+import rego.v2
+
 import data.regal.lsp.rename
 
 test_rename_arg_cross_file if {

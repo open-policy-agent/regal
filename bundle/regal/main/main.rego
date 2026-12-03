@@ -13,6 +13,8 @@
 #   scope of a single file
 package regal.main
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 import data.regal.notices

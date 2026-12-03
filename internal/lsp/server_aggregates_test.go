@@ -28,6 +28,9 @@ package bar
   idiomatic:
     directory-package-mismatch:
       level: ignore
+  imports:
+    use-rego-v2:
+      level: ignore
 `,
 	}
 

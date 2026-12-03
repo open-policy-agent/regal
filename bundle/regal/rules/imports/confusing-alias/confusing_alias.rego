@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/confusing-alias
 package regal.rules.imports["confusing-alias"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

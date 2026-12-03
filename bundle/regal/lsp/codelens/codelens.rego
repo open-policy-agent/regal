@@ -6,6 +6,8 @@
 #   - input.params: schema.regal.lsp.completion
 package regal.lsp.codelens
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 import data.regal.util

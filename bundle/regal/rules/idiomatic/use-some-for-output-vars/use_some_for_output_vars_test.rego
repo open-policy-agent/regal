@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["use-some-for-output-vars_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["use-some-for-output-vars"] as rule

@@ -1,5 +1,7 @@
 package regal.rules.imports["pointless-import_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.imports["pointless-import"] as rule

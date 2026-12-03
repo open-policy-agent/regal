@@ -1,5 +1,7 @@
 package regal.rules.bugs["not-equals-in-loop_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.rules.bugs["not-equals-in-loop"] as rule
 

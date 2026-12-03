@@ -1,5 +1,7 @@
 package regal.lsp.documentlink_test
 
+import rego.v2
+
 import data.regal.lsp.documentlink
 
 test_documentlink_ranges_in_inline_ignores if {

@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["no-defined-entrypoint_test"]
 
+import rego.v2
+
 import data.regal.rules.idiomatic["no-defined-entrypoint"] as rule
 
 test_aggregate_entrypoints if {

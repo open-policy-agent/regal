@@ -1,5 +1,7 @@
 package regal.lsp.semantictokens.vars.comprehensions_test
 
+import rego.v2
+
 import data.regal.lsp.semantictokens.vars.comprehensions
 
 test_array_comprehension if {

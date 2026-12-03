@@ -1,5 +1,7 @@
 package regal.rules.performance["defer-assignment_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.performance["defer-assignment"] as rule

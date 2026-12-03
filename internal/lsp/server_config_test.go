@@ -34,6 +34,9 @@ allow := true
   style:
     opa-fmt:
       level: error
+  imports:
+    use-rego-v2:
+      level: ignore
 `,
 	}
 
@@ -64,6 +67,9 @@ allow := true
       level: ignore
   style:
     opa-fmt:
+      level: ignore
+  imports:
+    use-rego-v2:
       level: ignore
 `
 

@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/custom/forbidden-function-call
 package regal.rules.custom["forbidden-function-call"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 import data.regal.result

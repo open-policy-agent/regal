@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/inconsistent-args
 package regal.rules.bugs["inconsistent-args"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

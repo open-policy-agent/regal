@@ -1,5 +1,7 @@
 package regal.rules.imports["confusing-alias_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.imports["confusing-alias"] as rule

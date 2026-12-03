@@ -1,5 +1,7 @@
 package regal.rules.custom["narrow-argument_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.custom["narrow-argument"] as rule

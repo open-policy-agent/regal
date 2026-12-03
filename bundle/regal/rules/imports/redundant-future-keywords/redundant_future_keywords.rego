@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/redundant-future-keywords
 package regal.rules.imports["redundant-future-keywords"]
 
+import rego.v2
+
 import data.regal.capabilities
 import data.regal.result
 

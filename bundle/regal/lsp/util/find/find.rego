@@ -4,6 +4,8 @@
 #   - input: schema.regal.lsp.common
 package regal.lsp.util.find
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.lsp.location
 import data.regal.lsp.util.range

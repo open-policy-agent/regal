@@ -1,5 +1,7 @@
 package regal.rules.performance["equals-over-count_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.performance["equals-over-count"] as rule

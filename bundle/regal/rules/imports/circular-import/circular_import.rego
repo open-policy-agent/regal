@@ -7,6 +7,8 @@
 #   - input: schema.regal.ast
 package regal.rules.imports["circular-import"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 import data.regal.util

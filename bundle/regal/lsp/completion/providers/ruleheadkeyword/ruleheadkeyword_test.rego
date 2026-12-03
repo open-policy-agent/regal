@@ -1,5 +1,7 @@
 package regal.lsp.completion.providers.ruleheadkeyword_test
 
+import rego.v2
+
 import data.regal.lsp.completion.providers.ruleheadkeyword as provider
 
 test_keyword_completion_after_rule_name_no_prefix[label] if {

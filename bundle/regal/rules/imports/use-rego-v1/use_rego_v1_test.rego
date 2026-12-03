@@ -1,7 +1,10 @@
 package regal.rules.imports["use-rego-v1_test"]
 
+import rego.v2
+
 import data.regal.capabilities
 import data.regal.config
+
 import data.regal.rules.imports["use-rego-v1"] as rule
 
 test_fail_missing_rego_v1_import if {

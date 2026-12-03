@@ -1,5 +1,7 @@
 package regal.main_test
 
+import rego.v2
+
 import data.regal.config
 import data.regal.main
 

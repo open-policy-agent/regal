@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/performance/equals-over-count
 package regal.rules.performance["equals-over-count"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

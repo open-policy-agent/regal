@@ -10,6 +10,8 @@
 #   - input: schema.regal.lsp.common
 package regal.lsp.initialized
 
+import rego.v2
+
 import data.regal.lsp.client
 
 # METADATA

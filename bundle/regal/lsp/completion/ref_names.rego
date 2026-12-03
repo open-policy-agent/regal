@@ -1,5 +1,7 @@
 package regal.lsp.completion
 
+import rego.v2
+
 import data.regal.ast
 
 # METADATA

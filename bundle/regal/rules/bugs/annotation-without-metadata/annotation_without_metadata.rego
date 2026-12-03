@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/annotation-without-metadata
 package regal.rules.bugs["annotation-without-metadata"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

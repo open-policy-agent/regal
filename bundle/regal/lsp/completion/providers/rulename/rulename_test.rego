@@ -1,5 +1,7 @@
 package regal.lsp.completion.providers.rulename_test
 
+import rego.v2
+
 import data.regal.lsp.completion.providers.rulename as provider
 
 test_rule_name_completion[title] if {

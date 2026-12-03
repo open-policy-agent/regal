@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/custom/disallow-rego-v1
 package regal.rules.custom["disallow-rego-v1"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

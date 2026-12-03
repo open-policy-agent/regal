@@ -1,5 +1,7 @@
 package regal.ast
 
+import rego.v2
+
 # METADATA
 # description: all comments in the input AST
 comments_decoded := [decoded |

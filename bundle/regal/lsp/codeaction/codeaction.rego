@@ -8,6 +8,8 @@
 #   - input.params: schema.regal.lsp.codeaction
 package regal.lsp.codeaction
 
+import rego.v2
+
 import data.regal.lsp.client
 
 # METADATA

@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/no-defined-entrypoint
 package regal.rules.idiomatic["no-defined-entrypoint"]
 
+import rego.v2
+
 import data.regal.result
 import data.regal.util
 

@@ -1,5 +1,7 @@
 package regal.lsp.completion.providers.builtins_test
 
+import rego.v2
+
 import data.regal.lsp.completion.providers.builtins
 
 test_simple_builtin_completion if {

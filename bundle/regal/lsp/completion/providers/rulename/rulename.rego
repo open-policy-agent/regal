@@ -4,6 +4,8 @@
 #   names of other rules in the package
 package regal.lsp.completion.providers.rulename
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.lsp.completion.kind

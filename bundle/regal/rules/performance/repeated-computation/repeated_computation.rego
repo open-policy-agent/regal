@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/performance/repeated-computation
 package regal.rules.performance["repeated-computation"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 import data.regal.result

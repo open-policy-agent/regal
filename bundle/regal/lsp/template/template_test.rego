@@ -1,5 +1,7 @@
 package regal.lsp.template_test
 
+import rego.v2
+
 import data.regal.lsp.template
 
 test_template_common_builtin_function if {

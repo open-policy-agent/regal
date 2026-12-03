@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/ignored-import
 package regal.rules.imports["ignored-import"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

@@ -1,5 +1,7 @@
 package regal.lsp.signaturehelp_test
 
+import rego.v2
+
 import data.regal.lsp.signaturehelp as sh
 
 test_result if {

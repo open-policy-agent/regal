@@ -2,6 +2,8 @@
 # description: Collect data in aggregates and validate it
 package custom.regal.rules.testcase.aggregates
 
+import rego.v2
+
 import data.regal.result
 
 # METADATA

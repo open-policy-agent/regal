@@ -7,3 +7,5 @@
 #   - data.server: schema.regal.lsp.server
 # scope: subpackages
 package regal.lsp
+
+import rego.v2

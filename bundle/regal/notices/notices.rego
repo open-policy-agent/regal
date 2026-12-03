@@ -4,6 +4,8 @@
 #   to ensure they are presented correctly as errors when relevant.
 package regal.notices
 
+import rego.v2
+
 import data.regal.config
 
 # METADATA

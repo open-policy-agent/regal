@@ -1,5 +1,7 @@
 package regal.lsp.util.range_test
 
+import rego.v2
+
 import data.regal.lsp.util.range
 
 test_range_from_location if {

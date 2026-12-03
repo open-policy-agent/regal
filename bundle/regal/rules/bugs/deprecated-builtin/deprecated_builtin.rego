@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/deprecated-builtin
 package regal.rules.bugs["deprecated-builtin"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.config

@@ -120,6 +120,9 @@ rules:
   idiomatic:
     use-array-flatten:
       flag-wrapped-concat: true
+  imports:
+    use-rego-v2:
+      level: error
   performance:
     equals-over-count:
       level: error

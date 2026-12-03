@@ -11,6 +11,8 @@
 # scope: subpackages
 package regal.lsp.completion
 
+import rego.v2
+
 import data.regal.lsp.client
 import data.regal.lsp.location
 

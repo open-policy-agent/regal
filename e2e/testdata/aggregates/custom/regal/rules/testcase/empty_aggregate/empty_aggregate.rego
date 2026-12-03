@@ -6,6 +6,8 @@
 #     ref: https://github.com/open-policy-agent/regal/issues/1259
 package custom.regal.rules.testcase.empty_aggregates
 
+import rego.v2
+
 import data.regal.result
 
 aggregate contains {} if {

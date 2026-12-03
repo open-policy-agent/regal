@@ -7,6 +7,8 @@
 #   - data.client: schema.regal.lsp.client
 package regal.lsp.client
 
+import rego.v2
+
 # METADATA
 # description: |
 #   The client's identifier as declared during initialization.

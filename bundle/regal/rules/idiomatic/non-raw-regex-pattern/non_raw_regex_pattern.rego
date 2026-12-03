@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/non-raw-regex-pattern
 package regal.rules.idiomatic["non-raw-regex-pattern"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 import data.regal.util

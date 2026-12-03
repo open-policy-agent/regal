@@ -1,5 +1,7 @@
 package regal.lsp.initialize_test
 
+import rego.v2
+
 import data.regal.lsp.initialize
 
 test_initialize_experimental_capabilities if {

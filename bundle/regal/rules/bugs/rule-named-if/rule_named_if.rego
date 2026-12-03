@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/rule-named-if
 package regal.rules.bugs["rule-named-if"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.result

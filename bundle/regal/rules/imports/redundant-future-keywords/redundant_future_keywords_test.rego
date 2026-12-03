@@ -1,5 +1,7 @@
 package regal.rules.imports["redundant-future-keywords_test"]
 
+import rego.v2
+
 import data.regal.capabilities
 import data.regal.config
 import data.regal.rules.imports["redundant-future-keywords"] as rule

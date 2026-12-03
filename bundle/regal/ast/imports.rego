@@ -1,5 +1,7 @@
 package regal.ast
 
+import rego.v2
+
 import data.regal.capabilities
 
 default imports := []

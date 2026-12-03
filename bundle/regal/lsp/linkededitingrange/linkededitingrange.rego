@@ -12,6 +12,8 @@
 #   - input.params: schema.regal.lsp.textdocumentposition
 package regal.lsp.linkededitingrange
 
+import rego.v2
+
 import data.regal.lsp.util.references
 
 # METADATA

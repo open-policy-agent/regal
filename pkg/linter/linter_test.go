@@ -25,6 +25,8 @@ func TestLintWithDefaultBundle(t *testing.T) {
 
 	input := test.InputPolicy("p/p.rego", `package p
 
+import rego.v2
+
 # TODO: fix this
 camelCase if {
 	input.one == 1
@@ -38,12 +40,12 @@ camelCase if {
 	assert.NumViolations(t, 2, result)
 
 	assert.Equal(t, "todo-comment", result.Violations[0].Title, "unexpected violation")
-	assert.Equal(t, 3, result.Violations[0].Location.Row, "unexpected line number")
+	assert.Equal(t, 5, result.Violations[0].Location.Row, "unexpected line number")
 	assert.Equal(t, 1, result.Violations[0].Location.Column, "unexpected column number")
 	assert.Equal(t, "# TODO: fix this", *result.Violations[0].Location.Text, "unexpected location text")
 
 	assert.Equal(t, "prefer-snake-case", result.Violations[1].Title, "unexpected violation")
-	assert.Equal(t, 4, result.Violations[1].Location.Row, "unexpected line number")
+	assert.Equal(t, 6, result.Violations[1].Location.Row, "unexpected line number")
 	assert.Equal(t, 1, result.Violations[1].Location.Column, "unexpected column number")
 	assert.Equal(t, "camelCase if {", *result.Violations[1].Location.Text, "unexpected location text")
 }
@@ -51,7 +53,7 @@ camelCase if {
 func TestLintWithUserConfig(t *testing.T) {
 	t.Parallel()
 
-	input := test.InputPolicy("p/p.rego", "package p\n\nr := input.foo[_]\n")
+	input := test.InputPolicy("p/p.rego", "package p\n\nimport rego.v2\n\nr := input.foo[_]\n")
 	rules := map[string]config.Category{"bugs": {"rule-shadows-builtin": config.Rule{Level: "ignore"}}}
 	result := must.Return(regal.NewLinter().
 		WithUserConfig(&config.Config{Rules: rules}).
@@ -176,6 +178,7 @@ or := 1
 			linter := regal.NewLinter().
 				WithPathPrefix(tc.rootDir).
 				WithIgnore(tc.ignoreFilesFlag).
+				WithDisabledRules("use-rego-v2").
 				WithInputModules(test.InputPolicy(tc.filename, policy))
 
 			if tc.userConfig != nil {
@@ -206,7 +209,7 @@ func TestLintWithCustomRule(t *testing.T) {
 
 	result := must.Return(regal.NewLinter().
 		WithCustomRulesPaths(filepath.Join("testdata", "custom.rego")).
-		WithInputModules(test.InputPolicy("p/p.rego", "package p\n\nimport rego.v1\n")).
+		WithInputModules(test.InputPolicy("p/p.rego", "package p\n\nimport rego.v2\n")).
 		Lint(t.Context()))(t)
 
 	assert.NumViolations(t, 1, result)
@@ -218,7 +221,7 @@ func TestLintWithCustomRuleNameInEnableParam(t *testing.T) {
 
 	result := must.Return(regal.NewLinter().
 		WithCustomRulesPaths(filepath.Join("testdata", "custom.rego")).
-		WithInputModules(test.InputPolicy("p/p.rego", "package p\n\nimport rego.v1\n")).
+		WithInputModules(test.InputPolicy("p/p.rego", "package p\n\nimport rego.v2\n")).
 		WithEnabledCategories("naming").
 		WithEnabledRules("acme-corp-package").
 		Lint(t.Context()))(t)
@@ -256,7 +259,7 @@ func TestLintWithCustomEmbeddedRules(t *testing.T) {
 
 	result := must.Return(regal.NewLinter().
 		WithCustomRulesFromFS(testLintWithCustomEmbeddedRulesFS, "testdata").
-		WithInputModules(test.InputPolicy("p/p.rego", "package p\n\nimport rego.v1\n")).
+		WithInputModules(test.InputPolicy("p/p.rego", "package p\n\nimport rego.v2\n")).
 		Lint(t.Context()))(t)
 
 	assert.NumViolations(t, 1, result)
@@ -271,7 +274,7 @@ func TestLintWithCustomRuleAndCustomConfig(t *testing.T) {
 			"naming": {"acme-corp-package": config.Rule{Level: "ignore"}},
 		}}).
 		WithCustomRulesPaths(filepath.Join("testdata", "custom.rego")).
-		WithInputModules(test.InputPolicy("p/p.rego", "package p\n\nimport rego.v1\n"))
+		WithInputModules(test.InputPolicy("p/p.rego", "package p\n\nimport rego.v2\n"))
 
 	assert.NumViolations(t, 0, must.Return(linter.Lint(t.Context()))(t))
 }
@@ -376,12 +379,12 @@ rules:
 	assert.False(t, slices.Contains(enabledRules, "unresolved-import"))
 }
 
-func TestLintWithExperimentalKeywords(t *testing.T) {
+func TestLintWithV2Keywords(t *testing.T) {
 	t.Parallel()
 
 	input := test.InputPolicy("p/p.rego", `package p
 
-import future.keywords.or
+import rego.v2
 
 allow if {
 	input.a = 1 or input.b = 2

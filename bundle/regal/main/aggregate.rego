@@ -1,5 +1,7 @@
 package regal.main
 
+import rego.v2
+
 import data.regal.aggregators
 import data.regal.ast
 import data.regal.config

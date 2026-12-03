@@ -52,6 +52,10 @@ has_contains if is_opa_v1
 has_rego_v1_import if "rego_v1_import" in config.capabilities.features
 
 # METADATA
+# description: true if `rego.v2` is available
+has_rego_v2_import if "rego_v2_import" in config.capabilities.features
+
+# METADATA
 # description: true if `OPA 1.0+` policy is targeted
 has_string_interpolation if "template_strings" in config.capabilities.features
 

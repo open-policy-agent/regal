@@ -6,6 +6,8 @@
 #   - input.params.context: {type: "object", properties: {includeDeclaration: {type: "boolean"}}}
 package regal.lsp.references
 
+import rego.v2
+
 import data.regal.lsp.util.references
 
 # METADATA

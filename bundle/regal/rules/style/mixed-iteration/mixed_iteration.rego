@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/mixed-iteration
 package regal.rules.style["mixed-iteration"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

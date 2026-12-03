@@ -1,5 +1,7 @@
 package regal.rules.imports["unresolved-import_test"]
 
+import rego.v2
+
 import data.regal.aggregators
 import data.regal.config
 

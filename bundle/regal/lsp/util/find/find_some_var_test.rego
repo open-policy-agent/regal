@@ -1,5 +1,7 @@
 package regal.lsp.util.find_test
 
+import rego.v2
+
 import data.regal.lsp.util.find
 
 test_some_var_at_position_idx if {

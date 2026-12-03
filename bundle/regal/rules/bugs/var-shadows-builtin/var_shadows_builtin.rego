@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/var-shadows-builtin
 package regal.rules.bugs["var-shadows-builtin"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 import data.regal.result

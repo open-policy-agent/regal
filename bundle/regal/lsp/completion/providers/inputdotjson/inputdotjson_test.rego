@@ -1,5 +1,7 @@
 package regal.lsp.completion.providers.inputdotjson_test
 
+import rego.v2
+
 import data.regal.lsp.completion.providers.inputdotjson as provider
 
 test_matching_input_suggestions if {

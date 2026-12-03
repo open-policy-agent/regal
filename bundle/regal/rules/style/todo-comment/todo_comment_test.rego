@@ -1,5 +1,7 @@
 package regal.rules.style["todo-comment_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.style["todo-comment"] as rule

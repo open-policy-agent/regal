@@ -14,6 +14,8 @@
 #   - input.params: schema.regal.lsp.textdocument
 package regal.lsp.documentlink
 
+import rego.v2
+
 import data.regal.ast
 
 # METADATA

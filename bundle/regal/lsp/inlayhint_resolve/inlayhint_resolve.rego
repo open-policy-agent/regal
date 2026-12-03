@@ -7,6 +7,8 @@
 #   - input.params: {type: object}
 package regal.lsp.inlayhint_resolve
 
+import rego.v2
+
 # METADATA
 # entrypoint: true
 # description: |

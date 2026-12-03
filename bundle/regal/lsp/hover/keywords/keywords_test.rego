@@ -1,5 +1,7 @@
 package regal.lsp.hover.keywords_test
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.lsp.hover.keywords
