@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/use-assignment-operator
 package regal.rules.style["use-assignment-operator"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

@@ -1,5 +1,7 @@
 package regal.rules.bugs["if-empty-object_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.bugs["if-empty-object"] as rule

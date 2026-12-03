@@ -1,0 +1,7 @@
+capabilities:
+  from:
+    engine: opa
+    version: v1.18.0
+rules:
+  default:
+    level: error

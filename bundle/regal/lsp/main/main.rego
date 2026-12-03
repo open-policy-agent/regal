@@ -4,6 +4,8 @@
 #   See the `regal.lsp` package for schemas used for all requests.
 package regal.lsp.main
 
+import rego.v2
+
 # TBD:
 #   - Runtime schema validation of inputs and outputs would be great to
 #     do here as we'd leave that out of the handlers

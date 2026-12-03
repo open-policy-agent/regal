@@ -5,6 +5,8 @@
 #   - https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#symbolKind
 package regal.lsp.symbol
 
+import rego.v2
+
 # METADATA
 # description: Integer constant representing a file.
 kind["file"] := 1

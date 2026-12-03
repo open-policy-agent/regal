@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/performance/walk-no-path
 package regal.rules.performance["walk-no-path"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

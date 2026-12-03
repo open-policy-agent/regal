@@ -1,5 +1,7 @@
 package regal.lsp.util.references_test
 
+import rego.v2
+
 import data.regal.lsp.testing
 import data.regal.lsp.util.references
 

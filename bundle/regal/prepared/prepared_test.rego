@@ -1,5 +1,7 @@
 package regal.prepared_test
 
+import rego.v2
+
 import data.regal.prepared
 
 test_validate_known_categories if {

@@ -1,5 +1,7 @@
 package regal.mcp.handle.tools_call_test
 
+import rego.v2
+
 import data.regal.mcp.handle.tools_call
 import data.regal.mcp.tool.diagnostics
 
@@ -41,6 +43,14 @@ test_no_result_for_unknown_tool if not tools_call.result
 	with input as {"params": {"name": "nope"}}
 
 _request(arguments) := {
-	"params": {"name": "rego_diagnostics", "arguments": arguments},
-	"regal": {"environment": {"workspace_root_path": "/workspace"}, "violations": []},
+	"params": {
+		"name": "rego_diagnostics",
+		"arguments": arguments,
+	},
+	"regal": {
+		"environment": {
+			"workspace_root_path": "/workspace",
+		},
+		"violations": [],
+	},
 }

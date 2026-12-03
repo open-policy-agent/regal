@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/boolean-assignment
 package regal.rules.idiomatic["boolean-assignment"]
 
+import rego.v2
+
 import data.regal.config
 import data.regal.result
 

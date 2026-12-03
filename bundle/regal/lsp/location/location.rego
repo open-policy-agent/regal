@@ -2,6 +2,8 @@
 # description: various rules and functions related to location and position
 package regal.lsp.location
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.util
 

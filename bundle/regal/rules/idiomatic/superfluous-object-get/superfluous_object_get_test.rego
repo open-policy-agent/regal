@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["superfluous-object-get_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["superfluous-object-get"] as rule

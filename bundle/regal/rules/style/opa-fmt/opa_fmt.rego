@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/opa-fmt
 package regal.rules.style["opa-fmt"]
 
+import rego.v2
+
 import data.regal.result
 
 report contains violation if {

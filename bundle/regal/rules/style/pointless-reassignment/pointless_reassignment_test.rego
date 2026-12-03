@@ -1,5 +1,7 @@
 package regal.rules.style["pointless-reassignment_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.style["pointless-reassignment"] as rule
@@ -101,7 +103,7 @@ test_fail_pointless_reassignment_in_rule_body_nested if {
 }
 
 test_success_pointless_reassignment_in_rule_body_using_with if {
-	module := ast.with_rego_v1(`
+	module := ast.policy(`
 	foo := input
 
 	rule if {
@@ -116,7 +118,7 @@ test_success_pointless_reassignment_in_rule_body_using_with if {
 }
 
 test_success_not_pointless_reassignment_to_array if {
-	module := ast.with_rego_v1(`
+	module := ast.policy(`
 	parts := split(input.arr, ".")
 
 	rule := [b, a] if {

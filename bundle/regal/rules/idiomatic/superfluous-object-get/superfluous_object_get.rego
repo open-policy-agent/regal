@@ -2,6 +2,8 @@
 # description: Superfluous `object.get` call
 package regal.rules.idiomatic["superfluous-object-get"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

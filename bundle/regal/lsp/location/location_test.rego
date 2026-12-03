@@ -1,5 +1,7 @@
 package regal.lsp.location_test
 
+import rego.v2
+
 import data.regal.lsp.location
 
 test_find_rule_from_location if {

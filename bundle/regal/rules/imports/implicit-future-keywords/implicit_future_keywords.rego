@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/implicit-future-keywords
 package regal.rules.imports["implicit-future-keywords"]
 
+import rego.v2
+
 import data.regal.config
 import data.regal.result
 

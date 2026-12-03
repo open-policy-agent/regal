@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/todo-comment
 package regal.rules.style["todo-comment"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

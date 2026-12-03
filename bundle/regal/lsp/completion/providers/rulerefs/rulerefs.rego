@@ -2,6 +2,8 @@
 # description: provides completion suggestions for rules in the workspace
 package regal.lsp.completion.providers.rulerefs
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.lsp.client

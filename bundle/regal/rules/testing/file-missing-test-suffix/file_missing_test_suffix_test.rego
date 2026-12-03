@@ -1,5 +1,7 @@
 package regal.rules.testing["file-missing-test-suffix_test"]
 
+import rego.v2
+
 import data.regal.rules.testing["file-missing-test-suffix"] as rule
 
 test_fail_test_in_file_without_test_suffix if {

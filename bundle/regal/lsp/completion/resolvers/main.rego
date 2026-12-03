@@ -8,3 +8,5 @@
 #   # override for resolvers, as params contain the original completion item
 #   - input.params: {}
 package regal.lsp.completion.resolvers
+
+import rego.v2

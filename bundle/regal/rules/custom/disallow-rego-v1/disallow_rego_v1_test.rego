@@ -1,5 +1,7 @@
 package regal.rules.custom["disallow-rego-v1_test"]
 
+import rego.v2
+
 import data.regal.rules.custom["disallow-rego-v1"] as rule
 
 test_fail_contains_rego_v1_import if {

@@ -2,6 +2,8 @@
 # description: Completion suggestions for importing available packages
 package regal.lsp.completion.providers.packagerefs
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.lsp.completion.kind

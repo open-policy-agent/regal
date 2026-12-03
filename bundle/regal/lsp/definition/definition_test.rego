@@ -1,5 +1,7 @@
 package regal.lsp.definition_test
 
+import rego.v2
+
 import data.regal.lsp.definition
 import data.regal.lsp.testing
 

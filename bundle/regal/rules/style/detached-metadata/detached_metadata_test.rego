@@ -1,5 +1,7 @@
 package regal.rules.style["detached-metadata_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.rules.style["detached-metadata"] as rule
 
@@ -69,7 +71,7 @@ allow := true
 }
 
 test_success_attached_metadata if {
-	r := rule.report with input as ast.with_rego_v1(`
+	r := rule.report with input as ast.policy(`
 # METADATA
 # title: valid
 allow := true
@@ -78,7 +80,7 @@ allow := true
 }
 
 test_success_detached_but_more_metadata_on_rule if {
-	r := rule.report with input as ast.with_rego_v1(`
+	r := rule.report with input as ast.policy(`
 # METADATA
 # scope: document
 # description: allow allows
@@ -138,7 +140,7 @@ package p
 }
 
 test_success_not_detached_by_comment_in_different_column if {
-	r := rule.report with input as ast.with_rego_v1(`
+	r := rule.report with input as ast.policy(`
 # METADATA
 # title: allow
 allow := true # not in block

@@ -1,5 +1,7 @@
 package regal.mcp.tool.diagnostics_test
 
+import rego.v2
+
 import data.regal.mcp.tool.diagnostics
 import data.regal.result
 
@@ -61,7 +63,13 @@ test_violation_without_location if {
 	result == "1 violations in a.rego\n\nno location: style/opa-fmt (error): Something is wrong\n\n"
 }
 
-_violation(file, row, title) := result.fail(_chain(title), {"location": {"file": file, "row": row, "col": 1}})
+_violation(file, row, title) := result.fail(_chain(title), {
+	"location": {
+		"file": file,
+		"row": row,
+		"col": 1,
+	},
+})
 
 _chain(title) := [
 	{"path": ["regal", "rules", "style", title, "report"]},

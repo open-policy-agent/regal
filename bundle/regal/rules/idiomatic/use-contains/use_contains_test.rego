@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["use-contains_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["use-contains"] as rule

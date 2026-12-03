@@ -1,5 +1,7 @@
 package regal.lsp.inlayhint_resolve_test
 
+import rego.v2
+
 import data.regal.lsp.inlayhint_resolve
 
 test_inlayhint_tooltip_resolve_with_description if {

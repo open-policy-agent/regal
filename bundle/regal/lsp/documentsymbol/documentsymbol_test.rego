@@ -1,5 +1,7 @@
 package regal.lsp.documentsymbol_test
 
+import rego.v2
+
 import data.regal.lsp.documentsymbol
 
 test_package_symbol if {

@@ -1,5 +1,7 @@
 package regal.rules.testing["identically-named-tests_test"]
 
+import rego.v2
+
 import data.regal.rules.testing["identically-named-tests"] as rule
 
 test_fail_identically_named_tests if {

@@ -1,5 +1,7 @@
 package regal.lsp.completion.providers.rulerefs_test
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.lsp.completion.providers.rulerefs as provider

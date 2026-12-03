@@ -1,5 +1,7 @@
 package regal.lsp.completion.providers.snippet_test
 
+import rego.v2
+
 import data.regal.lsp.completion.providers.snippet as provider
 import data.regal.lsp.completion.providers.test_utils as util
 

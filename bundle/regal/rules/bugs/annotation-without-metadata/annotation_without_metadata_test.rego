@@ -1,5 +1,7 @@
 package regal.rules.bugs["annotation-without-metadata_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.bugs["annotation-without-metadata"] as rule

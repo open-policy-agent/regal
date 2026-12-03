@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/yoda-condition
 package regal.rules.style["yoda-condition"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

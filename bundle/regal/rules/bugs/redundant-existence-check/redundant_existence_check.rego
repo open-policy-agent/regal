@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/redundant-existence-check
 package regal.rules.bugs["redundant-existence-check"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

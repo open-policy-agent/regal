@@ -1,5 +1,7 @@
 package regal.lsp.codelens_test
 
+import rego.v2
+
 import data.regal.lsp.codelens
 
 test_code_lenses_for_module if {

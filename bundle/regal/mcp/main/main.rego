@@ -8,6 +8,8 @@
 #   - input: schema.regal.mcp.request
 package regal.mcp.main
 
+import rego.v2
+
 # METADATA
 # description: |
 #   What the server evaluates for a request. The requirements are provided in `input.regal` before the request is

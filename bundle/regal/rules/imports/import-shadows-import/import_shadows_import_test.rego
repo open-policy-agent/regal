@@ -1,5 +1,7 @@
 package regal.rules.imports["import-shadows-import_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.imports["import-shadows-import"] as rule

@@ -2,6 +2,8 @@
 # description: functions to render markdown documentation from templates
 package regal.lsp.template
 
+import rego.v2
+
 # METADATA
 # description: renders compact markdown documentation for the provided built-in function
 render_for_builtin(builtin) := content if {

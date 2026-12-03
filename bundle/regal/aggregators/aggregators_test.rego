@@ -1,5 +1,7 @@
 package regal.aggregators_test
 
+import rego.v2
+
 import data.regal.aggregators
 
 test_aggregate_collects_imports_with_location if {

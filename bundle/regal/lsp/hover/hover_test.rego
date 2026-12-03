@@ -1,5 +1,7 @@
 package regal.lsp.hover_test
 
+import rego.v2
+
 import data.regal.lsp.hover
 
 test_builtin_indexof if {

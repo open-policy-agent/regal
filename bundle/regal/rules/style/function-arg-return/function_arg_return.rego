@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/function-arg-return
 package regal.rules.style["function-arg-return"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 import data.regal.result

@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["equals-pattern-matching_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["equals-pattern-matching"] as rule

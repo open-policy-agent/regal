@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/directory-package-mismatch
 package regal.rules.idiomatic["directory-package-mismatch"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 import data.regal.result
