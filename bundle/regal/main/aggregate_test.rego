@@ -1,10 +1,13 @@
 package regal.main_test
 
 import data.regal.config
+import data.regal.ignored
 import data.regal.main
 
 test_aggregate_bundled_rule if {
-	prep := data.regal.prepared.prepare with config.rules as {"foo": {"bar": {"level": "error"}}}
+	prep := data.regal.prepared.prepare
+		with data.internal.rules as {"foo": ["bar"]}
+		with config.rules as {"foo": {"bar": {"level": "error"}}}
 
 	agg := main.aggregate
 		with data.internal.prepared as prep
@@ -15,9 +18,14 @@ test_aggregate_bundled_rule if {
 }
 
 test_aggregate_custom_rule if {
+	prep := data.regal.prepared.prepare
+		with data.internal.rules as {"foo": ["bar"]}
+		with config.rules as {"foo": {"bar": {"level": "error"}}}
+
 	agg := main.aggregate
+		with data.internal.prepared as prep
 		with data.custom.regal.rules as {"foo": {"bar": {"aggregate": {"baz"}}}}
-		with config.excluded_file as false
+		with ignored.file as false
 		with input.regal.file.name as "custom.rego"
 
 	agg["custom.rego"]["foo/bar"] == {"baz"}

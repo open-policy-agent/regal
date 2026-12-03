@@ -6,7 +6,7 @@
 #   ignore
 package regal.config
 
-import future.keywords.or
+import rego.v2
 
 # METADATA
 # description: the path prefix value set on the current linter instance
@@ -14,17 +14,6 @@ import future.keywords.or
 default path_prefix := ""
 
 path_prefix := data.internal.path_prefix
-
-# METADATA
-# description: the base URL for documentation of linter rules
-docs["base_url"] := "https://www.openpolicyagent.org/projects/regal/rules"
-
-# METADATA
-# description: returns the canonical URL for documentation of the given rule
-docs["resolve_url"](url, category) := replace(
-	replace(url, "$baseUrl", docs.base_url),
-	"$category", category,
-)
 
 # METADATA
 # description: the default configuration with user config merged on top (if provided)
@@ -52,18 +41,6 @@ builtin_names := object.keys(capabilities.builtins)
 
 _special contains "no_filename" if input.regal.file.name == "stdin"
 
-default _params := {
-	"ignore_files": [],
-	"disable_all": false,
-	"enable_all": false,
-	"disable_category": [],
-	"enable_category": [],
-	"disable": [],
-	"enable": [],
-}
-
-_params := data.eval.params
-
 default for_rule(_, _) := {"level": "error"}
 
 # METADATA
@@ -80,44 +57,36 @@ for_rule(category, title) := rules[category][title]
 # METADATA
 # description: answers whether a rule is ignored in the most efficient way
 ignored_rule(category, title) if {
-	_force_disabled(_params, category, title)
+	_force_disabled(data.eval.params, category, title)
 } or {
 	rules[category][title].level == "ignore"
-	not _force_enabled(_params, category, title)
+	not _force_enabled(data.eval.params, category, title)
 }
 
 # METADATA
 # description: returns the level set for rule, based on configuration and possibly overrides
 level_for_rule(category, title) := "ignore" if {
-	_force_disabled(_params, category, title)
+	_force_disabled(data.eval.params, category, title)
 } else := "error" if {
-	_force_enabled(_params, category, title)
+	_force_enabled(data.eval.params, category, title)
 } else := level if {
 	level := rules[category][title].level
 } else := "error"
 
-_force_disabled(params, _, title) if title in params.disable
-
-_force_disabled(params, category, title) if {
+_force_disabled(params, category, title) if title in params.disable or {
 	params.disable_all == true
 	not category in params.enable_category
 	not title in params.enable
-}
-
-_force_disabled(params, category, title) if {
+} or {
 	category in params.disable_category
 	not title in params.enable
 }
 
-_force_enabled(params, _, title) if title in params.enable
-
-_force_enabled(params, category, title) if {
+_force_enabled(params, category, title) if title in params.enable or {
 	params.enable_all == true
 	not category in params.disable_category
 	not title in params.disable
-}
-
-_force_enabled(params, category, title) if {
+} or {
 	category in params.enable_category
 	not title in params.disable
 }

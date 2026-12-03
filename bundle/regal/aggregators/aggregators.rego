@@ -10,7 +10,7 @@ import data.regal.util
 # METADATA
 # description: aggregates a rule tree for the given input module
 rule_tree := tree if {
-	pkg_name := replace(replace(ast.package_name_full, `["`, "."), `"]`, "")
+	pkg_name := strings.replace_n({`["`: ".", `"]`: ""}, ast.package_name_full)
 	pkg_path := split(pkg_name, ".")
 
 	pkg_obj := json.patch({}, [patch |
@@ -59,7 +59,7 @@ imports := [imp |
 ]
 
 _rule_paths contains path if {
-	pkg_name := replace(replace(ast.package_name_full, `["`, "."), `"]`, "")
+	pkg_name := strings.replace_n({`["`: ".", `"]`: ""}, ast.package_name_full)
 	pkg_pref := $"{pkg_name}."
 
 	some name, _ in ast.rule_head_locations

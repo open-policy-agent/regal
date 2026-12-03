@@ -1,10 +1,11 @@
 package regal.main
 
+import rego.v2
+
 import data.regal.aggregators
 import data.regal.ast
-import data.regal.config
+import data.regal.ignored
 import data.regal.prepared
-import data.regal.util
 
 # METADATA
 # description: collect common data used by aggregate rules
@@ -26,63 +27,61 @@ aggregate[input.regal.file.name][key] contains entry if {
 
 	key := prepared.aggregate_keys[category][title]
 
-	some entry in _mark_if_empty(data.regal.rules[category][title].aggregate)
+	some entry in data.regal.rules[category][title].aggregate
 }
 
 # METADATA
 # description: collects aggregates in custom rules
 # scope: rule
-aggregate[input.regal.file.name][$"{category}/{title}"] contains entry if {
-	not _globally_ignored
+aggregate[input.regal.file.name][key] contains entry if {
+	data.custom.regal
 
 	some category, title
+	_rules_to_run[category][title]
 
-	not config.ignored_rule(category, title)
-	not config.excluded_file(category, title, input.regal.file.name)
+	key := prepared.aggregate_keys[category][title]
 
 	some entry in _mark_if_empty(data.custom.regal.rules[category][title].aggregate)
+}
+
+# METADATA
+# description: Report any violation not covered by ignore directives
+# schemas:
+#   - input: schema.regal.aggregate
+aggregate_report contains violation if {
+	some violation in _all_aggregate_violations
+
+	not violation.title in _unused_directives[violation.location.file][violation.location.row]
+	not violation.title in _unused_directives[violation.location.file][violation.location.row - 1]
 }
 
 # METADATA
 # description: Check bundled rules using aggregated data
 # schemas:
 #   - input: schema.regal.aggregate
-aggregate_report contains violation if {
+_all_aggregate_violations contains violation if {
 	some category, title
 	_rules_to_run[category][title]
 
 	some violation in data.regal.rules[category][title].aggregate_report
-
-	not _ignored(violation, util.keys_to_numbers(object.get(
-		input.ignore_directives,
-		# some aggregate violations won't have a location at all, like no-defined-entrypoint
-		object.get(violation, ["location", "file"], ""),
-		{},
-	)))
 }
 
 # METADATA
 # description: Check custom rules using aggregated data
 # schemas:
 #   - input: schema.regal.aggregate
-aggregate_report contains violation if {
+_all_aggregate_violations contains violation if {
 	data.custom.regal
 
 	some key, aggregate in _aggregate_report_inputs
 	[category, title] := split(key, "/")
 
-	not config.ignored_rule(category, title)
-	not config.excluded_file(category, title, input.regal.file.name)
+	not ignored.rule(category, title)
 
 	input_for_rule := _remove_empty_aggregates(aggregate)
 
 	# regal ignore:with-outside-test-context
 	some violation in data.custom.regal.rules[category][title].aggregate_report with input as input_for_rule
-
-	# don't assume that the author included a location in the violation, although they really should
-	ignore_directives := object.get(input, ["ignore_directives", object.get(violation, ["location", "file"], "")], {})
-
-	not _ignored(violation, util.keys_to_numbers(ignore_directives))
 }
 
 _remove_empty_aggregates(aggregates) := {"aggregate": set()} if {

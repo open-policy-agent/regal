@@ -780,7 +780,7 @@ func (l Linter) lint(ctx context.Context, input rules.Input) (*report.Report, er
 		// Since the "primary key" is the file name, there is no need to handle collisions here.
 		results[i].Aggregates.Foreach(regoReport.Aggregates.Insert)
 
-		if results[i].IgnoreDirectives != nil {
+		if results[i].IgnoreDirectives != nil && results[i].IgnoreDirectives.Len() > 0 {
 			regoReport.IgnoreDirectives, _ = regoReport.IgnoreDirectives.Merge(results[i].IgnoreDirectives)
 		}
 

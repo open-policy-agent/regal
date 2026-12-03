@@ -11,7 +11,7 @@ import data.regal.result
 report contains violation if {
 	some block in ast.comments.blocks
 
-	regex.match(`^#\s*METADATA`, block[0].text)
+	block[0].row < block[0].end.row
 
 	some attribute, _ in yaml.unmarshal(concat("\n", [trim_prefix(entry.text, "#") |
 		some entry in array.slice(block, 1, 100)
