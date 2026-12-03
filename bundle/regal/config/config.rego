@@ -6,7 +6,7 @@
 #   ignore
 package regal.config
 
-import future.keywords.or
+import rego.v2
 
 # METADATA
 # description: the path prefix value set on the current linter instance

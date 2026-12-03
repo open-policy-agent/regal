@@ -2,7 +2,7 @@
 # description: Package aggregators provides common data aggregators for aggregate rules
 package regal.aggregators
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.ast
 import data.regal.util
@@ -34,7 +34,7 @@ rule_tree := tree if {
 	])
 }
 
-_pointer(path) := $"/{concat("/", [replace(replace(name, "~", "~0"), "/", "~1") | some name in path])}"
+_pointer(path) := $"/{concat("/", [json.pointer_escape(name) | some name in path])}"
 
 # METADATA
 # description: |

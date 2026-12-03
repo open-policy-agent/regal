@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/argument-always-wildcard
 package regal.rules.bugs["argument-always-wildcard"]
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.ast
 import data.regal.config

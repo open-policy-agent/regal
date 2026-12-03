@@ -1,7 +1,6 @@
 package regal.ast
 
-import future.keywords.and
-import future.keywords.or
+import rego.v2
 
 import data.regal.util
 

@@ -5,8 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/unused-output-variable
 package regal.rules.bugs["unused-output-variable"]
 
-import future.keywords.and
-import future.keywords.not
+import rego.v2
 
 import data.regal.ast
 import data.regal.result

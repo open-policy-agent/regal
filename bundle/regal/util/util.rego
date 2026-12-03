@@ -2,7 +2,7 @@
 # description: various utility functions for linter policies
 package regal.util
 
-import future.keywords.or
+import rego.v2
 
 # METADATA
 # description: |

@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/avoid-importing-input
 package regal.rules.imports["avoid-importing-input"]
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.result
 

@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/external-reference
 package regal.rules.style["external-reference"]
 
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.config

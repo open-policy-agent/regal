@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/impossible-default
 package regal.rules.bugs["impossible-default"]
 
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.result

@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/unnecessary-some
 package regal.rules.style["unnecessary-some"]
 
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.result

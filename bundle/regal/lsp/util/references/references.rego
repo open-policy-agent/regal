@@ -8,7 +8,7 @@
 #   - input.params.context: {type: "object", properties: {includeDeclaration: {type: "boolean"}}}
 package regal.lsp.util.references
 
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.lsp.util.find
