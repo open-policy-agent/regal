@@ -5,8 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/use-in-operator
 package regal.rules.idiomatic["use-in-operator"]
 
-import future.keywords.and
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.result

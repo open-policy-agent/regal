@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/performance/non-loop-expression
 package regal.rules.performance["non-loop-expression"]
 
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.result

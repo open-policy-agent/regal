@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/top-level-iteration
 package regal.rules.bugs["top-level-iteration"]
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.ast
 import data.regal.result

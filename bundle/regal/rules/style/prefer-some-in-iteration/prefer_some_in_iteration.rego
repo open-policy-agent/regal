@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/prefer-some-in-iteration
 package regal.rules.style["prefer-some-in-iteration"]
 
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.config

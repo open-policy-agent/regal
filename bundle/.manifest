@@ -1,5 +1,7 @@
 {
-  "roots": ["regal"],
+  "roots": [
+    "regal"
+  ],
   "metadata": {
     "name": "regal"
   },

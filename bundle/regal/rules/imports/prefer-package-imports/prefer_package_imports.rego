@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/prefer-package-imports
 package regal.rules.imports["prefer-package-imports"]
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.aggregated
 import data.regal.config

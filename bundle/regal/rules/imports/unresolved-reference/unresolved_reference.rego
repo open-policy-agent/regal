@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/unresolved-reference
 package regal.rules.imports["unresolved-reference"]
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.aggregated
 import data.regal.ast

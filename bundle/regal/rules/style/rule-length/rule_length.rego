@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/rule-length
 package regal.rules.style["rule-length"]
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.config
 import data.regal.result

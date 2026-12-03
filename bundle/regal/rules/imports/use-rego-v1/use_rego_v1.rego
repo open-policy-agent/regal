@@ -14,7 +14,7 @@ import data.regal.result
 # custom:
 #   severity: warning
 notices contains result.notice(rego.metadata.chain()) if {
-	not capabilities.has_rego_v1_feature
+	not capabilities.has_rego_v1_import
 	not capabilities.is_opa_v1
 }
 

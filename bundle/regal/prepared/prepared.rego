@@ -5,7 +5,7 @@
 #   here, with the notable exception of input files to lint
 package regal.prepared
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.config
 import data.regal.notices as ext_notices
@@ -107,7 +107,7 @@ notices := ext_notices.promoted_notices if file_notices
 # METADATA
 # description: determine if per-file notices should be processed or fetched from prepared state
 # scope: document
-file_notices if input.regal.file.rego_version != "v1"
+file_notices if not input.regal.file.rego_version in {"v1", "v2"}
 file_notices if config.capabilities.special.no_filename
 
 # METADATA

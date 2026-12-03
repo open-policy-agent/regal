@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/custom/narrow-argument
 package regal.rules.custom["narrow-argument"]
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.ast
 import data.regal.config

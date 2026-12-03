@@ -7,7 +7,7 @@
 #     ref: https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#range
 package regal.lsp.util.range
 
-import future.keywords.or
+import rego.v2
 
 # METADATA
 # description: |

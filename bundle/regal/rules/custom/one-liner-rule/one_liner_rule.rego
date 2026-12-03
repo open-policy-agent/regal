@@ -5,7 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/custom/one-liner-rule
 package regal.rules.custom["one-liner-rule"]
 
-import future.keywords.not
+import rego.v2
 
 import data.regal.ast
 import data.regal.capabilities

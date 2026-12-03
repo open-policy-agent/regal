@@ -5,8 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/prefer-set-or-object-rule
 package regal.rules.idiomatic["prefer-set-or-object-rule"]
 
-import future.keywords.not
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.result

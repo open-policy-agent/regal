@@ -11,6 +11,8 @@ import data.regal.lsp.location
 # description: completion suggestion for rego.v1 import
 items contains item if {
 	input.regal.file.rego_version != "v1" # the rego.v1 import is not used in v1 Rego
+	input.regal.file.rego_version != "v2" # and needless to say.. not used in v2 Rego
+
 	not strings.any_prefix_match(input.regal.file.lines, "import rego.v1")
 
 	line := input.regal.file.lines[input.params.position.line]

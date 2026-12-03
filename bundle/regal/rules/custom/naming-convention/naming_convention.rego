@@ -5,8 +5,7 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/custom/naming-convention
 package regal.rules.custom["naming-convention"]
 
-import future.keywords.not
-import future.keywords.or
+import rego.v2
 
 import data.regal.ast
 import data.regal.config
