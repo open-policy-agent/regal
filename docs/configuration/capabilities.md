@@ -1,7 +1,7 @@
 # Capabilities
 
 By default, Regal will lint your policies using the
-[capabilities](https://www.openpolicyagent.org/docs/deployments/#capabilities) of the latest version of OPA
+[capabilities](https://www.openpolicyagent.org/docs/operations#capabilities) of the latest version of OPA
 known to Regal (i.e. the latest version of OPA at the time Regal was released). Sometimes you might want to tell Regal
 that some rules aren't applicable to your project (yet!). For example, recommending the use of the
 [strings.count](https://www.openpolicyagent.org/projects/regal/rules/idiomatic/use-strings-count) function doesn't make
