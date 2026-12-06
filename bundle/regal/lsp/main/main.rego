@@ -14,15 +14,25 @@ eval := response if {
 	handler := _handlers[input.method]
 	result := data.regal.lsp[handler].result
 
-	response := {
-		# The payload as defined in the language server specification
-		"response": result.response,
-		# Optional metadata that handlers may want to send back as part
-		# of their response. This can be processed either here or in the
-		# Go handler later.
-		"regal": object.get(result, ["regal"], {}),
-	}
+	response := object.union(
+		{
+			# The payload as defined in the language server specification
+			"response": result.response,
+			# Optional metadata that handlers may want to send back as part
+			# of their response. This can be processed either here or in the
+			# Go handler later.
+			"regal": object.get(result, ["regal"], {}),
+		},
+		_error(object.get(result, ["error"], null)),
+	)
 }
+
+# Handlers may set `error` (a `code` and a `message`) to have the request
+# answered with an error, as defined in the language server specification,
+# instead of with a response.
+_error(null) := {}
+
+_error(err) := {"error": err} if err != null
 
 _handlers := {
 	"initialize": "initialize",

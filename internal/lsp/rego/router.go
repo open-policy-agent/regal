@@ -341,12 +341,40 @@ func passthrough(ctx context.Context, rctx *RegalContext, req *jsonrpc2.Request)
 		return nil, fmt.Errorf("failed to evaluate prepared query: %w", err)
 	}
 
+	if errTerm := obj.Get(ast.InternedTerm("error")); errTerm != nil {
+		return nil, responseError(errTerm.Value)
+	}
+
 	bs, err := json.Marshal(obj.Get(ast.InternedTerm("response")).Value, noast.Options)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal response: %w", err)
 	}
 
 	return new(jsontext.Value(bs)), nil
+}
+
+// responseError converts the `error` a Rego handler provided in place of a response
+// into an error answered to the client, with the code and message from the handler.
+func responseError(value ast.Value) error {
+	var rspErr struct {
+		Code    int64  `json:"code"`
+		Message string `json:"message"`
+	}
+
+	bs, err := json.Marshal(value, noast.Options)
+	if err != nil {
+		return fmt.Errorf("failed to marshal handler error: %w", err)
+	}
+
+	if err = json.Unmarshal(bs, &rspErr); err != nil {
+		return fmt.Errorf("failed to decode handler error %s: %w", string(bs), err)
+	}
+
+	if rspErr.Code == 0 {
+		rspErr.Code = jsonrpc2.CodeInternalError
+	}
+
+	return &jsonrpc2.Error{Code: rspErr.Code, Message: rspErr.Message}
 }
 
 func initialize(ctx context.Context, pq *query.Prepared, req *jsonrpc2.Request) (any, error) {
