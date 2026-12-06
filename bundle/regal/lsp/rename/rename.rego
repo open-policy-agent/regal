@@ -13,10 +13,34 @@ import data.regal.lsp.util.references
 default result.response := null
 
 result.response := {"changes": _changes} if {
-	regex.match(`^[a-zA-Z_][a-zA-Z0-9_]*$`, input.params.newName)
-	not input.params.newName in _reserved
+	_valid_name
 
 	_changes != {}
+}
+
+# METADATA
+# description: |
+#   An invalid new name is reported back to the client as an error, instead of
+#   as an empty response that leaves the user without an explanation
+# scope: document
+result.error := {
+	"code": -32602, # invalid params
+	"message": sprintf("%q is not a valid identifier", [input.params.newName]),
+} if not _identifier
+
+result.error := {
+	"code": -32602, # invalid params
+	"message": sprintf("%q is reserved in Rego and can't be used as a name", [input.params.newName]),
+} if {
+	_identifier
+	input.params.newName in _reserved
+}
+
+_identifier if regex.match(`^[a-zA-Z_][a-zA-Z0-9_]*$`, input.params.newName)
+
+_valid_name if {
+	_identifier
+	not input.params.newName in _reserved
 }
 
 _changes[ref.uri] contains change if {
