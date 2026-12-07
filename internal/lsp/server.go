@@ -267,8 +267,6 @@ func (l *LanguageServer) Handle(ctx context.Context, conn *jsonrpc2.Conn, req *j
 	switch req.Method {
 	case "textDocument/definition":
 		return handler.WithParams(req, l.handleTextDocumentDefinition)
-	case "textDocument/diagnostic":
-		return l.handleTextDocumentDiagnostic()
 	case "textDocument/didOpen":
 		return handler.WithContextAndParams(ctx, req, l.handleTextDocumentDidOpen)
 	case "textDocument/didClose":
@@ -1328,13 +1326,6 @@ func (l *LanguageServer) initializedResultHandler(ctx context.Context, result an
 	}()
 
 	return emptyStruct, nil
-}
-
-func (*LanguageServer) handleTextDocumentDiagnostic() (any, error) {
-	// this is a no-op. Because we accept the textDocument/didChange event, which contains the new content,
-	// we don't need to do anything here as once the new content has been parsed, the diagnostics will be sent
-	// on the channel regardless of this request.
-	return nil, nil
 }
 
 func (l *LanguageServer) handleWorkspaceDidChangeWatchedFiles(

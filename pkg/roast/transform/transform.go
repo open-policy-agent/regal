@@ -33,14 +33,9 @@ func AnyToValue(x any) (ast.Value, error) {
 
 // ToAST converts a Rego module to an ast.Value suitable for use as input in Regal.
 func ToAST(name, content string, mod *ast.Module, collect bool) (ast.Value, error) {
-	value, err := module.ToValue(mod)
-	if err != nil {
-		return nil, fmt.Errorf("failed to convert module to value: %w", err)
-	}
-
 	rctx := RegalContextWithOperations(name, content, mod.RegoVersionSpan().String(), collect)
 
-	return insert(value, "regal", ast.NewTerm(rctx))
+	return ToASTWithRegalContext(mod, rctx)
 }
 
 func ToASTWithRegalContext(mod *ast.Module, regalContext ast.Object) (ast.Value, error) {

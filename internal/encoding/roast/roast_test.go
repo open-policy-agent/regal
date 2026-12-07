@@ -138,7 +138,7 @@ func TestSerializedModuleSize(t *testing.T) {
 	// This test will fail whenever the size of the serialized module changes,
 	// which not often and when it happens it's good to know about it, update
 	// and move on.
-	must.Equal(t, 77451, len(must.Marshal(t, module, Options)), "serialized module size")
+	must.Equal(t, 77665, len(must.Marshal(t, module, Options)), "serialized module size")
 }
 
 func TestSerializedModuleNoASTRoASTEquality(t *testing.T) {

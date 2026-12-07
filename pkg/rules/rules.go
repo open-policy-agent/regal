@@ -6,7 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"sync"
+
+	"golang.org/x/sync/errgroup"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/util"
@@ -26,11 +27,6 @@ type (
 		// FileNames is used to maintain consistent order between runs.
 		FileNames []string
 	}
-	regoFile struct {
-		name   string
-		parsed *ast.Module
-		raw    []byte
-	}
 )
 
 // NewInput creates a new Input from a set of modules.
@@ -47,39 +43,55 @@ func NewInput(fileContent map[string]string, modules map[string]*ast.Module) Inp
 // function. When the versionsMap is not nil/empty, files in a directory matching a key in the map will be parsed with
 // the corresponding Rego version. If not provided, the file may be parsed multiple times in order to determine the
 // version (best-effort and may include false positives).
-func InputFromPaths(paths []string, prefix string, versionsMap map[string]ast.RegoVersion) (Input, error) {
+func InputFromPaths(paths []string, prefix string, versionsMap map[string]ast.RegoVersion) (input Input, err error) {
 	numPaths := len(paths)
 	if numPaths == 1 && paths[0] == "-" {
 		return inputFromStdin()
 	}
 
-	wg := new(sync.WaitGroup)
-	errors := make([]error, numPaths)
-	parsed := make([]*regoFile, numPaths)
+	input = Input{
+		FileNames:   util.Sorted(util.Map(paths, filepath.Clean)),
+		FileContent: make(map[string]string, numPaths),
+		Modules:     make(map[string]*ast.Module, numPaths),
+	}
 
-	for i, path := range paths {
-		wg.Go(func() {
-			opts := parse.Options()
-			opts.RegoVersion = RegoVersionFromMap(versionsMap, strings.TrimPrefix(path, prefix), ast.RegoUndefined)
-			parsed[i], errors[i] = regoWithOpts(path, opts)
+	if numPaths == 0 {
+		return input, nil
+	}
+
+	type result struct {
+		content string
+		module  *ast.Module
+	}
+
+	wg := &errgroup.Group{}
+	results := make([]result, numPaths)
+
+	for i, path := range input.FileNames {
+		opts := parse.Options()
+		opts.RegoVersion = RegoVersionFromMap(versionsMap, strings.TrimPrefix(path, prefix), ast.RegoUndefined)
+
+		wg.Go(func() (err error) {
+			var bs []byte
+
+			if bs, err = os.ReadFile(path); err == nil {
+				content := util.ByteSliceToString(bs)
+				results[i].content = content
+				results[i].module, err = parse.ModuleWithOpts(path, content, opts)
+			}
+
+			return err
 		})
 	}
 
-	wg.Wait()
-
-	if errors = rutil.Filter(errors, errNotNil); len(errors) > 0 {
-		return Input{}, fmt.Errorf("failed to parse %d module(s) — first error: %w", len(errors), errors[0])
+	if err = rutil.WrapErr(wg.Wait(), "failed to parse modules, first error"); err == nil {
+		for i, file := range input.FileNames {
+			input.FileContent[file] = results[i].content
+			input.Modules[file] = results[i].module
+		}
 	}
 
-	content := make(map[string]string, numPaths)
-	modules := make(map[string]*ast.Module, numPaths)
-
-	for _, file := range parsed {
-		content[file.name] = util.ByteSliceToString(file.raw)
-		modules[file.name] = file.parsed
-	}
-
-	return NewInput(content, modules), nil
+	return input, err
 }
 
 // InputFromMap creates a new Input from a map of file paths to their contents.
@@ -153,22 +165,6 @@ func InputFromTextWithOptions(fileName, text string, opts ast.ParserOptions) (In
 	return NewInput(map[string]string{fileName: text}, map[string]*ast.Module{fileName: mod}), nil
 }
 
-func regoWithOpts(path string, opts ast.ParserOptions) (*regoFile, error) {
-	path = filepath.Clean(path)
-
-	bs, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-
-	mod, err := parse.ModuleWithOpts(path, util.ByteSliceToString(bs), opts)
-	if err != nil {
-		return nil, err
-	}
-
-	return &regoFile{name: path, raw: bs, parsed: mod}, nil
-}
-
 func inputFromStdin() (Input, error) {
 	// Ideally, we'd just pass the reader to OPA, but as the parser materializes
 	// the input immediately anyway, there's currently no benefit to doing so.
@@ -189,8 +185,4 @@ func inputFromStdin() (Input, error) {
 		Modules:     map[string]*ast.Module{"stdin": module},
 		FileNames:   []string{"stdin"},
 	}, nil
-}
-
-func errNotNil(err error) bool {
-	return err != nil
 }

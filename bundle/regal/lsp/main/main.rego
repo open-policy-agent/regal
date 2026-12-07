@@ -31,6 +31,7 @@ _handlers := {
 	"textDocument/codeLens": "codelens",
 	"textDocument/completion": "completion",
 	"textDocument/declaration": "declaration",
+	"textDocument/diagnostic": "diagnostic",
 	"textDocument/documentLink": "documentlink",
 	"textDocument/documentHighlight": "documenthighlight",
 	"textDocument/documentSymbol": "documentsymbol",
