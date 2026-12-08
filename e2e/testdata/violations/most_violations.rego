@@ -283,6 +283,10 @@ test_identically_named_tests := true
 
 test_identically_named_tests := false
 
+test_asserting_nothing if {
+	some x in [1, 2, 3]
+}
+
 todo_test_bad if {
 	input.bad
 }
