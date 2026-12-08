@@ -294,3 +294,29 @@ x := ext.y`
 
 	resp == null
 }
+
+test_rename_assign_var_leaves_vars_of_same_name_in_other_scopes if {
+	policy := `package p
+
+r := x if {
+	x := input.a
+	ys := [x | some x in input.xs]
+	count(ys) > x
+} else := x if {
+	x := input.b
+}`
+
+	module := regal.parse_module("p.rego", policy)
+	resp := rename.result.response with data.workspace.parsed["file:///p.rego"] as module
+		with input.params.textDocument.uri as "file:///p.rego"
+		with input.params.position as {"line": 3, "character": 1}
+		with input.params.newName as "y"
+		with input.regal as module.regal
+		with input.method as "textDocument/rename"
+
+	resp == {"changes": {"file:///p.rego": {
+		{"newText": "y", "range": {"start": {"line": 2, "character": 5}, "end": {"line": 2, "character": 6}}},
+		{"newText": "y", "range": {"start": {"line": 3, "character": 1}, "end": {"line": 3, "character": 2}}},
+		{"newText": "y", "range": {"start": {"line": 5, "character": 13}, "end": {"line": 5, "character": 14}}},
+	}}}
+}

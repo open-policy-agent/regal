@@ -168,3 +168,30 @@ test_logical_operand_locations if {
 test_logical_operand_locations_none_found if {
 	ast.logical_operand_locations == {} with input as ast.policy(`r if input.a == 1`)
 }
+
+test_declaration_of_is_the_innermost_declaration_in_scope if {
+	rule := regal.parse_module("p.rego", `package p
+
+f(x) if {
+	x > 1
+	_ = [x | some x in input.xs]
+	y = input.a
+	y > 1
+}`).rules[0]
+
+	# the argument, for a use of it
+	ast.declaration_of(rule, _var_at(rule, "4:2:4:3")).location == "3:3:3:4"
+
+	# the var declared in the comprehension, which hides the argument
+	ast.declaration_of(rule, _var_at(rule, "5:7:5:8")).location == "5:16:5:17"
+
+	# unification doesn't declare a var
+	not ast.declaration_of(rule, _var_at(rule, "7:2:7:3"))
+}
+
+_var_at(rule, location) := var if {
+	walk(rule, [_, var])
+
+	var.type == "var"
+	var.location == location
+}
