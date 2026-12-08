@@ -25,15 +25,19 @@ func IsBodyGenerated(rule *ast.Rule) bool {
 		return true
 	}
 
-	if rule.Head != nil && rule.Body[0] != nil {
-		bodyStart := rule.Body[0].Location
+	if rule.Head != nil && len(rule.Body) == 1 {
+		expr := rule.Body[0]
+		if expr == nil || expr.Generated {
+			return true
+		}
+
+		bodyStart := expr.Location
 		if bodyStart == rule.Location || rule.Head.Value != nil && bodyStart == rule.Head.Value.Location {
 			return true
 		}
 
 		if rule.Head.Key != nil &&
-			rule.Body[0].Location.Row == rule.Head.Key.Location.Row &&
-			rule.Body[0].Location.Col < rule.Head.Key.Location.Col {
+			expr.Location.Row == rule.Head.Key.Location.Row && expr.Location.Col < rule.Head.Key.Location.Col {
 			// This is a quirk in the original AST — the generated body will have a location
 			// set before the key, i.e. "message"
 			return true

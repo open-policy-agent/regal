@@ -362,3 +362,5 @@ exprs[rule_index][expr_index] := expr if {
 	some rule_index, rule in input.rules
 	some expr_index, expr in rule.body
 }
+
+args_match("foo")
