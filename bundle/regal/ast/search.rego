@@ -345,6 +345,31 @@ declarations_in_scope(rule, var) := decls if {
 	decls := (args | _declared_in_bodies(rule, var)) | _declared_in_every(rule, var)
 }
 
+# METADATA
+# description: |
+#   the declaration that the variable refers to, which is the innermost of its declarations in scope, as a variable
+#   declared in e.g. a comprehension hides one of the same name declared outside of it. Undefined if the variable has
+#   no declaration, like when it is bound by unification (=)
+declaration_of(rule, var) := decl if {
+	decls := declarations_in_scope(rule, var)
+	innermost := {candidate |
+		some candidate in decls
+		not _hidden(rule, candidate, decls)
+	}
+
+	count(innermost) == 1
+
+	some decl in innermost
+}
+
+# a declaration is hidden by another declaration of the same name that it is in scope of, as that one must
+# then have been declared in a scope nested inside of its own
+_hidden(rule, decl, decls) if {
+	some other in decls
+	other != decl
+	decl in declarations_in_scope(rule, other)
+}
+
 _declared_in_args(args, name) := {decl |
 	some decl in _find_nested_vars(args)
 	decl.value == name

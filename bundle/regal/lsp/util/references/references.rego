@@ -34,6 +34,11 @@ variable_refs := (((_arg_refs | _some_var_refs) | _every_var_refs) | _comprehens
 
 _arg_refs contains ref if {
 	[arg, rule_index] := find.arg_at_position
+
+	# the variable at the cursor may be a different one of the same name, e.g. declared in a comprehension
+	[var, _] := find.var_at_position
+	ast.declaration_of(_module.rules[rule_index], var) == arg
+
 	sref := ast.static_prefix(_module.rules[rule_index].head.ref)
 
 	some url, parsed in _scope
@@ -48,6 +53,7 @@ _arg_refs contains ref if {
 
 	value.type == "var"
 	value.value == arg.value
+	_is_arg(rule, ast.declaration_of(rule, value))
 	_include_declaration or not value in rule.head.args
 
 	ref := {
@@ -59,12 +65,14 @@ _arg_refs contains ref if {
 
 _some_var_refs contains ref if {
 	[var, rule_index] := find.some_var_at_position
+	rule := _module.rules[rule_index]
 
 	some node in ["head", "body"]
-	walk(_module.rules[rule_index][node], [_, value])
+	walk(rule[node], [_, value])
 
 	value.type == "var"
 	value.value == var.value
+	ast.declaration_of(rule, value) == var
 	_include_declaration or value != var
 
 	ref := {
@@ -76,12 +84,18 @@ _some_var_refs contains ref if {
 
 _assign_var_refs contains ref if {
 	[var, rule_index] := find.assign_var_at_position
+	rule := _module.rules[rule_index]
+	decl := _declaration_of(rule, var)
+
+	# the variable at the cursor may be a different one of the same name, e.g. declared by `some` in a comprehension
+	_assigned(decl, ast.found.vars[rule_index].assign)
 
 	some node in ["head", "body", "else"]
-	walk(_module.rules[rule_index][node], [_, value])
+	walk(rule[node], [_, value])
 
 	value.type == "var"
 	value.value == var.value
+	_declaration_of(rule, value) == decl
 	_include_declaration or not value in ast.found.vars[rule_index].assign
 
 	ref := {
@@ -97,12 +111,14 @@ _assign_var_refs contains ref if {
 #   site (key or value position) plus every reference inside the block's body.
 _every_var_refs contains ref if {
 	[var, every_terms] := find.every_var_at_position
+	[rule, _] := find.rule_at_position
 
 	some node in ["body", "key", "value"]
 	walk(every_terms[node], [_, value])
 
 	value.type == "var"
 	value.value == var.value
+	ast.declaration_of(rule, value) == var
 	_include_declaration or value != var
 
 	ref := {
@@ -119,12 +135,14 @@ _every_var_refs contains ref if {
 #   declaration and every reference, scoped to that comprehension only.
 _comprehension_var_refs contains ref if {
 	[var, comp] := find.comprehension_var_at_position
+	[rule, _] := find.rule_at_position
 
 	walk(comp, [_, value])
 
 	value.type == "var"
 	value.value == var.value
 	not startswith(value.value, "$")
+	ast.declaration_of(rule, value) == var
 	_include_declaration or value != var
 
 	ref := {
@@ -145,6 +163,18 @@ kind_write := 3
 _kind_write_if(true) := kind_write
 
 _kind_write_if(false) := kind_read
+
+# the declaration of a local variable, or "undeclared" for one without any, like a variable bound by unification (=),
+# which is treated as an assignment by ast.found.vars, so that such variables still refer to each other
+_declaration_of(rule, var) := decl if {
+	decl := ast.declaration_of(rule, var)
+} else := "undeclared"
+
+_assigned("undeclared", _)
+
+_assigned(decl, assigned) if decl in assigned
+
+_is_arg(rule, decl) if walk(rule.head.args, [_, decl])
 
 default _include_declaration := false
 
