@@ -325,6 +325,7 @@ func (s *state) setBreakpoints(request *godap.SetBreakpointsRequest) (*godap.Set
 	breakpoints := make([]godap.Breakpoint, 0, len(request.Arguments.Breakpoints))
 
 	var lines [][]byte
+
 	if len(request.Arguments.Breakpoints) > 0 {
 		if data, readErr := os.ReadFile(request.Arguments.Source.Path); readErr == nil {
 			lines = bytes.Split(data, []byte{'\n'})
@@ -337,14 +338,21 @@ func (s *state) setBreakpoints(request *godap.SetBreakpointsRequest) (*godap.Set
 	for _, sbp := range request.Arguments.Breakpoints {
 		if lines != nil {
 			var reason string
+
 			switch {
 			case sbp.Line < 1 || sbp.Line > len(lines):
 				reason = "Line is outside the source file"
 			case len(bytes.TrimSpace(lines[sbp.Line-1])) == 0:
 				reason = "Line is blank"
 			}
+
 			if reason != "" {
-				breakpoints = append(breakpoints, godap.Breakpoint{Source: &request.Arguments.Source, Line: sbp.Line, Message: reason})
+				breakpoints = append(breakpoints, godap.Breakpoint{
+					Source:  &request.Arguments.Source,
+					Line:    sbp.Line,
+					Message: reason,
+				})
+
 				continue
 			}
 		}
