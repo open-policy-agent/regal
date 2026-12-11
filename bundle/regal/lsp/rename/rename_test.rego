@@ -212,22 +212,26 @@ allow if input.admin`
 		"input": false,
 	}
 
-	resp := rename.result.response with data.workspace.parsed["file:///p.rego"] as module
+	result := rename.result with data.workspace.parsed["file:///p.rego"] as module
 		with input.params.textDocument.uri as "file:///p.rego"
 		with input.params.position as {"line": 2, "character": 1}
 		with input.params.newName as new_name
 		with input.regal as module.regal
 		with input.method as "textDocument/rename"
 
-	resp == _renamed(new_name, valid)
+	_renamed(result, new_name, valid)
 }
 
-_renamed(new_name, true) := {"changes": {"file:///p.rego": {{
+_renamed(result, new_name, true) if result.response == {"changes": {"file:///p.rego": {{
 	"newText": new_name,
 	"range": {"start": {"line": 2, "character": 0}, "end": {"line": 2, "character": 5}},
 }}}}
 
-_renamed(_, false) := null
+# an invalid name is answered with an error only, never with a response too
+_renamed(result, _, false) if {
+	result.error
+	not "response" in object.keys(result)
+}
 
 test_rename_package[from] if {
 	policy_a := `package foo.bar
@@ -293,4 +297,46 @@ x := ext.y`
 		with input.method as "textDocument/rename"
 
 	resp == null
+}
+
+test_rename_invalid_new_name_is_an_error[new_name] if {
+	policy := `package rules
+
+allow if input.admin`
+	module := regal.parse_module("p.rego", policy)
+
+	some new_name, message in {
+		"": `"" is not a valid identifier`,
+		"a b": `"a b" is not a valid identifier`,
+		"a.b": `"a.b" is not a valid identifier`,
+		"1a": `"1a" is not a valid identifier`,
+		"if": `"if" is reserved in Rego and can't be used as a name`,
+		"input": `"input" is reserved in Rego and can't be used as a name`,
+	}
+
+	result := rename.result with data.workspace.parsed["file:///p.rego"] as module
+		with input.params.textDocument.uri as "file:///p.rego"
+		with input.params.position as {"line": 2, "character": 1}
+		with input.params.newName as new_name
+		with input.regal as module.regal
+		with input.method as "textDocument/rename"
+
+	not "response" in object.keys(result)
+	result.error == {"code": -32602, "message": message}
+}
+
+test_rename_valid_new_name_is_not_an_error if {
+	policy := `package rules
+
+allow if input.admin`
+	module := regal.parse_module("p.rego", policy)
+
+	result := rename.result with data.workspace.parsed["file:///p.rego"] as module
+		with input.params.textDocument.uri as "file:///p.rego"
+		with input.params.position as {"line": 2, "character": 1}
+		with input.params.newName as "allow_all"
+		with input.regal as module.regal
+		with input.method as "textDocument/rename"
+
+	not result.error
 }

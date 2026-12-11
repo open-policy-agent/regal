@@ -342,6 +342,11 @@ func passthrough(ctx context.Context, rctx *RegalContext, req *jsonrpc2.Request)
 		return nil, fmt.Errorf("failed to evaluate prepared query: %w", err)
 	}
 
+	// A handler answers with either a response or an error, as the specification requires.
+	if rspErr, ok := rast.GetValue[ast.Object](obj, "error"); ok {
+		return nil, &jsonrpc2.Error{Code: int64(rast.GetInt(rspErr, "code")), Message: rast.GetString(rspErr, "message")}
+	}
+
 	bs, err := json.Marshal(obj.Get(ast.InternedTerm("response")).Value, noast.Options)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal response: %w", err)

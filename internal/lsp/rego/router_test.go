@@ -124,6 +124,66 @@ func TestRouteInitialize(t *testing.T) {
 	must.Be[rego.InitializeResponse](t, rsp)
 }
 
+func TestRouteRenameWithInvalidNameReturnsError(t *testing.T) {
+	t.Parallel()
+
+	policy := newDocument("file:///workspace/p.rego", "package rules\n\nallow if input.admin\n")
+
+	for name, tc := range map[string]struct {
+		newName string
+		message string
+	}{
+		"not an identifier": {newName: "a b", message: `"a b" is not a valid identifier`},
+		"reserved word":     {newName: "if", message: `"if" is reserved in Rego and can't be used as a name`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			stg := storeForDocument(t, policy, nil)
+			mgr := rego.NewRouter(
+				t.Context(), stg, query.NewCache(), providersForTest(t, testCase{policy: policy}), test.DebugLogger(t),
+			)
+
+			params := testutil.ToJSONRawMessage(t, map[string]any{
+				"textDocument": map[string]any{"uri": policy.uri},
+				"position":     types.Position{Line: 2, Character: 1},
+				"newName":      tc.newName,
+			})
+
+			rsp, err := mgr.Handle(t.Context(), nil, request("textDocument/rename", params))
+
+			must.Equal(t, nil, rsp, "no response when the new name is invalid")
+
+			rspErr := must.Be[*jsonrpc2.Error](t, err)
+			must.Equal(t, int64(jsonrpc2.CodeInvalidParams), rspErr.Code, "error code")
+			must.Equal(t, tc.message, rspErr.Message, "error message")
+		})
+	}
+}
+
+func TestRouteRenameWithValidNameReturnsChanges(t *testing.T) {
+	t.Parallel()
+
+	policy := newDocument("file:///workspace/p.rego", "package rules\n\nallow if input.admin\n")
+	stg := storeForDocument(t, policy, nil)
+	mgr := rego.NewRouter(
+		t.Context(), stg, query.NewCache(), providersForTest(t, testCase{policy: policy}), test.DebugLogger(t),
+	)
+
+	params := testutil.ToJSONRawMessage(t, map[string]any{
+		"textDocument": map[string]any{"uri": policy.uri},
+		"position":     types.Position{Line: 2, Character: 1},
+		"newName":      "allow_all",
+	})
+
+	rsp := must.Return(mgr.Handle(t.Context(), nil, request("textDocument/rename", params)))(t)
+
+	assert.JSONEqual(t, `{"changes": {"file:///workspace/p.rego": [{
+		"newText": "allow_all",
+		"range": {"start": {"line": 2, "character": 0}, "end": {"line": 2, "character": 5}}
+	}]}}`, *must.Be[*jsontext.Value](t, rsp))
+}
+
 func newDocument(uri, content string) document {
 	roast, _ := module.ToValue(parse.MustParseModule(content))
 
