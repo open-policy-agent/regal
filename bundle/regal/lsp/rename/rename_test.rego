@@ -212,22 +212,26 @@ allow if input.admin`
 		"input": false,
 	}
 
-	resp := rename.result.response with data.workspace.parsed["file:///p.rego"] as module
+	result := rename.result with data.workspace.parsed["file:///p.rego"] as module
 		with input.params.textDocument.uri as "file:///p.rego"
 		with input.params.position as {"line": 2, "character": 1}
 		with input.params.newName as new_name
 		with input.regal as module.regal
 		with input.method as "textDocument/rename"
 
-	resp == _renamed(new_name, valid)
+	_renamed(result, new_name, valid)
 }
 
-_renamed(new_name, true) := {"changes": {"file:///p.rego": {{
+_renamed(result, new_name, true) if result.response == {"changes": {"file:///p.rego": {{
 	"newText": new_name,
 	"range": {"start": {"line": 2, "character": 0}, "end": {"line": 2, "character": 5}},
 }}}}
 
-_renamed(_, false) := null
+# an invalid name is answered with an error only, never with a response too
+_renamed(result, _, false) if {
+	result.error
+	not "response" in object.keys(result)
+}
 
 test_rename_package[from] if {
 	policy_a := `package foo.bar
@@ -317,7 +321,7 @@ allow if input.admin`
 		with input.regal as module.regal
 		with input.method as "textDocument/rename"
 
-	result.response == null
+	not "response" in object.keys(result)
 	result.error == {"code": -32602, "message": message}
 }
 

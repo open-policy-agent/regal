@@ -10,12 +10,18 @@ import data.regal.lsp.util.references
 
 # METADATA
 # entrypoint: true
-default result.response := null
-
 result.response := {"changes": _changes} if {
 	_valid_name
 
 	_changes != {}
+}
+
+# An invalid name gets an error instead, as a request is answered with either
+# a response or an error, never both
+result.response := null if {
+	_valid_name
+
+	_changes == {}
 }
 
 # METADATA

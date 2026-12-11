@@ -341,8 +341,9 @@ func passthrough(ctx context.Context, rctx *RegalContext, req *jsonrpc2.Request)
 		return nil, fmt.Errorf("failed to evaluate prepared query: %w", err)
 	}
 
-	if errTerm := obj.Get(ast.InternedTerm("error")); errTerm != nil {
-		return nil, responseError(errTerm.Value)
+	// A handler answers with either a response or an error, as the specification requires.
+	if rspErr, ok := rast.GetValue[ast.Object](obj, "error"); ok {
+		return nil, &jsonrpc2.Error{Code: int64(rast.GetInt(rspErr, "code")), Message: rast.GetString(rspErr, "message")}
 	}
 
 	bs, err := json.Marshal(obj.Get(ast.InternedTerm("response")).Value, noast.Options)
@@ -351,30 +352,6 @@ func passthrough(ctx context.Context, rctx *RegalContext, req *jsonrpc2.Request)
 	}
 
 	return new(jsontext.Value(bs)), nil
-}
-
-// responseError converts the `error` a Rego handler provided in place of a response
-// into an error answered to the client, with the code and message from the handler.
-func responseError(value ast.Value) error {
-	var rspErr struct {
-		Code    int64  `json:"code"`
-		Message string `json:"message"`
-	}
-
-	bs, err := json.Marshal(value, noast.Options)
-	if err != nil {
-		return fmt.Errorf("failed to marshal handler error: %w", err)
-	}
-
-	if err = json.Unmarshal(bs, &rspErr); err != nil {
-		return fmt.Errorf("failed to decode handler error %s: %w", string(bs), err)
-	}
-
-	if rspErr.Code == 0 {
-		rspErr.Code = jsonrpc2.CodeInternalError
-	}
-
-	return &jsonrpc2.Error{Code: rspErr.Code, Message: rspErr.Message}
 }
 
 func initialize(ctx context.Context, pq *query.Prepared, req *jsonrpc2.Request) (any, error) {
