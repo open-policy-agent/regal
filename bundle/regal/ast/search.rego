@@ -342,7 +342,7 @@ declarations_in_scope(rule, var) := decls if {
 
 	args := _declared_in_args(object.get(rule.head, "args", []), var.value)
 
-	decls := (args | _declared_in_bodies(rule, var)) | _declared_in_every(rule, var)
+	decls := args | _declared_in_scope_of(rule, var)
 }
 
 # METADATA
@@ -409,28 +409,13 @@ _declared_in_args(args, name) := {decl |
 	decl.value == name
 }
 
-_declared_in_bodies(rule, var) := {decl |
-	walk(rule, [use_path, node])
+# the declarations by :=, some and every whose scope the variable is in
+_declared_in_scope_of(rule, var) := {decl |
+	walk(rule, [path, node])
 	node == var
-	walk(rule, [declaration_path, expr])
 
-	not expr.terms.domain
-	some decl in _find_nested_vars(_declared_vars(expr.terms))
-	decl.value == var.value
-
-	_in_scope(use_path, array.slice(declaration_path, 0, count(declaration_path) - 2))
-}
-
-_declared_in_every(rule, var) := {decl |
-	walk(rule, [use_path, node])
-	node == var
-	walk(rule, [declaration_path, expr])
-
-	expr.terms.domain
-	some decl in _find_nested_vars(_declared_vars(expr.terms))
-	decl.value == var.value
-
-	_in_scope(use_path, array.flatten([declaration_path, "terms"]))
+	some [decl, scope] in _scoped_declarations(rule, var.value)
+	_in_scope(path, scope)
 }
 
 _in_scope(use_path, scope) if {
