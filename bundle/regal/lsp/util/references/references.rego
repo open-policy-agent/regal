@@ -48,12 +48,8 @@ _arg_refs contains ref if {
 	arg.value in ast.function_arg_names(rule)
 	ast.ref_value_equal(sref, ast.static_prefix(rule.head.ref))
 
-	some node in ["head", "body", "else"]
-	walk(rule[node], [_, value])
-
-	value.type == "var"
-	value.value == arg.value
-	_is_arg(rule, ast.declaration_of(rule, value))
+	some value, decl in ast.declarations(rule, arg.value)
+	_is_arg(rule, decl)
 	_include_declaration or not value in rule.head.args
 
 	ref := {
@@ -65,14 +61,9 @@ _arg_refs contains ref if {
 
 _some_var_refs contains ref if {
 	[var, rule_index] := find.some_var_at_position
-	rule := _module.rules[rule_index]
 
-	some node in ["head", "body"]
-	walk(rule[node], [_, value])
-
-	value.type == "var"
-	value.value == var.value
-	ast.declaration_of(rule, value) == var
+	some value, decl in ast.declarations(_module.rules[rule_index], var.value)
+	decl == var
 	_include_declaration or value != var
 
 	ref := {
@@ -85,7 +76,8 @@ _some_var_refs contains ref if {
 _assign_var_refs contains ref if {
 	[var, rule_index] := find.assign_var_at_position
 	rule := _module.rules[rule_index]
-	decl := _declaration_of(rule, var)
+	decls := ast.declarations(rule, var.value)
+	decl := _declaration_of(decls, var)
 
 	# the variable at the cursor may be a different one of the same name, e.g. declared by `some` in a comprehension
 	_assigned(decl, ast.found.vars[rule_index].assign)
@@ -95,7 +87,7 @@ _assign_var_refs contains ref if {
 
 	value.type == "var"
 	value.value == var.value
-	_declaration_of(rule, value) == decl
+	_declaration_of(decls, value) == decl
 	_include_declaration or not value in ast.found.vars[rule_index].assign
 
 	ref := {
@@ -110,15 +102,11 @@ _assign_var_refs contains ref if {
 #   References to the `every`-declared variable at the cursor: the declaration
 #   site (key or value position) plus every reference inside the block's body.
 _every_var_refs contains ref if {
-	[var, every_terms] := find.every_var_at_position
+	[var, _] := find.every_var_at_position
 	[rule, _] := find.rule_at_position
 
-	some node in ["body", "key", "value"]
-	walk(every_terms[node], [_, value])
-
-	value.type == "var"
-	value.value == var.value
-	ast.declaration_of(rule, value) == var
+	some value, decl in ast.declarations(rule, var.value)
+	decl == var
 	_include_declaration or value != var
 
 	ref := {
@@ -131,18 +119,14 @@ _every_var_refs contains ref if {
 # METADATA
 # description: |
 #   References to the variable declared via `some x in y` inside a
-#   comprehension. Walking the entire comprehension covers both the
-#   declaration and every reference, scoped to that comprehension only.
+#   comprehension: the declaration plus every reference inside the
+#   comprehension, as one of the same name outside of it is a different one.
 _comprehension_var_refs contains ref if {
-	[var, comp] := find.comprehension_var_at_position
+	[var, _] := find.comprehension_var_at_position
 	[rule, _] := find.rule_at_position
 
-	walk(comp, [_, value])
-
-	value.type == "var"
-	value.value == var.value
-	not startswith(value.value, "$")
-	ast.declaration_of(rule, value) == var
+	some value, decl in ast.declarations(rule, var.value)
+	decl == var
 	_include_declaration or value != var
 
 	ref := {
@@ -166,9 +150,7 @@ _kind_write_if(false) := kind_read
 
 # the declaration of a local variable, or "undeclared" for one without any, like a variable bound by unification (=),
 # which is treated as an assignment by ast.found.vars, so that such variables still refer to each other
-_declaration_of(rule, var) := decl if {
-	decl := ast.declaration_of(rule, var)
-} else := "undeclared"
+_declaration_of(decls, var) := object.get(decls, var, "undeclared")
 
 _assigned("undeclared", _)
 

@@ -189,6 +189,41 @@ f(x) if {
 	not ast.declaration_of(rule, _var_at(rule, "7:2:7:3"))
 }
 
+test_declarations_of_all_vars_of_a_name if {
+	rules := regal.parse_module("p.rego", `package p
+
+r[x] := y if {
+	some x in input.xs
+	y := [x | some x in input.ys]
+}
+
+f(x) := y if {
+	every x in input.xs {
+		x > 1
+	}
+	y := x
+} else := x`).rules
+
+	# the x in the rule head appears in both head.ref and head.key, which must not conflict
+	_locations(ast.declarations(rules[0], "x")) == {
+		"3:3:3:4": "4:7:4:8",
+		"4:7:4:8": "4:7:4:8",
+		"5:8:5:9": "5:17:5:18",
+		"5:17:5:18": "5:17:5:18",
+	}
+
+	# the argument is in scope in the else body, but not where the every var hides it
+	_locations(ast.declarations(rules[1], "x")) == {
+		"8:3:8:4": "8:3:8:4",
+		"9:8:9:9": "9:8:9:9",
+		"10:3:10:4": "9:8:9:9",
+		"12:7:12:8": "8:3:8:4",
+		"13:11:13:12": "8:3:8:4",
+	}
+}
+
+_locations(decls) := {var.location: decl.location | some var, decl in decls}
+
 _var_at(rule, location) := var if {
 	walk(rule, [_, var])
 
