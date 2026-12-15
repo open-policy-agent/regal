@@ -34,7 +34,7 @@ test itself defines, never looks at the policy under test, so the test passes or
 does. Such a test is often a test whose assertion got lost along the way, like a parameterized test where the check was
 never written, and it looks like coverage while checking nothing.
 
-## Limitations
+## Exceptions
 
 Only the body of a test is inspected, and only tests with a body and a head value of `true` are checked. A test without
 a body, like `test_x := true`, is not reported, and neither is a test with an `else` branch. To avoid false positives, a

@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/testing/asserting-nothing
 package regal.rules.testing["asserting-nothing"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 import data.regal.result
@@ -12,7 +14,11 @@ import data.regal.result
 report contains violation if {
 	some rule in ast.tests
 
-	_is_true(rule.head.value)
+	rule.head.value == true or {
+		rule.head.value.type == "boolean"
+		rule.head.value.value == true
+	}
+
 	not rule.else
 
 	declarations := [declared |
@@ -27,13 +33,6 @@ report contains violation if {
 	_self_contained(rule.body, names, config.builtin_names, ast.identifiers)
 
 	violation := result.fail(rego.metadata.chain(), result.location(rule.head))
-}
-
-_is_true(true)
-
-_is_true(term) if {
-	term.type == "boolean"
-	term.value == true
 }
 
 _declared(terms) := [terms[1]] if ast.is_assignment(terms[0])
