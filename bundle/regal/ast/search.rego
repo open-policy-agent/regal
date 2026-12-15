@@ -342,7 +342,66 @@ declarations_in_scope(rule, var) := decls if {
 
 	args := _declared_in_args(object.get(rule.head, "args", []), var.value)
 
-	decls := (args | _declared_in_bodies(rule, var)) | _declared_in_every(rule, var)
+	decls := args | _declared_in_scope_of(rule, var)
+}
+
+# METADATA
+# description: |
+#   the declaration that the variable refers to, which is the innermost of its declarations in scope, as a variable
+#   declared in e.g. a comprehension hides one of the same name declared outside of it. Undefined if the variable has
+#   no declaration, like when it is bound by unification (=). Use `declarations` to look up more than one variable
+## regal ignore:narrow-argument
+declaration_of(rule, var) := declarations(rule, var.value)[var]
+
+# METADATA
+# description: |
+#   the declaration that each variable named `name` in the rule refers to, keyed by the variable, as described in
+#   `declaration_of`. Variables without a declaration are left out. The rule is walked once for all of the variables,
+#   rather than once for each of them
+declarations(rule, name) := decls if {
+	args := _declared_in_args(object.get(rule.head, "args", []), name)
+	scoped := _scoped_declarations(rule, name)
+
+	decls := {var: decl |
+		walk(rule, [path, var])
+
+		var.type == "var"
+		var.value == name
+
+		decl := _innermost(path, args, scoped)
+	}
+}
+
+# the declarations by :=, some and every named `name`, each with the path to the part of the rule where it is in scope
+_scoped_declarations(rule, name) := {[decl, _declaration_scope(path, expr.terms)] |
+	walk(rule, [path, expr])
+
+	some decl in _find_nested_vars(_declared_vars(expr.terms))
+	decl.value == name
+}
+
+# the vars declared by every are in scope in its key, value and body, and other vars are in scope in the body they're
+# declared in, which is the path to their expression without "body" and its index. Only every has a domain, and so
+# the argument can't be narrowed to it, as it is undefined for the other expressions
+# regal ignore:narrow-argument
+_declaration_scope(path, terms) := array.flatten([path, "terms"]) if terms.domain
+
+_declaration_scope(path, terms) := array.slice(path, 0, count(path) - 2) if not terms.domain
+
+# the innermost declaration in scope at the path, i.e. the one in the most deeply nested scope. Arguments are in
+# scope in the whole rule, and so are never nested deeper than any other declaration
+_innermost(path, args, scoped) := decl if {
+	visible := array.concat(
+		[[0, arg] | some arg in args],
+		[[count(scope), candidate] | some [candidate, scope] in scoped; _in_scope(path, scope)],
+	)
+	depth := max([d | some [d, _] in visible])
+	innermost := {candidate | some [d, candidate] in visible; d == depth}
+
+	# two declarations in the same scope is an error, so we can't tell which one is meant
+	count(innermost) == 1
+
+	some decl in innermost
 }
 
 _declared_in_args(args, name) := {decl |
@@ -350,28 +409,13 @@ _declared_in_args(args, name) := {decl |
 	decl.value == name
 }
 
-_declared_in_bodies(rule, var) := {decl |
-	walk(rule, [use_path, node])
+# the declarations by :=, some and every whose scope the variable is in
+_declared_in_scope_of(rule, var) := {decl |
+	walk(rule, [path, node])
 	node == var
-	walk(rule, [declaration_path, expr])
 
-	not expr.terms.domain
-	some decl in _find_nested_vars(_declared_vars(expr.terms))
-	decl.value == var.value
-
-	_in_scope(use_path, array.slice(declaration_path, 0, count(declaration_path) - 2))
-}
-
-_declared_in_every(rule, var) := {decl |
-	walk(rule, [use_path, node])
-	node == var
-	walk(rule, [declaration_path, expr])
-
-	expr.terms.domain
-	some decl in _find_nested_vars(_declared_vars(expr.terms))
-	decl.value == var.value
-
-	_in_scope(use_path, array.flatten([declaration_path, "terms"]))
+	some [decl, scope] in _scoped_declarations(rule, var.value)
+	_in_scope(path, scope)
 }
 
 _in_scope(use_path, scope) if {
