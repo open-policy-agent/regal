@@ -170,9 +170,7 @@ test_logical_operand_locations_none_found if {
 }
 
 test_declaration_of_is_the_innermost_declaration_in_scope if {
-	rule := regal.parse_module("p.rego", `package p
-
-f(x) if {
+	rule := ast.policy(`f(x) if {
 	x > 1
 	_ = [x | some x in input.xs]
 	y = input.a
@@ -190,9 +188,7 @@ f(x) if {
 }
 
 test_declarations_of_all_vars_of_a_name if {
-	rules := regal.parse_module("p.rego", `package p
-
-r[x] := y if {
+	rules := ast.policy(`r[x] := y if {
 	some x in input.xs
 	y := [x | some x in input.ys]
 }
