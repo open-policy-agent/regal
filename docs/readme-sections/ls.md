@@ -8,7 +8,7 @@ In order to support linting directly in editors and IDE's, Regal implements part
 [OPA extension](https://github.com/open-policy-agent/vscode-opa)) and Zed (using the
 [zed-rego](https://github.com/open-policy-agent/zed-rego) extension) can leverage Regal for diagnostics, i.e. linting,
 and have the results displayed directly in your editor as you work on your Rego policies. The Regal LSP implementation
-doesn't stop at linting though — it'll also provide features like tooltips on hover, go to definition, and document
+doesn't stop at linting though — it'll also provide features like tooltips on hover, Go to Definition, and document
 symbols helping you easily navigate the Rego code in your workspace.
 
 The Regal language server currently supports the following LSP features:
@@ -16,8 +16,8 @@ The Regal language server currently supports the following LSP features:
 - [x] [Diagnostics](https://www.openpolicyagent.org/projects/regal/language-server#diagnostics) (linting)
 - [x] [Hover](https://www.openpolicyagent.org/projects/regal/language-server#hover)
       (for inline docs on built-in functions)
-- [x] [Go to definition](https://www.openpolicyagent.org/projects/regal/language-server#go-to-definition)
-      (ctrl/cmd + click on a reference to go to definition)
+- [x] [Go to Definition](https://www.openpolicyagent.org/projects/regal/language-server#go-to-definition)
+      (ctrl/cmd + click on a reference to Go to Definition)
 - [x] [Folding ranges](https://www.openpolicyagent.org/projects/regal/language-server#folding-ranges)
       (expand/collapse blocks, imports, comments)
 - [x] [Document and workspace symbols](https://www.openpolicyagent.org/projects/regal/language-server#document-and-workspace-symbols)
