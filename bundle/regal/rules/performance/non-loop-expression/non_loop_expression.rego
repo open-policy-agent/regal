@@ -145,7 +145,9 @@ _loop_start_points[rule_index][loc.row] contains var if {
 	_not_in_comprehension(rule_index, loc)
 }
 
-_loop_start_points[rule_index][row] contains var if {
+# cover iteration in the form of:
+# walk(x, [path, value])
+_loop_start_points[rule_index][loc.row] contains var if {
 	some rule_index, call
 	ast.function_calls[rule_index][call].name == "walk"
 
@@ -153,7 +155,10 @@ _loop_start_points[rule_index][row] contains var if {
 
 	some var in ast.find_term_vars(call.args[1].value)
 
-	row := to_number(substring(var.location, 0, indexof(var.location, ":")))
+	loc := util.to_location_object(var.location)
+
+	# ignore vars in comprehensions
+	_not_in_comprehension(rule_index, loc)
 }
 
 _loop_refs[rule_index][ref.location] contains term if {
