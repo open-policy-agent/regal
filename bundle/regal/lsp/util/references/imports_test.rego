@@ -245,3 +245,22 @@ use := pkgb.b`
 		"kind": references.kind_read,
 	}}
 }
+
+test_references_import_not_hidden_by_variable_in_other_scope if {
+	[tdp, module] := testing.at_cursor(`import data.pkgb@
+
+r if {
+	_ = [pkgb | some pkgb in input.a]
+	pkgb.b
+}`)
+
+	refs := references.refs
+		with input as tdp
+		with data.workspace.parsed["file:///p.rego"] as module
+
+	refs == {{
+		"uri": "file:///p.rego",
+		"range": {"start": {"line": 6, "character": 1}, "end": {"line": 6, "character": 5}},
+		"kind": references.kind_read,
+	}}
+}

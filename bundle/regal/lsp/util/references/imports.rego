@@ -14,10 +14,10 @@ _import_refs contains ref if {
 	_import.path.value[0].value in {"input", "data"}
 	identifier := ast.imported_identifier(_import)
 
-	some i, rule in _module.rules
-	not _declares_variable(i, identifier)
+	some rule in _module.rules
 
 	some var in _uses_of(rule, identifier)
+	not _is_local(rule, var)
 
 	ref := {
 		"uri": input.params.textDocument.uri,
@@ -50,11 +50,6 @@ _named_vars(rule, name) := [var |
 	[var.type, var.value] == ["var", name]
 ]
 
-_declares_variable(rule_index, name) if {
-	some kind in ["args", "assign", "some", "somein", "every"]
-	ast.found.vars[rule_index][kind][_].value == name
-}
-
 _import := find.import_at_position
 
 _import := find.import_alias_at_position
@@ -62,7 +57,7 @@ _import := find.import_alias_at_position
 _import := imp if {
 	[var, rule_index] := find.var_at_position
 
-	not _declares_variable(rule_index, var.value)
+	not _is_local(_module.rules[rule_index], var)
 
 	some imp in _module.imports
 	imp.path.value[0].value in {"input", "data"}
