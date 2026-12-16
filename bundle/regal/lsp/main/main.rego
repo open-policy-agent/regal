@@ -10,19 +10,12 @@ package regal.lsp.main
 
 # METADATA
 # entrypoint: true
-eval := response if {
-	handler := _handlers[input.method]
-	result := data.regal.lsp[handler].result
-
-	response := {
-		# The payload as defined in the language server specification
-		"response": result.response,
-		# Optional metadata that handlers may want to send back as part
-		# of their response. This can be processed either here or in the
-		# Go handler later.
-		"regal": object.get(result, ["regal"], {}),
-	}
-}
+# description: |
+#   The result of the handler for the method. That is an object holding either
+#   the `response` (the payload as defined in the language server specification)
+#   or an `error` (a `code` and a `message`), never both, plus optional `regal`
+#   metadata to be processed by the Go handler.
+eval := data.regal.lsp[handler].result if handler := _handlers[input.method]
 
 _handlers := {
 	"initialize": "initialize",
