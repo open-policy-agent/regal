@@ -6,6 +6,8 @@
 #   - input.params: schema.regal.lsp.completion
 package regal.lsp.codelens
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 import data.regal.util
@@ -88,7 +90,10 @@ _debug_lenses contains obj if {
 	not rule.head.args
 
 	# no need to add a debug lens for a rule like `pi := 3.14`
-	not _unconditional_constant(rule)
+	not {
+		not rule.body
+		ast.is_constant(rule.head.value)
+	}
 
 	obj := _rule_lens(input.params.textDocument.uri, rule, "regal.debug", "Debug")
 }
@@ -107,11 +112,6 @@ _rule_lens(file_uri, rule, command, title) := {
 			"row": util.to_location_object(rule.head.location).row,
 		})],
 	},
-}
-
-_unconditional_constant(rule) if {
-	not rule.body
-	ast.is_constant(rule.head.value)
 }
 
 _module_loc := util.to_location_object(_module.package.location)

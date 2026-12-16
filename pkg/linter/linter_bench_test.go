@@ -47,7 +47,8 @@ func BenchmarkRegalLintingItself(b *testing.B) {
 // 342811472 ns/op	 805012312 B/op	16824305 allocs/op // ObjectKeysIterator pool
 // 334947014 ns/op	 771351845 B/op	15413130 allocs/op // Eval operands pool
 // 339785847 ns/op	 767327450 B/op	14674995 allocs/op // OPA v1.23.0
-// 351908153 ns/op	 792794792 B/op	15180884 allocs/op
+// 349874181 ns/op	 792624914 B/op	15171986 allocs/op // OPA v1.23.3
+// 349214736 ns/op	 796468610 B/op	15208464 allocs/op
 func BenchmarkRegalLintingItselfPrepareOnce(b *testing.B) {
 	benchmarkLint(b, bundleLinter(b, true).MustPrepare(b.Context()))
 }

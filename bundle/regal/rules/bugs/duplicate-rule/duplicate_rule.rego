@@ -11,15 +11,13 @@ import data.regal.util
 report contains violation if {
 	some indices in _duplicates
 
-	first := indices[0]
-
 	dup_locations := [location |
 		some index in util.rest(indices)
 		location := util.to_location_object(input.rules[index].location)
 	]
 
 	violation := result.fail(rego.metadata.chain(), object.union(
-		result.location(input.rules[first]),
+		result.location(input.rules[indices[0]]),
 		{"description": _message(dup_locations)},
 	))
 }
@@ -29,10 +27,7 @@ _message(locations) := $"Duplicate rule found at line {locations[0].row}" if cou
 _message(locations) := $`Duplicate rules found at lines {lines}` if {
 	count(locations) > 1
 
-	lines := concat(", ", [line |
-		some location in locations
-		line := sprintf("%d", [location.row])
-	])
+	lines := concat(", ", [$"{location.row}" | some location in locations])
 }
 
 _duplicates contains indices if {

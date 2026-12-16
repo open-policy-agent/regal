@@ -131,7 +131,7 @@ found.vars[rule_index].ref contains term if {
 }
 
 # find "return value vars", i.e. those placed after a functions declared
-# number of args, e.g `x` in `count(x, y)`
+# number of args, e.g `y` in `count(x, y)`
 found.vars[rule_index].term contains var if {
 	some rule_index, calls in found.calls
 	some call in calls
@@ -166,12 +166,8 @@ found.vars[rule_index].somein contains var if {
 
 	value[0].type == "call"
 
-	arr := value[0].value
-
-	some var in array.flatten([_find_nested_vars(arr[1]), [var |
-		count(arr) == 4
-		some var in _find_nested_vars(arr[2])
-	]])
+	some term in array.slice(value[0].value, 1, count(value[0].value) - 1)
+	some var in _find_assign_vars(term)
 }
 
 found.vars[rule_index].some contains term if {
@@ -181,7 +177,6 @@ found.vars[rule_index].some contains term if {
 	decl[0].type != "call"
 
 	some term in decl
-	term.type == "var"
 }
 
 # METADATA
@@ -205,40 +200,41 @@ found.calls[rule_index] contains value if {
 }
 
 # METADATA
-# description: all symbols found in module
-found.symbols[rule_index] contains value.symbols if {
-	some rule_index
-
-	walk(_rules[rule_index], [_, value])
-}
+# description: all symbols (some, some .. in) found in module
+found.symbols[rule_index] contains found.expressions[rule_index][_].terms.symbols if some rule_index
 
 # METADATA
 # description: all every constructs found in module
-found.every[rule_index] contains terms if {
+found.every[rule_index] contains found.expressions[rule_index][i].terms if {
 	some rule_index, i
 	found.expressions[rule_index][i].terms.domain
-
-	terms := found.expressions[rule_index][i].terms
 }
 
 # METADATA
 # description: all comprehensions found in module
-found.comprehensions[rule_index] contains value if {
+found.comprehensions[rule_index] contains term if {
 	some rule_index, rule in _rules
 	some node in ["head", "body", "else"]
 
-	walk(rule[node], [_, value])
+	walk(rule[node], [_, term])
 
-	value.type in {"arraycomprehension", "objectcomprehension", "setcomprehension"}
+	term.type in {"arraycomprehension", "objectcomprehension", "setcomprehension"}
+}
+
+# METADATA
+# description: all bodies found in module
+found.bodies[rule_index] contains node.body if {
+	some rule_index, rule in _rules
+	walk(rule, [_, node])
 }
 
 # METADATA
 # description: set containing all expressions in input AST
 found.expressions[rule_index] contains value if {
-	some rule_index, rule in _rules
-	some node in ["head", "body", "else"]
+	some rule_index
+	body := found.bodies[rule_index][_]
 
-	walk(rule[node], [_, value])
+	walk(body, [_, value])
 
 	_ = value.terms
 }
