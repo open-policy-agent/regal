@@ -248,6 +248,8 @@ rules:
     yoda-condition:
       level: error
   testing:
+    asserting-nothing:
+      level: error
     dubious-print-sprintf:
       level: error
     file-missing-test-suffix:
