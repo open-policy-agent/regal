@@ -34,6 +34,11 @@ variable_refs := (((_arg_refs | _some_var_refs) | _every_var_refs) | _comprehens
 
 _arg_refs contains ref if {
 	[arg, rule_index] := find.arg_at_position
+
+	# the variable at the cursor may be a different one of the same name, e.g. declared in a comprehension
+	[var, _] := find.var_at_position
+	ast.declaration_of(_module.rules[rule_index], var) == arg
+
 	sref := ast.static_prefix(_module.rules[rule_index].head.ref)
 
 	some url, parsed in _scope
@@ -43,11 +48,8 @@ _arg_refs contains ref if {
 	arg.value in ast.function_arg_names(rule)
 	ast.ref_value_equal(sref, ast.static_prefix(rule.head.ref))
 
-	some node in ["head", "body", "else"]
-	walk(rule[node], [_, value])
-
-	value.type == "var"
-	value.value == arg.value
+	some value, decl in ast.declarations(rule, arg.value)
+	_is_arg(rule, decl)
 	_include_declaration or not value in rule.head.args
 
 	ref := {
@@ -60,11 +62,8 @@ _arg_refs contains ref if {
 _some_var_refs contains ref if {
 	[var, rule_index] := find.some_var_at_position
 
-	some node in ["head", "body"]
-	walk(_module.rules[rule_index][node], [_, value])
-
-	value.type == "var"
-	value.value == var.value
+	some value, decl in ast.declarations(_module.rules[rule_index], var.value)
+	decl == var
 	_include_declaration or value != var
 
 	ref := {
@@ -76,12 +75,19 @@ _some_var_refs contains ref if {
 
 _assign_var_refs contains ref if {
 	[var, rule_index] := find.assign_var_at_position
+	rule := _module.rules[rule_index]
+	decls := ast.declarations(rule, var.value)
+	decl := _declaration_of(decls, var)
+
+	# the variable at the cursor may be a different one of the same name, e.g. declared by `some` in a comprehension
+	_assigned(decl, ast.found.vars[rule_index].assign)
 
 	some node in ["head", "body", "else"]
-	walk(_module.rules[rule_index][node], [_, value])
+	walk(rule[node], [_, value])
 
 	value.type == "var"
 	value.value == var.value
+	_declaration_of(decls, value) == decl
 	_include_declaration or not value in ast.found.vars[rule_index].assign
 
 	ref := {
@@ -96,13 +102,11 @@ _assign_var_refs contains ref if {
 #   References to the `every`-declared variable at the cursor: the declaration
 #   site (key or value position) plus every reference inside the block's body.
 _every_var_refs contains ref if {
-	[var, every_terms] := find.every_var_at_position
+	[var, _] := find.every_var_at_position
+	[rule, _] := find.rule_at_position
 
-	some node in ["body", "key", "value"]
-	walk(every_terms[node], [_, value])
-
-	value.type == "var"
-	value.value == var.value
+	some value, decl in ast.declarations(rule, var.value)
+	decl == var
 	_include_declaration or value != var
 
 	ref := {
@@ -115,16 +119,14 @@ _every_var_refs contains ref if {
 # METADATA
 # description: |
 #   References to the variable declared via `some x in y` inside a
-#   comprehension. Walking the entire comprehension covers both the
-#   declaration and every reference, scoped to that comprehension only.
+#   comprehension: the declaration plus every reference inside the
+#   comprehension, as one of the same name outside of it is a different one.
 _comprehension_var_refs contains ref if {
-	[var, comp] := find.comprehension_var_at_position
+	[var, _] := find.comprehension_var_at_position
+	[rule, _] := find.rule_at_position
 
-	walk(comp, [_, value])
-
-	value.type == "var"
-	value.value == var.value
-	not startswith(value.value, "$")
+	some value, decl in ast.declarations(rule, var.value)
+	decl == var
 	_include_declaration or value != var
 
 	ref := {
@@ -145,6 +147,16 @@ kind_write := 3
 _kind_write_if(true) := kind_write
 
 _kind_write_if(false) := kind_read
+
+# the declaration of a local variable, or "undeclared" for one without any, like a variable bound by unification (=),
+# which is treated as an assignment by ast.found.vars, so that such variables still refer to each other
+_declaration_of(decls, var) := object.get(decls, var, "undeclared")
+
+_assigned("undeclared", _)
+
+_assigned(decl, assigned) if decl in assigned
+
+_is_arg(rule, decl) if walk(rule.head.args, [_, decl])
 
 default _include_declaration := false
 

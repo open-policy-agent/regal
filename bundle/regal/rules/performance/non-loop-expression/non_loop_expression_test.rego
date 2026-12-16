@@ -18,6 +18,20 @@ allow if {
 	}}}
 }
 
+test_loop_start_points_ignore_walk_in_comps if {
+	sps := rule._loop_start_points with input as ast.policy(`
+allow if {
+	some k, v in input.foo
+	foo := {e | walk(v, [_, e])}
+}
+`)
+
+	sps == {0: {5: {
+		{"location": "5:10:5:11", "type": "var", "value": "v"},
+		{"location": "5:7:5:8", "type": "var", "value": "k"},
+	}}}
+}
+
 test_loop_start_points_some_k_v if {
 	sps := rule._loop_start_points with input as ast.policy(`
 allow if {
@@ -156,6 +170,20 @@ test_ok_when_not_in_scope if {
 allow if {
 	foo := { f | some f in input.bar }
 	endswith(input.email, "acmecorp.com")
+}`)
+
+	r == set()
+}
+
+# https://github.com/open-policy-agent/regal/issues/2229
+test_ok_walk_in_comprehension if {
+	r := rule.report with input as ast.policy(`
+f(x) := y if {
+	a := {v |
+		walk(x, [_, v])
+	}
+
+	y := count(a)
 }`)
 
 	r == set()
