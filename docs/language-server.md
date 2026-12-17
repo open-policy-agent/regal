@@ -44,15 +44,16 @@ the meaning of the function, and the arguments it expects.
 
 The Regal language server currently supports hover for all built-in functions OPA provides.
 
-### Go to definition
+### Go to Definition
 
-Go to definition allows references to rules and functions to be clicked on (while holding `ctrl/cmd`), and the editor
-will navigate to the definition of the rule or function.
+The Go to Definition Request allows references to rules and functions to be clicked on (while holding `ctrl/cmd`),
+and the editor will navigate to the definition of the rule or function.
 
-### Go to declaration
+### Go to Declaration
 
-Regal additionally supports go to declaration requests. This is however quite limited compared to go to definition,
-as the only real form of declaration in Rego is the `some` statement used to declare output variables.
+Regal additionally supports the Go to Declaration Request. This is however quite limited compared to the Go to
+Definition Request, as the only real form of declaration in Rego is the `some` statement used to declare output
+variables.
 
 ### Find references
 

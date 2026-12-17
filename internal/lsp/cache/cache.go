@@ -19,7 +19,7 @@ type Cache struct {
 	fileContents *concurrent.Map[string, string]
 
 	// ignoredFileContents is a similar map of file URI to raw file contents
-	// but it's not queried for project level operations like goto definition,
+	// but it's not queried for project level operations like Go to Definition,
 	// linting etc.
 	// ignoredFileContents is also cleared on the delete operation.
 	ignoredFileContents *concurrent.Map[string, string]

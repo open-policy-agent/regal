@@ -703,7 +703,7 @@ func (l *LanguageServer) loadConfig(ctx context.Context, conf *config.Config) {
 		if ok := l.cache.HasFileContents(k); !ok {
 			l.cache.SetFileContents(k, v)
 
-			// updating the parse here will enable things like go-to definition
+			// updating the parse here will enable things like Go to Definition
 			// to start working right away without the need for a file content
 			// update to run updateParse.
 			if _, err = updateParse(ctx, l.parseOpts(k, bis)); err != nil {

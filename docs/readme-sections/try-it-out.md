@@ -69,7 +69,7 @@ Integrating Regal in your favorite editor means you'll get immediate feedback fr
 policies. More than that, it'll unlock a whole new set of features that leverage Regal's
 [language server](https://www.openpolicyagent.org/projects/regal/language-server),
 like context-aware completion suggestions, informative tooltips on hover,
-or go-to-definition.
+or Go to Definition.
 
 Elevate your policy development experience with Regal in VS Code, Neovim, Zed, Helix
 and more on our [Editor Support page](https://www.openpolicyagent.org/projects/regal/editor-support)!

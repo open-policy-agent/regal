@@ -6,7 +6,7 @@
 #     - Rule names in inline ignore directives link to rule docs
 #     - Refs in schema annotations link to their schema file
 #     - Identifiers in doc comments enclosed in brackets link to definition (like Go)
-#     - Imports link to their package (why not done by goto definition?)
+#     - Imports link to their package (why not done by Go to Definition?)
 # related_resources:
 #   - https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#textDocument_documentLink
 # schemas:
