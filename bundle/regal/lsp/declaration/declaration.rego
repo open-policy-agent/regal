@@ -1,7 +1,7 @@
 # METADATA
 # description: |
-#   Declaration handler points to the location of the symbol (e.g. var in `some var`)
-#   the variable at the pointer was declared, if such a declaration exists.
+#   Declaration handler points to the location where the variable at the pointer was declared
+#   (e.g. var in `some var` or `var := 1`), if such a declaration exists.
 # related_resources:
 #   - https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_declaration
 # schemas:
@@ -11,9 +11,8 @@ package regal.lsp.declaration
 
 import rego.v2
 
-import data.regal.ast
 import data.regal.lsp.client
-import data.regal.lsp.location as lsp_location
+import data.regal.lsp.util.find
 import data.regal.lsp.util.range
 
 # METADATA
@@ -50,22 +49,10 @@ symbol_location := location if {
 	}
 }
 
-_rule_and_decl_ranges := decls[0] if {
-	line := input.params.position.line
-	text := input.regal.file.lines[line]
-	word := lsp_location.word_at(text, input.params.position.character + 1)
+_rule_and_decl_ranges := [range.parse(rule.location), range.parse(decl.location)] if {
+	[decl, rule_index] := find.declaration_at_position
 
-	rules := data.workspace.parsed[input.params.textDocument.uri].rules
-	index := lsp_location.find_rule(rules, line + 1)
-	decls := [[rule_range, decl_range] |
-		some term in ast.found.vars[index].some
-		term.value == word.text
-
-		rule_range := range.parse(rules[index].location)
-		decl_range := range.parse(term.location)
-
-		decl_range.start.line < line or line == rule_range.start.line
-	]
+	rule := data.workspace.parsed[input.params.textDocument.uri].rules[rule_index]
 }
 
 _link_support := client.capabilities.textDocument.declaration.linkSupport

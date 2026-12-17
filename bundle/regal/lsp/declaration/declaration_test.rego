@@ -2,6 +2,7 @@ package regal.lsp.declaration_test
 
 import data.regal.ast
 import data.regal.lsp.declaration
+import data.regal.lsp.testing
 
 test_declaration_location if {
 	policy := `allow if {
@@ -147,4 +148,50 @@ test_declaration_ref_head_location_link_support if {
 			},
 		},
 	}]
+}
+
+test_declaration_of_other_kinds_of_declarations[name] if {
+	some name, tc in {
+		"assignment": {
+			"snippet": `r if {
+	x := input.a
+	x@ == 1
+}`,
+			"expected": [3, 1, 2],
+		},
+		"function argument": {
+			"snippet": `f(x) := x@`,
+			"expected": [2, 2, 3],
+		},
+		"every": {
+			"snippet": `r if {
+	every x in input.xs {
+		x@ == 1
+	}
+}`,
+			"expected": [3, 7, 8],
+		},
+		"not declared": {
+			"snippet": `r if {
+	input.a[x]
+	x@ == 1
+}`,
+			"expected": null,
+		},
+	}
+
+	[tdp, module] := testing.at_cursor(tc.snippet)
+
+	r := declaration.result.response
+		with input as tdp
+		with data.workspace.parsed["file:///p.rego"] as module
+
+	r == _location(tc.expected)
+}
+
+_location(null) := null
+
+_location([line, start, end]) := {
+	"uri": "file:///p.rego",
+	"range": {"start": {"line": line, "character": start}, "end": {"line": line, "character": end}},
 }
