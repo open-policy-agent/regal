@@ -416,9 +416,8 @@ var_in_call(calls, rule_index, name) if has_named_var(calls[rule_index][_].args[
 # METADATA
 # description: answers wether provided expression is an assignment (using `:=`)
 is_assignment(term) if {
-	term.type == "ref"
-	term.value[0].type == "var"
 	term.value[0].value == "assign"
+	term.type == "ref"
 }
 
 # METADATA

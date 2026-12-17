@@ -70,15 +70,9 @@ _arg_used_in_call(indices, name) if {
 	arg.type == "var"
 }
 
-_args_refs[name][arg] contains ref if {
-	some name, arg
-	ref := _functions[name][_].args_refs[arg][_]
-}
+_args_refs[name][arg] contains _functions[name][_].args_refs[arg][_] if some name, arg
 
-_args_indices[name] contains rule_index if {
-	some name
-	rule_index := _functions[name][_].rule_index
-}
+_args_indices[name] contains _functions[name][_].rule_index if some name
 
 _functions[name] contains {"rule_index": i, "args_refs": args_refs} if {
 	some i
@@ -115,12 +109,13 @@ _first_var_pos(ref) := pos if {
 		term.type == "var"
 		i > 0
 	][0]
-} else := count(ref) + 1
+} else := count(ref)
 
-_to_terms(arr) := [_to_term(item) | some item in arr]
-
-_to_term(value) := {"type": "number", "value": value} if is_number(value)
-_to_term(value) := {"type": "string", "value": value} if is_string(value)
+_to_terms(arr) := [{"type": type, "value": item} |
+	some item in arr
+	type := type_name(item)
+	type in {"number", "string"}
+]
 
 _nested(arr) if {
 	some item in arr
