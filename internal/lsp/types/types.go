@@ -6,7 +6,6 @@ import (
 	outil "github.com/open-policy-agent/opa/v1/util"
 
 	"github.com/open-policy-agent/regal/internal/lsp/types/symbols"
-	"github.com/open-policy-agent/regal/internal/util"
 )
 
 type (
@@ -55,8 +54,7 @@ type (
 		TextDocument TextDocumentIdentifier `json:"textDocument"`
 		Position     Position               `json:"position"`
 	}
-	DefinitionParams = TextDocumentPositionParams
-	HoverParams      = TextDocumentPositionParams
+	HoverParams = TextDocumentPositionParams
 
 	ExecuteCommandParams struct {
 		Command   string `json:"command"`
@@ -319,18 +317,6 @@ type (
 
 	iuint interface{ ~int | ~uint }
 )
-
-func (p Position) ToOffset(text string) int {
-	if p.Line == 0 {
-		return util.UintToInt(p.Character)
-	}
-
-	if offset := util.IndexByteNth(text, '\n', uint(p.Line)); offset > -1 {
-		return offset + 1 + util.UintToInt(p.Character)
-	}
-
-	return len(text)
-}
 
 func (r RenameFile) AppendJSON(bs []byte) []byte {
 	bs = strconv.AppendQuote(append(bs, `{"kind":"rename","oldUri":`...), r.OldURI)

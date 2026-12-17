@@ -47,7 +47,16 @@ The Regal language server currently supports hover for all built-in functions OP
 ### Go to Definition
 
 The Go to Definition Request allows references to rules and functions to be clicked on (while holding `ctrl/cmd`),
-and the editor will navigate to the definition of the rule or function.
+and the editor will navigate to the definition of the rule or function. If a rule or function has more than one head,
+the editor goes to the first one.
+
+The Go to Definition Request also works for variables, which lead to where they get their value, like a `:=`
+assignment, a function argument, or the `some x in` or `every` that loops over them. A variable declared with only
+`some x` is declared there, but not defined, so it leads to the first ref that uses it, like `input[x]`. Use the Go to
+Declaration Request to get to the `some x`. Names used from an import lead to the import. The loop variable of
+`some x in rule` leads to the definition of `rule`.
+
+Regal does not compile the policies to find a definition, so it works while there are errors in other files.
 
 ### Go to Declaration
 

@@ -4,8 +4,11 @@
 #   - input: schema.regal.lsp.common
 package regal.lsp.util.find
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.lsp.util.range
+import data.regal.util
 
 # METADATA
 # description: |
@@ -117,6 +120,35 @@ declaration_at_position := [ast.declaration_of(rule, var), rule_index] if {
 
 # METADATA
 # description: |
+#   find where the variable at the given position gets its value, and the index of its rule, if any.
+#   This is the declaration, except for `some var` or a variable with none, where it is the first use in scope.
+# schemas:
+#   - input.params: schema.regal.lsp.textdocumentposition
+definition_at_position := [decl, rule_index] if {
+	[decl, rule_index] := declaration_at_position
+
+	not decl in ast.found.vars[rule_index].some
+} else := [min(uses)[2], rule_index] if {
+	[var, rule_index] := var_at_position
+
+	[rule, _] := rule_at_position
+	declared_by := _declared_by(rule, var)
+	from := _from(rule, var)
+
+	uses := [[pos[0], pos[1], use] |
+		some kind in ["ref", "term", "assign"]
+		some use in ast.found.vars[rule_index][kind]
+		use.value == var.value
+		_declared_by(rule, use) == declared_by
+		not _in_other_comprehension(rule_index, use.location, var.location)
+
+		pos := _start(use.location)
+		pos >= from
+	]
+}
+
+# METADATA
+# description: |
 #   find the `some`-declared variable the variable at the given position is declared by, if any.
 # schemas:
 #   - input.params: schema.regal.lsp.textdocumentposition
@@ -160,3 +192,21 @@ _comp_declared_vars(body) := [v |
 	v.type == "var"
 	not startswith(v.value, "$")
 ]
+
+default _declared_by(_, _) := null
+
+_declared_by(rule, var) := ast.declaration_of(rule, var)
+
+default _from(_, _) := [0, 0]
+
+_from(rule, var) := _start(ast.declaration_of(rule, var).location)
+
+_start(location) := [pos.line, pos.character] if pos := range.parse(location).start
+
+_in_other_comprehension(rule_index, use_location, var_location) if {
+	some comp in ast.found.comprehensions[rule_index]
+
+	comp_location := util.to_location_no_text(comp.location)
+	util.contains_location(comp_location, util.to_location_no_text(use_location))
+	not util.contains_location(comp_location, util.to_location_no_text(var_location))
+}

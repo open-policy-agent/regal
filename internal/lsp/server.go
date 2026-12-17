@@ -19,7 +19,6 @@ import (
 	"github.com/sourcegraph/jsonrpc2"
 
 	"github.com/open-policy-agent/opa/v1/ast"
-	"github.com/open-policy-agent/opa/v1/ast/oracle"
 	"github.com/open-policy-agent/opa/v1/format"
 	"github.com/open-policy-agent/opa/v1/storage"
 	outil "github.com/open-policy-agent/opa/v1/util"
@@ -265,8 +264,6 @@ func (l *LanguageServer) Handle(ctx context.Context, conn *jsonrpc2.Conn, req *j
 	}
 
 	switch req.Method {
-	case "textDocument/definition":
-		return handler.WithParams(req, l.handleTextDocumentDefinition)
 	case "textDocument/didOpen":
 		return handler.WithContextAndParams(ctx, req, l.handleTextDocumentDidOpen)
 	case "textDocument/didClose":
@@ -713,49 +710,6 @@ func (l *LanguageServer) loadConfig(ctx context.Context, conf *config.Config) {
 
 		l.cache.ClearIgnoredFileContents(k)
 	}
-}
-
-func (l *LanguageServer) handleTextDocumentDefinition(params types.DefinitionParams) (any, error) {
-	docURI := params.TextDocument.URI
-	if l.ignoreURI(docURI) {
-		return nil, nil
-	}
-
-	contents, ok := l.cache.GetFileContents(docURI)
-	if !ok {
-		return nil, fmt.Errorf("textDocument/definition: failed to get file contents for uri %s", docURI)
-	}
-
-	// modules are loaded from the cache and keyed by their URI.
-	modules, err := l.getFilteredModules()
-	if err != nil {
-		return nil, fmt.Errorf("failed to filter ignored paths: %w", err)
-	}
-
-	definition, err := oracle.New().
-		WithCompiler(compile.NewCompilerWithRegalBuiltins()).
-		FindDefinition(oracle.DefinitionQuery{
-			// The value of Filename is used if the defn in the current buffer.
-			Filename: l.Workspace().RelativePath(docURI),
-			Pos:      params.Position.ToOffset(contents),
-			Modules:  modules,
-			Buffer:   outil.StringToByteSlice(contents),
-		})
-	if err != nil {
-		if !util.IsAnyError(err, oracle.ErrNoDefinitionFound, oracle.ErrNoMatchFound) {
-			l.log.Message("failed to find definition: %s", err)
-		}
-
-		return nil, nil // the user could have clicked anywhere. return "null" as per the spec
-	}
-
-	// res.File will be relative to the workspace root. The response here needs
-	// a URI for the client to be able to navigate correctly.
-	res := definition.Result
-	resURI := l.Workspace().URI(res.File)
-	resRng := types.RangeBetween(res.Row-1, res.Col-1, res.Row-1, res.Col-1)
-
-	return types.Location{URI: resURI, Range: resRng}, nil
 }
 
 func (l *LanguageServer) handleTextDocumentDidOpen(
@@ -1402,23 +1356,6 @@ func (l *LanguageServer) sendFileDiagnostics(ctx context.Context, fileURI string
 	if err != nil {
 		l.log.Message("failed to send file diagnostic %w", err)
 	}
-}
-
-func (l *LanguageServer) getFilteredModules() (map[string]*ast.Module, error) {
-	allModules := l.cache.GetAllModules()
-	ignore := l.getLoadedConfig().Ignore.Files
-
-	filtered, err := config.FilterIgnoredPaths(outil.Keys(allModules), ignore, false, l.Workspace().URI())
-	if err != nil {
-		return nil, fmt.Errorf("failed to filter ignored paths: %w", err)
-	}
-
-	modules := make(map[string]*ast.Module, len(filtered))
-	for _, path := range filtered {
-		modules[path] = allModules[path]
-	}
-
-	return modules, nil
 }
 
 func (l *LanguageServer) ignoreURI(fileURI string) bool {

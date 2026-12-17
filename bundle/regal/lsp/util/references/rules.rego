@@ -152,14 +152,6 @@ _rule_target := path if {
 	_is_known_path(path)
 }
 
-# on a full path
-_rule_target := prefix if {
-	some [_, terms, i] in _refs_at_cursor
-
-	prefix := _term_values(array.slice(terms, 0, i + 1))
-	_is_known_path(prefix)
-}
-
 _rule_target := path if {
 	not find.var_at_position
 
@@ -174,25 +166,12 @@ _rule_target := path if {
 }
 
 _rule_target := path if {
-	some [rule, terms, i] in _refs_at_cursor
+	some [_, terms, i] in _refs_at_cursor
 
-	not _is_local(rule, terms[0])
-	not _imports_name(object.get(_module, "imports", []), terms[0].value)
+	through_cursor := array.slice(terms, 0, i + 1)
+	ast.static_prefix(through_cursor) == through_cursor
 
-	path := array.concat(_term_values(_module.package.path), _term_values(array.slice(terms, 0, i + 1)))
-	_is_known_path(path)
-}
-
-# on a use through an import
-_rule_target := path if {
-	some [rule, terms, i] in _refs_at_cursor
-
-	some imp in _module.imports
-	ast.imported_identifier(imp) == terms[0].value
-	not _is_local(rule, terms[0])
-
-	imp_path := _term_values(imp.path.value)
-	path := array.slice(_through_import(imp_path, terms), 0, count(imp_path) + i)
+	path := _path_of(through_cursor)
 	_is_known_path(path)
 }
 
@@ -232,14 +211,18 @@ _refs_at_cursor contains [rule, ref.value, i] if {
 
 # true if a rule with this full path is defined in the workspace
 _is_known_path(path) if {
-	some module in data.workspace.parsed
-	some rule in module.rules
+	some [_, _, package_path, head_path] in _heads
+
+	count(path) > count(package_path)
+	array.slice(head_path, 0, count(path)) == path
+}
+
+_heads contains [file, rule, package_path, _ref_path(package_path, rule.head.ref)] if {
+	some file, module in data.workspace.parsed
 
 	package_path := _term_values(module.package.path)
-	count(path) > count(package_path)
-	array.slice(path, 0, count(package_path)) == package_path
 
-	array.slice(_ref_path(package_path, rule.head.ref), 0, count(path)) == path
+	some rule in module.rules
 }
 
 _full_path_uses(path) := {[file, value.value[count(path) - 1], static] |
@@ -259,6 +242,19 @@ _full_path_uses(path) := {[file, value.value[count(path) - 1], static] |
 _rule_path(package_path, name) := array.flatten([_term_values(package_path), name])
 
 _term_values(terms) := [term.value | some term in terms]
+
+# the full path of a ref, as far as it is static, resolved from data, an import, or the package
+_path_of(terms) := _term_values(ast.static_prefix(terms)) if terms[0].value == "data"
+
+_path_of(terms) := _through_import(_term_values(imp.path.value), terms) if imp := min(_used_imports_of(terms[0]))
+
+_path_of(terms) := _ref_path(_term_values(_module.package.path), terms) if {
+	not terms[0].value in {"data", "input"}
+	_used_imports_of(terms[0]) == set()
+
+	_cursor_rule
+	not _is_local(_cursor_rule, terms[0])
+}
 
 # the full path of a ref starting with an import name, as far as the ref is static
 _through_import(imp_path, ref_terms) := array.concat(imp_path, [term.value |

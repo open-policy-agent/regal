@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"iter"
-	"math"
 	"net"
 	"os"
 	"path/filepath"
@@ -134,18 +133,6 @@ func FilepathJoiner(base string) func(string) string {
 	}
 }
 
-// UintToInt will convert a uint to an int, clamping the result to math.MaxInt.
-func UintToInt[U util.UnsignedInteger](u U) int {
-	// Note: we can't easily return a generic int type here as we'd need interface
-	// conversion to be able to correctly clamp the value to the max value for the
-	// target integer type.
-	if uint64(u) > math.MaxInt {
-		return math.MaxInt // Clamp to prevent overflow
-	}
-
-	return int(u)
-}
-
 // IntTo will convert an int to a uint, clamping negative values to 0.
 func IntTo[T util.UnsignedInteger, I util.SignedInteger](i I) T {
 	if i < 0 {
@@ -173,11 +160,6 @@ func EnsureSuffix(s, suf string) string {
 	}
 
 	return s
-}
-
-// IsAnyError checks if the provided error "Is" any of the provided errors.
-func IsAnyError(err error, errs ...error) bool {
-	return err != nil && slices.ContainsFunc(errs, Partial2(errors.Is, err))
 }
 
 // HasAnySuffix checks if the string s has any of the provided suffixes.
