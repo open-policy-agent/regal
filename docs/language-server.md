@@ -51,9 +51,9 @@ and the editor will navigate to the definition of the rule or function.
 
 ### Go to Declaration
 
-Regal additionally supports the Go to Declaration Request. This is however quite limited compared to the Go to
-Definition Request, as the only real form of declaration in Rego is the `some` statement used to declare output
-variables.
+Regal additionally supports the Go to Declaration Request. For a variable, it leads to where the variable is declared:
+a function argument, a `:=` assignment, or a `some` or `every` statement. This works with the cursor on the variable's
+declaration or on any later use of it.
 
 ### Find references
 
