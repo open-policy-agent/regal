@@ -11,41 +11,31 @@ import data.regal.ast
 import data.regal.result
 
 report contains violation if {
-	some default_rule in input.rules
-	default_rule.default == true
+	some name, rules in ast.rules_by_name
+	count(rules) > 1
 
-	_has_unconditional_definition(default_rule)
+	some i, rule in rules
+	rule.default == true
+	simple_name := count(rule.head.ref) == 1
 
-	violation := result.fail(rego.metadata.chain(), result.location(default_rule))
-}
-
-_has_unconditional_definition(default_rule) if {
-	default_target := _rule_target(default_rule)
-
-	some rule in input.rules
-	not rule.default
-	not rule.body
-
-	_rule_target(rule) == default_target
-	_unconditional(rule)
-}
-
-_rule_target(rule) := [ast.ref_to_string(rule.head.ref), count(object.get(rule.head, "args", []))] if {
-	rule.head.value
-	not _dynamic_ref(rule.head.ref)
-}
-
-_dynamic_ref(ref) if array.slice(ref, 1, 100)[_].type in {"call", "var", "ref", "templatestring"}
-
-_unconditional(rule) if {
-	not rule["else"]
-	ast.is_constant(rule.head.value)
-
-	not rule.head.args or {
-		every arg in rule.head.args {
+	some j, other in rules
+	i != j
+	not other.body
+	not other.default
+	not other.else
+	simple_name or {
+		every term in array.slice(other.head.ref, 1, 100) {
+			term.type in {"string", "number", "boolean", "null"}
+		}
+	}
+	not other.head.args or {
+		every arg in other.head.args {
 			arg.type == "var"
 		}
 
-		count({arg.value | some arg in rule.head.args}) == count(rule.head.args)
+		count({arg.value | some arg in other.head.args}) == count(other.head.args)
 	}
+	ast.is_constant(other.head.value)
+
+	violation := result.fail(rego.metadata.chain(), result.location(rule))
 }

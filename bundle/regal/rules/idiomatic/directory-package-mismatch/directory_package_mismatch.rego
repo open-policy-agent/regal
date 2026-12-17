@@ -22,8 +22,8 @@ report contains violation if {
 	# Docker build policies must be placed next to the Dockerfile they apply to
 	regal.last(parts) != "Dockerfile.rego"
 
-	file_path_values := array.slice(parts, 0, count(parts) - 1)
-	num_file_path_values := count(file_path_values)
+	num_file_path_values := count(parts) - 1
+	file_path_values := array.slice(parts, 0, num_file_path_values)
 
 	# get the last n components from file path, where n == count(_pkg_path_values)
 	file_path_length_matched := array.slice(

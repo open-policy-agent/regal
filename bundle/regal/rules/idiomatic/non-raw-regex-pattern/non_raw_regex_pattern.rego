@@ -12,10 +12,7 @@ import data.regal.util
 report contains violation if {
 	some term in ast.regexp.found.literals
 
-	loc := util.to_location_object(term.location)
-	row := input.regal.file.lines[loc.row - 1]
-
-	substring(row, loc.col - 1, 1) == `"`
+	startswith(util.to_location_object(term.location).text, `"`)
 
 	violation := result.fail(rego.metadata.chain(), result.location(term))
 }

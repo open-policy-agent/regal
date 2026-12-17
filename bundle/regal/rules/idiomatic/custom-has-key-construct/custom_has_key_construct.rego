@@ -27,11 +27,11 @@ report contains violation if {
 	ref := _normalize_eq_terms(terms)
 
 	ref.value[0].type == "var"
+	ref.value[1].type == "var"
 
 	arg_names := ast.function_arg_names(rule)
 
 	ref.value[0].value in arg_names
-	ref.value[1].type == "var"
 	ref.value[1].value in arg_names
 
 	violation := result.fail(rego.metadata.chain(), result.location(rule.head))

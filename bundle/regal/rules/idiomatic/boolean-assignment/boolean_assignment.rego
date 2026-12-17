@@ -10,12 +10,10 @@ import data.regal.result
 
 report contains violation if {
 	head := input.rules[_].head
-	term := head.value
 
-	term.type == "call"
-	term.value[0].type == "ref"
+	head.value.type == "call"
 
-	ref_name := term.value[0].value[0].value
+	ref_name := head.value.value[0].value[0].value
 
 	config.capabilities.builtins[ref_name].decl.result == "boolean"
 

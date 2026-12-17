@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/bugs/constant-condition
 package regal.rules.bugs["constant-condition"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 import data.regal.util
@@ -174,11 +176,8 @@ _constant_logical_expr_locations[rule_index] contains expr.location if {
 _constant_operand(rule_index, operand) if {
 	count(operand) == 1
 
-	operand[0].location in _constant_expr_locations[rule_index]
-} else if {
-	count(operand) == 1
-
-	operand[0].location in _constant_logical_expr_locations[rule_index]
+	loc := operand[0].location
+	loc in _constant_expr_locations[rule_index] or loc in _constant_logical_expr_locations[rule_index]
 }
 
 # METADATA

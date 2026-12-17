@@ -24,16 +24,15 @@ report contains violation if {
 
 	term.type == "var"
 
-	not term.value in ast.identifiers
-	not _is_arg_or_input(term.value, rule)
+	name := term.value
+	name != "input"
+
+	not name in ast.identifiers
+	not name in ast.function_arg_names(rule)
 	not {
 		walk(rule.body, [_, node])
 		node.type == "var"
-		node.value == term.value
+		node.value == name
 	}
 	violation := result.fail(rego.metadata.chain(), result.location(rule.head))
 }
-
-_is_arg_or_input(value, rule) if value in ast.function_arg_names(rule)
-_is_arg_or_input(value, _) if value[0].value == "input"
-_is_arg_or_input("input", _)

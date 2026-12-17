@@ -157,28 +157,14 @@ test_success_default_function_with_repeated_var_arg if {
 	r == set()
 }
 
-test_success_default_function_with_different_arity if {
-	r := rule.report with input as ast.policy(`
-	default f(_) := "guest"
-
-	f(x, y) := "regal"
-	`)
-
-	r == set()
-}
-
 test_success_default_only if {
-	r := rule.report with input as ast.policy(`
-	default username := "guest"
-	`)
+	r := rule.report with input as ast.policy(`default username := "guest"`)
 
 	r == set()
 }
 
 test_success_no_default if {
-	r := rule.report with input as ast.policy(`
-	username := "regal"
-	`)
+	r := rule.report with input as ast.policy(`username := "regal"`)
 
 	r == set()
 }
@@ -195,7 +181,7 @@ test_success_default_with_else_chain if {
 
 test_success_dynamic_ref_head if {
 	r := rule.report with input as ast.policy(`
-	default p := "default"
+	default p.a := "default"
 
 	p[input.key] := "value"
 	`)

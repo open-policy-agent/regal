@@ -79,10 +79,8 @@ _some_var_refs contains var if {
 
 	declared_var_names := {v.value | some v in declared_vars}
 
-	term_vars := ast.find_term_vars(expr)
-	some var in term_vars
+	some var in ast.find_term_vars(expr)
 
-	var.type == "var"
 	var.value in declared_var_names
 	not var in declared_vars
 }
