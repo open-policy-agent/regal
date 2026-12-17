@@ -1,6 +1,7 @@
 package regal.main_test
 
 import data.regal.config
+import data.regal.ignored
 import data.regal.main
 
 test_basic_input_success if {
@@ -76,7 +77,7 @@ test_main_lint if {
 		}],
 		"title": "use-assignment-operator",
 	}}
-	result.ignore_directives == {"p.rego": {}}
+	result.ignore_directives == {}
 	result.notices == set()
 }
 
@@ -87,7 +88,7 @@ test_rules_to_run_not_excluded if {
 		with config.merged_config as cfg
 		with input.regal.file.name as "p.rego"
 		with data.internal.prepared.rules_to_run as {"testing": {"test"}}
-		with config.excluded_file as false
+		with ignored.file as false
 
 	rules_to_run == {"testing": {"test"}}
 }
@@ -107,7 +108,7 @@ test_report_custom_rule_failure if {
 	report := main.report
 		with data.custom.regal.rules as {"testing": {"testme": {"report": {{"title": "fail!"}}}}}
 		with input as {"package": {}, "regal": {"file": {"name": "p.rego"}}}
-		with config.excluded_file as false
+		with ignored.file as false
 
 	report == {{"title": "fail!"}}
 }

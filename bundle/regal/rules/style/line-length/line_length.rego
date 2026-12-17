@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/line-length
 package regal.rules.style["line-length"]
 
+import rego.v2
+
 import data.regal.config
 import data.regal.result
 

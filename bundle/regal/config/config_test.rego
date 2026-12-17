@@ -16,13 +16,14 @@ params(override) := object.union(
 )
 
 test_disable_all_no_config if {
-	c := config.level_for_rule("test", "test-case") with data.eval.params as params({"disable_all": true})
+	c := config.level_for_rule("test", "test-case")
+		with data.eval.params.disable_all as true
 
 	c == "ignore"
 }
 
 test_enable_all_no_config if {
-	c := config.level_for_rule("test", "test-case") with data.eval.params as params({"enable_all": true})
+	c := config.level_for_rule("test", "test-case") with data.eval.params.enable_all as true
 
 	c == "error"
 }

@@ -74,7 +74,6 @@ test_fail_line_too_long_but_below_breakable_word_threshold if {
 }
 
 test_fail_line_exceeds_120_characters_even_if_not_in_config if {
-	# regal ignore:line-length
 	r := rule.report with input as ast.with_rego_v1(`# Long url: https://www.example.com/this/is/a/very/long/url/that/cannot/be/shortened/and/should/trigger/an/error/anyway/so/that/it/can/be/shortened
 	allow := true
 	`)
@@ -87,7 +86,6 @@ test_fail_line_exceeds_120_characters_even_if_not_in_config if {
 			"col": 1,
 			"file": "policy.rego",
 			"row": 5,
-			# regal ignore:line-length
 			"text": "# Long url: https://www.example.com/this/is/a/very/long/url/that/cannot/be/shortened/and/should/trigger/an/error/anyway/so/that/it/can/be/shortened",
 			"end": {
 				"col": 147,
