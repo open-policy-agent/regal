@@ -11,8 +11,7 @@ import (
 )
 
 type (
-	TokenType = uint32
-	Token     struct {
+	Token struct {
 		Line      uint32 `json:"line"`
 		Col       uint32 `json:"col"`
 		Length    uint32 `json:"length"`
@@ -25,13 +24,6 @@ type (
 		ImportTokens  []Token `json:"imports"`
 		Vars          []Token `json:"vars"`
 	}
-)
-
-const (
-	Namespace TokenType = iota
-	Variable
-	Import
-	Keyword
 )
 
 func Full(result SemanticTokensResult) (*types.SemanticTokens, error) {

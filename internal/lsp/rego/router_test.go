@@ -252,7 +252,7 @@ func storeForDocument(tb testing.TB, doc document, jsonData []byte) storage.Stor
 		tb.Fatalf("failed to write to store: %v", err)
 	}
 
-	bis := rego.BuiltinsForCapabilities(ast.CapabilitiesForThisVersion())
+	bis := rego.BuiltinsForDefaultCapabilities()
 	must.Equal(tb, nil, store.PutBuiltins(tb.Context(), stg, bis), "failed to update builtins in storage")
 
 	return stg
