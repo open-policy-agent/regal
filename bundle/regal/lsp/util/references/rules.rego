@@ -10,6 +10,7 @@ import data.regal.util
 # METADATA
 # description: |
 #   References to the rule or function at the cursor, by bare name, full path or through an import.
+#   A rule with more terms in its head, like found.vars[x], is found by the full path of its head.
 #   When declarations are included, its heads in any file of the package are returned too.
 # scope: document
 rule_refs contains ref if {
@@ -35,6 +36,31 @@ rule_refs contains ref if {
 	}
 }
 
+# a rule with a longer path, like found.vars, is found by the static prefix of its heads and of the refs using it
+rule_refs contains ref if {
+	_rule_target
+
+	some file, module in _scope
+	package_path := _term_values(module.package.path)
+	count(_rule_target) > count(package_path) + 1
+
+	some rule in module.rules
+	some [terms, is_head] in _ref_terms(rule)
+
+	array.slice(_ref_path(package_path, terms), 0, count(_rule_target)) == _rule_target
+	is_head or not _is_local(rule, terms[0])
+	is_head or not _imports_name(object.get(module, "imports", []), terms[0].value)
+
+	term := terms[(count(_rule_target) - count(package_path)) - 1]
+	_include_declaration or not is_head
+
+	ref := {
+		"uri": file,
+		"range": _name_range(term),
+		"kind": _kind_write_if(is_head),
+	}
+}
+
 # the full path can be used from anywhere, the name is the term following the pkg
 rule_refs contains ref if {
 	_rule_target
@@ -43,7 +69,7 @@ rule_refs contains ref if {
 
 	ref := {
 		"uri": file,
-		"range": range.parse(term.location),
+		"range": _name_range(term),
 		"kind": kind_read,
 	}
 }
@@ -74,7 +100,7 @@ rule_refs contains ref if {
 
 	ref := {
 		"uri": file,
-		"range": range.parse(value.value[count(_rule_target) - count(imp_path)].location),
+		"range": _name_range(value.value[count(_rule_target) - count(imp_path)]),
 		"kind": kind_read,
 	}
 }
@@ -136,6 +162,29 @@ _rule_target := prefix if {
 	_is_known_path(prefix)
 }
 
+_rule_target := path if {
+	not find.var_at_position
+
+	[rule, _] := find.rule_at_position
+
+	some i, term in rule.head.ref
+	i > 0
+	range.contains_position(range.parse(term.location), input.params.position)
+
+	path := _ref_path(_term_values(_module.package.path), array.slice(rule.head.ref, 0, i + 1))
+	_is_known_path(path)
+}
+
+_rule_target := path if {
+	some [rule, terms, i] in _refs_at_cursor
+
+	not _is_local(rule, terms[0])
+	not _imports_name(object.get(_module, "imports", []), terms[0].value)
+
+	path := array.concat(_term_values(_module.package.path), _term_values(array.slice(terms, 0, i + 1)))
+	_is_known_path(path)
+}
+
 # on a use through an import
 _rule_target := path if {
 	some [rule, terms, i] in _refs_at_cursor
@@ -185,13 +234,14 @@ _refs_at_cursor contains [rule, ref.value, i] if {
 
 # true if a rule with this full path is defined in the workspace
 _is_known_path(path) if {
-	name := regal.last(path)
-
 	some module in data.workspace.parsed
-	_rule_path(module.package.path, name) == path
-
 	some rule in module.rules
-	rule.head.ref[0].value == name
+
+	package_path := _term_values(module.package.path)
+	count(path) > count(package_path)
+	array.slice(path, 0, count(package_path)) == package_path
+
+	array.slice(_ref_path(package_path, rule.head.ref), 0, count(path)) == path
 }
 
 _full_path_uses(path) := {[file, value.value[count(path) - 1], static] |
@@ -219,3 +269,22 @@ _through_import(imp_path, ref_terms) := array.concat(imp_path, [term.value |
 
 # true if the var is bound by a local declaration in a scope that it is in, which hides any rule, import or package
 _is_local(rule, var) if ast.declarations_in_scope(rule, var) != set()
+
+_ref_path(package_path, terms) := array.concat(package_path, _term_values(ast.static_prefix(terms)))
+
+_ref_terms(rule) := {[rule.head.ref, true]} | {[value.value, false] |
+	some node in ["head", "body", "else"]
+	walk(rule[node], [_, value])
+
+	value.type == "ref"
+	value.value[0].type == "var"
+}
+
+# a name written as ["name"] has a range that includes the quotes, which a rename must not replace
+_name_range(term) := {
+	"start": {"line": r.start.line, "character": r.start.character + 1},
+	"end": {"line": r.end.line, "character": r.end.character - 1},
+} if {
+	r := range.parse(term.location)
+	r.end.character - r.start.character == count(term.value) + 2
+} else := range.parse(term.location)
