@@ -4,8 +4,6 @@ import (
 	"strconv"
 
 	outil "github.com/open-policy-agent/opa/v1/util"
-
-	"github.com/open-policy-agent/regal/internal/lsp/types/symbols"
 )
 
 type (
@@ -141,37 +139,12 @@ type (
 		Range   Range  `json:"range"`
 	}
 
-	TextDocumentParams struct {
-		TextDocument TextDocumentIdentifier `json:"textDocument"`
-	}
-
 	// Note(anderseknert): The LSP spec allows additional 'options' for formatting, like the number of
 	// spaces to use for indentation, etc. Since we don't support any formatter other than
 	// 'opa fmt' (and 'opa fmt'-compatible fixers), we don't represent that in DocumentFormattingParams.
 
-	DocumentFormattingParams = TextDocumentParams
-	DocumentSymbolParams     = TextDocumentParams
-	SemanticTokensParams     = TextDocumentParams
-	CodeLensParams           = TextDocumentParams
-
-	DocumentSymbol struct {
-		Detail         *string            `json:"detail,omitempty"`
-		Children       *[]DocumentSymbol  `json:"children,omitempty"`
-		Name           string             `json:"name"`
-		Range          Range              `json:"range"`
-		SelectionRange Range              `json:"selectionRange"`
-		Kind           symbols.SymbolKind `json:"kind"`
-	}
-
-	WorkspaceSymbolParams struct {
-		Query string `json:"query"`
-	}
-
-	WorkspaceSymbol struct {
-		ContainerName *string            `json:"containerName,omitempty"`
-		Name          string             `json:"name"`
-		Location      Location           `json:"location"`
-		Kind          symbols.SymbolKind `json:"kind"`
+	DocumentFormattingParams struct {
+		TextDocument TextDocumentIdentifier `json:"textDocument"`
 	}
 
 	DidSaveTextDocumentParams struct {
@@ -250,11 +223,6 @@ type (
 
 	File = TextDocumentIdentifier
 
-	Location struct {
-		URI   string `json:"uri"`
-		Range Range  `json:"range"`
-	}
-
 	FilesParams struct {
 		Files []File `json:"files"`
 	}
@@ -291,11 +259,6 @@ type (
 		Data     []uint32 `json:"data"`
 	}
 
-	SemanticTokensLegend struct {
-		TokenTypes     []string `json:"tokenTypes"`
-		TokenModifiers []string `json:"tokenModifiers"`
-	}
-
 	ExplorerCommandArgs struct {
 		Target      string `json:"target"`
 		Strict      bool   `json:"strict,omitempty"`
@@ -314,8 +277,6 @@ type (
 		Stages []ExplorerStageResult `json:"stages"`
 		Plan   string                `json:"plan,omitempty"`
 	}
-
-	iuint interface{ ~int | ~uint }
 )
 
 func (r RenameFile) AppendJSON(bs []byte) []byte {
@@ -425,7 +386,7 @@ func (t TextDocumentEdit) AppendJSON(bs []byte) []byte {
 	return append(bs, ']', '}')
 }
 
-func RangeBetween[T1, T2, T3, T4 iuint](startLine T1, startCharacter T2, endLine T3, endCharacter T4) Range {
+func RangeBetween[T1, T2, T3, T4 outil.Integer](startLine T1, startCharacter T2, endLine T3, endCharacter T4) Range {
 	return Range{
 		Start: Position{Line: uint32(startLine), Character: uint32(startCharacter)},
 		End:   Position{Line: uint32(endLine), Character: uint32(endCharacter)},
