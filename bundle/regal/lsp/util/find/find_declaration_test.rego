@@ -47,3 +47,55 @@ test_declaration_at_position_not_a_variable if {
 		with input as tdp
 		with data.workspace.parsed["file:///p.rego"] as module
 }
+
+test_definition_at_position[name] if {
+	some name, tc in {
+		"some declares, the ref defines": {
+			"snippet": `r if {
+	some x
+	input[x]
+	x@ == 1
+}`,
+			"defined": 4,
+		},
+		"not declared, first use defines": {
+			"snippet": `r if {
+	input.a[x]
+	input.b[x]
+	x@ == 1
+}`,
+			"defined": 3,
+		},
+		"first use in the scope of the declaration": {
+			"snippet": `r if {
+	_ = [x | input.a[x]]
+	some x
+	input.b[x]
+	x@ == 1
+}`,
+			"defined": 5,
+		},
+		"not in another comprehension": {
+			"snippet": `r if {
+	_ = [x | input.a[x]]
+	_ = [x | input.b[x@]]
+}`,
+			"defined": 4,
+		},
+		"unification": {
+			"snippet": `r if {
+	x = input.a
+	x@ == 1
+}`,
+			"defined": 3,
+		},
+	}
+
+	[tdp, module] := testing.at_cursor(tc.snippet)
+
+	[defined, _] := find.definition_at_position
+		with input as tdp
+		with data.workspace.parsed["file:///p.rego"] as module
+
+	range.parse(defined.location).start.line == tc.defined
+}

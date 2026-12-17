@@ -62,6 +62,12 @@ r if {
 }`,
 			"expected": [],
 		},
+		"field after a dynamic term": {
+			"snippet": `found := {"a": {"y": 1}}
+
+r := data.p.found[x].y@`,
+			"expected": [],
+		},
 		"dynamic term is the variable, not the rule": {
 			"snippet": `found.vars[x@] := 1 if x := input.a
 

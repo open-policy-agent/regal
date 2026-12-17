@@ -54,12 +54,13 @@ _import := find.import_at_position
 
 _import := find.import_alias_at_position
 
-_import := imp if {
-	[var, rule_index] := find.var_at_position
+_import := min(_used_imports_of(var)) if [var, _] := find.var_at_position
 
-	not _is_local(_module.rules[rule_index], var)
+_used_imports_of(term) := {imp |
+	_cursor_rule
+	not _is_local(_cursor_rule, term)
 
 	some imp in _module.imports
 	imp.path.value[0].value in {"input", "data"}
-	ast.imported_identifier(imp) == var.value
+	ast.imported_identifier(imp) == term.value
 }

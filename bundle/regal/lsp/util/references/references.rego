@@ -164,11 +164,16 @@ _include_declaration if input.params.context.includeDeclaration
 
 _include_declaration if _renaming
 
-_include_declaration if input.method in {"textDocument/documentHighlight", "textDocument/linkedEditingRange"}
+_include_declaration if input.method in {
+	"textDocument/documentHighlight",
+	"textDocument/linkedEditingRange",
+}
 
 _renaming if input.method in {"textDocument/rename", "textDocument/prepareRename"}
 
 _module := data.workspace.parsed[input.params.textDocument.uri]
+
+_cursor_rule := rule if [rule, _] := find.rule_at_position
 
 # document highlight only needs the references in the current file, so there is no need to
 # scan the rest of the workspace for them

@@ -86,10 +86,11 @@ var (
 func init() {
 	ast.InternStringTerm(
 		"textDocument/codeAction", "textDocument/codeLens", "textDocument/completion", "textDocument/declaration",
-		"textDocument/diagnostic", "textDocument/documentLink", "textDocument/documentHighlight",
-		"textDocument/documentSymbol", "textDocument/foldingRange", "textDocument/hover", "textDocument/inlayHint",
-		"textDocument/linkedEditingRange", "textDocument/selectionRange", "textDocument/semanticTokens/full",
-		"textDocument/signatureHelp", "textDocument/references", "textDocument/prepareRename", "textDocument/rename",
+		"textDocument/definition", "textDocument/diagnostic", "textDocument/documentLink",
+		"textDocument/documentHighlight", "textDocument/documentSymbol", "textDocument/foldingRange",
+		"textDocument/hover", "textDocument/inlayHint", "textDocument/linkedEditingRange",
+		"textDocument/selectionRange", "textDocument/semanticTokens/full", "textDocument/signatureHelp",
+		"textDocument/references", "textDocument/prepareRename", "textDocument/rename",
 		"completionItem/resolve", "inlayHint/resolve", "workspace/symbol",
 
 		"method", "params", "identifier",
@@ -126,6 +127,7 @@ func NewRouter(ctx context.Context, s storage.Store, qc *query.Cache, prvs Provi
 		}}},
 		"textDocument/completion":          {requires: Requirements{File: FileRequirements{Lines: true}, InputPath: true}},
 		"textDocument/declaration":         {requires: fileLines},
+		"textDocument/definition":          {requires: fileLines},
 		"textDocument/diagnostic":          {},
 		"textDocument/documentLink":        {requires: fileLines},
 		"textDocument/documentHighlight":   {requires: fileLines},
