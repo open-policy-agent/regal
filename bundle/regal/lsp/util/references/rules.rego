@@ -50,13 +50,11 @@ rule_refs contains ref if {
 	array.slice(_ref_path(package_path, terms), 0, count(_rule_target)) == _rule_target
 	is_head or not _is_local(rule, terms[0])
 	is_head or not _imports_name(object.get(module, "imports", []), terms[0].value)
-
-	term := terms[(count(_rule_target) - count(package_path)) - 1]
 	_include_declaration or not is_head
 
 	ref := {
 		"uri": file,
-		"range": _name_range(term),
+		"range": _name_range(terms[(count(_rule_target) - count(package_path)) - 1]),
 		"kind": _kind_write_if(is_head),
 	}
 }

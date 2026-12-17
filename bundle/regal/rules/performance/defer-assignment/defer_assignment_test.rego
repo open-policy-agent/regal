@@ -60,7 +60,7 @@ test_success_can_not_defer_loop_assignment if {
 	r == set()
 }
 
-test_success_can_not_defer_array_assignment if {
+test_fail_can_defer_array_assignment if {
 	r := rule.report with input as ast.policy(`
 	allow if {
 		[x, y] := foo("bar")
@@ -68,7 +68,36 @@ test_success_can_not_defer_array_assignment if {
 	}
 	`)
 
-	r == set()
+	r == {with_location({
+		"col": 3,
+		"end": {
+			"col": 23,
+			"row": 5,
+		},
+		"file": "policy.rego",
+		"row": 5,
+		"text": "\t\t[x, y] := foo(\"bar\")",
+	})}
+}
+
+test_fail_can_defer_object_assignment if {
+	r := rule.report with input as ast.policy(`
+	allow if {
+		{"foo": x} := {"foo": "bar"}
+		input.x == 2
+	}
+	`)
+
+	r == {with_location({
+		"col": 3,
+		"end": {
+			"col": 31,
+			"row": 5,
+		},
+		"file": "policy.rego",
+		"row": 5,
+		"text": "\t\t{\"foo\": x} := {\"foo\": \"bar\"}",
+	})}
 }
 
 test_success_can_not_defer_assignment_in_group if {
