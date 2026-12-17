@@ -123,7 +123,7 @@ func TestSetKeyErrors(t *testing.T) {
   style: "this-is-a-string"`,
 			path:          []string{"rules", "style", "new-rule", "level"},
 			value:         "ignore",
-			expectedError: `cannot navigate into key "style": expected mapping but found yaml.Kind`,
+			expectedError: `cannot navigate into key "style": expected mapping but found libyaml.Kind`,
 		},
 	}
 

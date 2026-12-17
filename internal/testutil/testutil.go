@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/regal/internal/encoding/roast"
 	"github.com/open-policy-agent/regal/internal/test/must"
@@ -55,7 +55,7 @@ func MustUnmarshalYAML[T any](tb testing.TB, data []byte) T {
 	tb.Helper()
 
 	var result T
-	if err := yaml.Unmarshal(data, &result); err != nil {
+	if err := yaml.Load(data, &result); err != nil {
 		tb.Fatalf("failed to unmarshal YAML: %v", err)
 	}
 

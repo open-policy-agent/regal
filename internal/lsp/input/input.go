@@ -15,7 +15,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/storage"
@@ -146,7 +146,7 @@ func (m *Manager) Update(ctx context.Context, pathOrURI string, content []byte) 
 		err = json.Unmarshal(content, &val, noast.Options)
 	case "yaml":
 		var res map[string]any
-		if err = yaml.Unmarshal(content, &res); err == nil {
+		if err = yaml.Load(content, &res); err == nil {
 			val, err = transform.AnyToValue(res)
 		}
 	}

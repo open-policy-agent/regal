@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	outil "github.com/open-policy-agent/opa/v1/util"
 )
@@ -27,7 +27,7 @@ func SetKey(yamlContent string, path []string, value any) (string, error) {
 	}
 
 	var root yaml.Node
-	if err := yaml.Unmarshal(outil.StringToByteSlice(yamlContent), &root); err != nil {
+	if err := yaml.Load(outil.StringToByteSlice(yamlContent), &root); err != nil {
 		return "", fmt.Errorf("failed to parse YAML: %w", err)
 	}
 

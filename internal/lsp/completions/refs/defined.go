@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/util"
@@ -188,7 +188,7 @@ func documentAnnotatedRef(selectedAnnotation *ast.Annotations) string {
 	if len(selectedAnnotation.Custom) > 0 {
 		sb.WriteString("**Custom**:\n\n```yaml\n")
 
-		bs, err := yaml.Marshal(selectedAnnotation.Custom)
+		bs, err := yaml.Dump(selectedAnnotation.Custom)
 		if err != nil {
 			sb.WriteString("Error generating custom section")
 		} else {

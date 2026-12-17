@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	outil "github.com/open-policy-agent/opa/v1/util"
@@ -48,8 +48,18 @@ type unmarshalIntermediary struct {
 	Features *Features `yaml:"features,omitempty"`
 }
 
+var (
+	errCapsURLFileConflict    = errors.New("capabilities from.url and from.file are mutually exclusive")
+	errCapsURLVersionConflict = errors.New("capabilities from.url and from.version are mutually exclusive")
+	errCapsURLEngineConflict  = errors.New("capabilities from.url and from.engine are mutually exclusive")
+	errCapsFileEngineConflict = errors.New("capabilities from.file and from.engine are mutually exclusive")
+	errCapsEngineNoVersion    = errors.New("please set the version for the engine from which to load capabilities")
+	errCapsVersionNotString   = errors.New("capabilities: from.version must be a string")
+	errCapsBadVersion         = errors.New("capabilities: from.version must be a valid OPA version (with a 'v' prefix)")
+)
+
 func (c *Config) String() string {
-	yamlBytes, err := yaml.Marshal(c)
+	yamlBytes, err := yaml.Dump(c)
 	if err != nil {
 		return fmt.Sprintf("error marshaling config: %v", err)
 	}
@@ -134,7 +144,7 @@ func (c Config) MarshalYAML() (any, error) {
 func (c *Config) UnmarshalYAML(value *yaml.Node) (err error) {
 	var result unmarshalIntermediary
 
-	if err := value.Decode(&result); err != nil {
+	if err := value.Load(&result); err != nil {
 		return fmt.Errorf("unmarshalling config failed %w", err)
 	}
 
@@ -152,19 +162,19 @@ func (c *Config) UnmarshalYAML(value *yaml.Node) (err error) {
 	// Capabilities can be specified by an engine+version combo, a local
 	// file path, or a URL. These cannot be mixed and matched.
 	if capabilitiesURL != "" && capabilitiesFile != "" {
-		return errors.New("capabilities from.url and from.file are mutually exclusive")
+		return errCapsURLFileConflict
 	}
 
 	if capabilitiesURL != "" && capabilitiesEngine != "" {
-		return errors.New("capabilities from.url and from.engine are mutually exclusive")
+		return errCapsURLEngineConflict
 	}
 
 	if capabilitiesURL != "" && capabilitiesEngineVersion != "" {
-		return errors.New("capabilities from.url and from.version are mutually exclusive")
+		return errCapsURLVersionConflict
 	}
 
 	if capabilitiesFile != "" && capabilitiesEngine != "" {
-		return errors.New("capabilities from.file and from.engine are mutually exclusive")
+		return errCapsFileEngineConflict
 	}
 
 	if capabilitiesEngine != "" && capabilitiesEngineVersion == "" {
@@ -172,17 +182,17 @@ func (c *Config) UnmarshalYAML(value *yaml.Node) (err error) {
 		// to the latest version for that engine, we'll keep the
 		// existing (pre-capabilities.Lookup()) behavior in place and
 		// disallow that when using the engine key.
-		return errors.New("please set the version for the engine from which to load capabilities from")
+		return errCapsEngineNoVersion
 	}
 
 	if capabilitiesEngine != "" {
 		version, ok := capabilitiesEngineVersion.(string)
 		if !ok {
-			return errors.New("capabilities: from.version must be a string")
+			return errCapsVersionNotString
 		}
 
 		if capabilitiesEngine == capabilitiesEngineOPA && !strings.HasPrefix(version, "v") {
-			return errors.New("capabilities: from.version must be a valid OPA version (with a 'v' prefix)")
+			return errCapsBadVersion
 		}
 
 		capabilitiesURL = "regal:///capabilities/" + capabilitiesEngine + "/" + version
@@ -203,16 +213,21 @@ func (c *Config) UnmarshalYAML(value *yaml.Node) (err error) {
 		capabilitiesURL = capabilities.DefaultURL
 	}
 
-	opaCaps, err := capabilities.Lookup(context.Background(), capabilitiesURL)
-	if err != nil {
-		return fmt.Errorf("failed to load capabilities: %w", err)
+	noSubBuiltins := len(result.Capabilities.Minus.Builtins) == 0
+	noAddBuiltins := len(result.Capabilities.Plus.Builtins) == 0
+
+	if capabilitiesURL == capabilities.DefaultURL && noSubBuiltins && noAddBuiltins {
+		c.Capabilities = regalCapsForThisVersion()
+	} else {
+		opaCaps, err := capabilities.Lookup(context.Background(), capabilitiesURL)
+		if err != nil {
+			return fmt.Errorf("failed to load capabilities: %w", err)
+		}
+
+		c.Capabilities = fromOPACapabilities(opaCaps)
 	}
 
-	// This is used in the LSP to load the OPA capabilities, since the
-	// capabilities version in the user-facing config does not contain all
-	// of the information that the LSP needs.
 	c.CapabilitiesURL = capabilitiesURL
-	c.Capabilities = fromOPACapabilities(opaCaps)
 	c.Project = result.Project
 
 	// remove any builtins referenced in the minus config
@@ -271,56 +286,49 @@ func (r Rule) MarshalJSONTo(enc *jsontext.Encoder) error {
 }
 
 func (r *Rule) UnmarshalYAML(value *yaml.Node) (err error) {
-	if value.Kind != yaml.MappingNode {
-		return fmt.Errorf("expected rule as map, got %v", value.Kind)
-	}
+	return unmarshalMap(r, value, func(r *Rule, key string, node *yaml.Node) error {
+		switch key {
+		case keyLevel:
+			r.Level = node.Value
+		case keyIgnore:
+			if node.Kind == yaml.MappingNode {
+				if r.Ignore == nil {
+					r.Ignore = &Ignore{}
+				}
 
-	var currKey string
-
-	for i, node := range value.Content {
-		if node.Kind == yaml.ScalarNode && i%2 == 0 {
-			currKey = node.Value
-		} else {
-			switch currKey {
-			case keyLevel:
-				r.Level = node.Value
-			case keyIgnore:
-				if node.Kind == yaml.MappingNode {
-					if r.Ignore == nil {
-						r.Ignore = &Ignore{}
-					}
-
-					for j := 0; j < len(node.Content); j += 2 {
-						keyNode := node.Content[j]
-						valNode := node.Content[j+1]
-
-						if keyNode.Value == "files" && valNode.Kind == yaml.SequenceNode {
-							r.Ignore.Files = make([]string, len(valNode.Content))
-							for k, fileNode := range valNode.Content {
-								r.Ignore.Files[k] = fileNode.Value
-							}
+				_ = unmarshalMap(r.Ignore, node, func(i *Ignore, key string, node *yaml.Node) error {
+					if key == "files" && node.Kind == yaml.SequenceNode {
+						i.Files = make([]string, len(node.Content))
+						for k, fileNode := range node.Content {
+							i.Files[k] = fileNode.Value
 						}
 					}
-				}
-			default:
-				if r.Extra == nil {
-					r.Extra = make(map[string]any)
-				}
 
-				if currKey != keyIgnore && currKey != keyLevel {
-					// TODO: Only decode non-scalars
+					return nil
+				})
+			}
+		default:
+			if r.Extra == nil {
+				r.Extra = make(map[string]any)
+			}
+
+			if key != keyIgnore && key != keyLevel {
+				switch node.Value {
+				case "true":
+					r.Extra[key] = true
+				case "false":
+					r.Extra[key] = false
+				default:
 					var extra any
-					if err := node.Decode(&extra); err != nil {
-						return err
+					if err = node.Load(&extra); err == nil {
+						r.Extra[key] = extra
 					}
-
-					r.Extra[currKey] = extra
 				}
 			}
 		}
-	}
 
-	return nil
+		return err
+	})
 }
 
 func (r *Rule) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
@@ -349,18 +357,28 @@ func (r *Rule) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	})
 }
 
-func (r *Root) UnmarshalYAML(value *yaml.Node) (err error) {
+func (r *Root) UnmarshalYAML(value *yaml.Node) error {
 	// A project root can either be provided as a string or an object. If it's a
 	// string, use it to set the Path field of the Root struct (and no version).
-	if value.Kind == yaml.ScalarNode {
+	switch value.Kind { //nolint:exhaustive
+	case yaml.ScalarNode:
 		r.Path = value.Value
-	} else {
-		type Alias Root
+	case yaml.MappingNode:
+		_ = unmarshalMap(r, value, func(r *Root, key string, node *yaml.Node) error {
+			switch key {
+			case "path":
+				r.Path = node.Value
+			case "rego-version":
+				if v, ok := outil.Atoi(node.Value); ok {
+					r.RegoVersion = &v
+				}
+			}
 
-		err = value.Decode((*Alias)(r))
+			return nil
+		})
 	}
 
-	return err
+	return nil
 }
 
 func (e ExtraAttributes) MarshalJSONTo(enc *jsontext.Encoder) error {
@@ -371,7 +389,7 @@ func (e ExtraAttributes) MarshalJSONTo(enc *jsontext.Encoder) error {
 func extractRulesAndDefaults(config *Config, result *unmarshalIntermediary) error {
 	// in order to support wildcard 'default' configs, we
 	// have some hooks in this unmarshalling process to load these.
-	config.Rules = make(map[string]Category)
+	config.Rules = make(map[string]Category, 8)
 	config.Defaults = Defaults{Categories: make(map[string]Default, 8)}
 
 	var currCategory, currRule string
@@ -380,7 +398,7 @@ func extractRulesAndDefaults(config *Config, result *unmarshalIntermediary) erro
 		if node.Kind == yaml.ScalarNode {
 			currCategory = node.Value
 			if node.Value != "default" {
-				config.Rules[currCategory] = Category{}
+				config.Rules[currCategory] = make(Category, 24)
 			}
 		} else {
 			if currCategory == "default" {
@@ -409,6 +427,24 @@ func extractRulesAndDefaults(config *Config, result *unmarshalIntermediary) erro
 					config.Rules[currCategory][currRule] = rule
 				}
 			}
+		}
+	}
+
+	return nil
+}
+
+func unmarshalMap[T any](target *T, node *yaml.Node, fn func(*T, string, *yaml.Node) error) error {
+	if node.Kind != yaml.MappingNode {
+		return nil
+	}
+
+	var key string
+
+	for i, curr := range node.Content {
+		if curr.Kind == yaml.ScalarNode && i%2 == 0 {
+			key = curr.Value
+		} else if err := fn(target, key, curr); err != nil {
+			return err
 		}
 	}
 
