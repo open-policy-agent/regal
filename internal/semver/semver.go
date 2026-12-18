@@ -2,7 +2,6 @@ package semver
 
 import (
 	"fmt"
-	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -196,7 +195,7 @@ func isAllDecimals(s string) bool {
 
 // length allows calculating the length of the version for pre-allocation.
 func length(v Version) int {
-	n := numDigitsInt64(v.Major) + numDigitsInt64(v.Minor) + numDigitsInt64(v.Patch) + 2
+	n := outil.NumDigitsInt(v.Major) + outil.NumDigitsInt(v.Minor) + outil.NumDigitsInt(v.Patch) + 2
 	if v.PreRelease != "" {
 		n += len(v.PreRelease) + 1
 	}
@@ -216,17 +215,4 @@ func cut(s string, sep byte) (before, after string) {
 	}
 
 	return s, ""
-}
-
-// TODO: remove in favor of util.NumDigitsInt64 from OPA, when available.
-func numDigitsInt64(n int64) int {
-	if n == 0 {
-		return 1
-	}
-
-	if n < 0 {
-		n = -n
-	}
-
-	return int(math.Log10(float64(n))) + 1
 }

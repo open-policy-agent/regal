@@ -1,6 +1,7 @@
 package semver_test
 
 import (
+	"math"
 	"testing"
 
 	"github.com/open-policy-agent/regal/internal/semver"
@@ -111,6 +112,17 @@ func TestBadInput(t *testing.T) {
 	for _, b := range bad {
 		_, err := semver.Parse(b)
 		assert.NotNil(t, err, "improperly accepted value: %s", b)
+	}
+}
+
+func TestAppendTextAllocatesExactLength(t *testing.T) {
+	t.Parallel()
+
+	for _, major := range []int64{0, 9, 10, 1e15 - 1, 1e15, 99999999999999999, math.MaxInt64} {
+		v := semver.Version{Major: major}
+		b := must.Return(v.AppendText(nil))(t)
+
+		assert.Equal(t, len(v.String()), cap(b), "capacity for %s", v)
 	}
 }
 
