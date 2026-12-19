@@ -713,6 +713,28 @@ func TestLintAnnotationCustomAttributeMultipleItems(t *testing.T) {
 		verify(t)
 }
 
+func TestFixWithoutConfig(t *testing.T) {
+	initialState := map[string]string{
+		"demo/demo.rego": "package demo\n\nallow if {\n  input.x == 1\n}\n",
+	}
+
+	td := testutil.TempDirectoryOf(t, initialState)
+
+	expectedState := map[string]string{
+		"demo/demo.rego": "package demo\n\nallow if {\n\tinput.x == 1\n}\n",
+	}
+
+	regal("fix", join(td, "demo/demo.rego")).
+		expectStdout(equals(
+			"1 fix applied:\n"+
+				"In project root: %[1]s\n"+
+				"demo.rego:\n"+
+				"- opa-fmt\n", join(td, "demo")),
+		).
+		expectFiles(contentMatchesMap(td, expectedState)).
+		verify(t)
+}
+
 func join(root, rel string) string {
 	return filepath.Join(root, filepath.FromSlash(rel))
 }
