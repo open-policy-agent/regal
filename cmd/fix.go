@@ -173,7 +173,11 @@ func fix(args []string, params *fixParams) (err error) {
 		f.SetOnConflictOperation(fixer.OnConflictRename)
 	}
 
-	ignore := userConfig.Ignore.Files
+	var ignore []string
+	if userConfig != nil {
+		ignore = userConfig.Ignore.Files
+	}
+
 	if len(params.ignoreFiles.v) > 0 {
 		ignore = params.ignoreFiles.v
 	}
