@@ -23,9 +23,7 @@ report contains violation if {
 	violation := result.fail(rego.metadata.chain(), result.location(later))
 }
 
-_overrides(target, next_target, _) if {
-	ast.ref_value_equal(next_target, array.slice(target, 0, count(next_target)))
-}
+_overrides(target, next_target, _) if ast.ref_value_equal(next_target, array.slice(target, 0, count(next_target)))
 
 _overrides(target, next_target, value_type) if {
 	value_type in ast.scalar_types
