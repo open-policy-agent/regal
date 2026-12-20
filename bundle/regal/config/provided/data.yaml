@@ -24,6 +24,8 @@ rules:
       level: error
     impossible-not:
       level: error
+    incompatible-comparison:
+      level: error
     inconsistent-args:
       level: error
     internal-entrypoint:
