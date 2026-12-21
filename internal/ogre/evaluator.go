@@ -18,28 +18,16 @@ import (
 )
 
 type Evaluator struct {
-	txn           storage.Transaction
-	input         ast.Value
-	resultHandler ResultHandler
-	profiler      *profiler.Profiler
-	prepared      *Query
-	id            int64
+	txn      storage.Transaction
+	input    ast.Value
+	profiler *profiler.Profiler
+	prepared *Query
 }
 
 var (
 	errNoResultHandler = errors.New("result handler must be provided")
 	errUnpreparedQuery = errors.New("query must be prepared before eval")
 )
-
-func (e *Evaluator) WithID(id int64) *Evaluator {
-	e.id = id
-
-	return e
-}
-
-func (e *Evaluator) ID() int64 {
-	return e.id
-}
 
 func (e *Evaluator) WithInput(input ast.Value) *Evaluator {
 	e.input = input
@@ -63,73 +51,64 @@ func (e *Evaluator) Profiler() *profiler.Profiler {
 	return e.profiler
 }
 
-func (e *Evaluator) WithResultHandler(r ResultHandler) *Evaluator {
-	e.resultHandler = r
-
-	return e
+func (e *Evaluator) Eval[T any](ctx context.Context, f func(ResultNoContext) (T, error)) (r T, err error) {
+	return e.EvalWith(ctx, struct{}{}, f)
 }
 
-func (e *Evaluator) Eval(ctx context.Context) (err error) {
-	if e.resultHandler == nil {
-		return errNoResultHandler
+func (e *Evaluator) EvalWith[T, C any](ctx context.Context, env C, f func(Result[C]) (T, error)) (r T, err error) {
+	if f == nil {
+		return r, errNoResultHandler
 	}
 
 	if e.prepared == nil {
-		return errUnpreparedQuery
+		return r, errUnpreparedQuery
 	}
 
-	store := e.prepared.store.store
+	bound := e.prepared.bindingVar
 	txnProvided := e.txn != nil
 
 	txn := e.txn
 	if !txnProvided {
-		if txn, err = store.NewTransaction(ctx); err != nil {
-			return err
+		if txn, err = e.prepared.store.store.NewTransaction(ctx); err != nil {
+			return r, err
 		}
 	}
 
-	inputTerm := ast.TermPtrPool.Get()
+	inputTerm, outputTerm := ast.TermPtrPool.Get(), ast.TermPtrPool.Get()
 	inputTerm.Value = cmp.Or(e.input, ast.InternedEmptyObjectValue)
+
+	defer func() {
+		inputTerm.Value, outputTerm.Value = nil, nil
+		ast.TermPtrPool.Put(inputTerm)
+		ast.TermPtrPool.Put(outputTerm)
+
+		if !txnProvided {
+			e.prepared.store.store.Abort(ctx, txn)
+		}
+	}()
 
 	err = topdown.NewQuery(e.prepared.query).
 		WithCompiler(e.prepared.compiler).
 		WithMetrics(e.prepared.metrics).
 		WithInstrumentation(e.prepared.instrumentation).
 		WithPrintHook(e.prepared.printHook).
-		WithStore(store).
+		WithStore(e.prepared.store.store).
 		WithTransaction(txn).
 		WithBaseCache(e.prepared.store.BaseCache()).
 		WithQueryTracer(e.profiler).
 		WithInput(inputTerm).
-		Iter(ctx, e.handleResult)
-
-	inputTerm.Value = nil
-	ast.TermPtrPool.Put(inputTerm)
-
-	if !txnProvided {
-		store.Abort(ctx, txn)
-	}
-
-	return err
-}
-
-func (e *Evaluator) handleResult(qr topdown.QueryResult) error {
-	if e.resultHandler == nil {
-		return errNoResultHandler
-	}
-
-	// Since we expect a single output binding, extract the bound variable from the query
-	// and create an output handler that maps to the provided function. This is merely a
-	// convenience to avoid topdown.QueryResult boilerplate code at every call site.
-	if terms, ok := e.prepared.query[0].Terms.([]*ast.Term); ok {
-		if bound, ok := terms[1].Value.(ast.Var); ok {
-			if output, ok := qr[bound]; ok {
-				return e.resultHandler.Handle(Result{Evaluator: e, Value: output.Value})
+		Iter(ctx, func(qr topdown.QueryResult) (err error) {
+			if term, ok := qr[bound]; ok {
+				outputTerm.Value = term.Value
+			} else {
+				err = fmt.Errorf("expected variable %q in result, got %v", bound, qr)
 			}
 
-			return fmt.Errorf("expected variable %q in result", bound)
-		}
+			return err
+		})
+	if err != nil {
+		return r, err
 	}
 
-	return fmt.Errorf("unsupported query format: %v", e.prepared.query)
+	return f(Result[C]{Context: env, Value: outputTerm.Value})
 }

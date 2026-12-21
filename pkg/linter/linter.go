@@ -71,16 +71,13 @@ type (
 	ValidationError struct {
 		Messages []string
 	}
-	lintResultHandler struct {
-		results []*report.Report
-	}
-	prepareResultHandler struct {
+	prepareContext struct {
 		stg storage.Store
 		txn storage.Transaction
-		rul []string
 	}
-	aggregateResultHandler struct {
-		rep *report.Report
+	lintContext struct {
+		profiler  *profiler.Profiler
+		aggregate bool
 	}
 )
 
@@ -536,91 +533,86 @@ func (l Linter) countSkippedFromNotices(ctx context.Context, r *report.Report) i
 	return outil.Count(severityNotNone, r.Notices...)
 }
 
-func (h *prepareResultHandler) Handle(result ogre.Result) error {
+func toPrepared(result ogre.Result[prepareContext]) ([]string, error) {
 	obj, ok := result.Value.(ast.Object)
 	if !ok {
-		return fmt.Errorf("expected prepared result object, got: %T", result.Value)
+		return nil, fmt.Errorf("expected prepared result object, got: %T", result.Value)
 	}
 
 	prep, ok := rast.GetValue[ast.Object](obj, "prepared")
 	if !ok {
-		return errNoPreparedField
+		return nil, errNoPreparedField
 	}
 
 	if validate, ok := rast.GetValue[ast.Object](prep, "validate"); ok {
 		if unknown, ok := rast.GetValue[ast.Set](validate, "unknown"); ok {
 			if messages := outil.Map(unknown.Slice(), rast.Text); len(messages) > 0 {
-				return &ValidationError{Messages: messages}
+				return nil, &ValidationError{Messages: messages}
 			}
 		}
 	}
 
-	if rulesToRun, ok := rast.GetValue[ast.Object](prep, "rules_to_run"); ok {
-		for _, elem := range funsafe.ObjectElems(rulesToRun) {
+	rulesToRun := make([]string, 0, 128)
+
+	if rulesToRunObj, ok := rast.GetValue[ast.Object](prep, "rules_to_run"); ok {
+		for _, elem := range funsafe.ObjectElems(rulesToRunObj) {
 			if rulesInCategory, ok := elem.Value().Value.(ast.Set); ok {
-				h.rul = append(h.rul, outil.Map(rulesInCategory.Slice(), rast.Text)...)
+				rulesToRun = append(rulesToRun, outil.Map(rulesInCategory.Slice(), rast.Text)...)
 			}
 		}
 	}
 
-	ctx := emptyCtx
+	ctx, stg, txn := emptyCtx, result.Context.stg, result.Context.txn
 
 	// Ensure all intermediate path segments exist before writing the leaf.
 	for i := 1; i < len(preparedPath); i++ {
 		prefix := preparedPath[:i]
-		if _, err := h.stg.Read(ctx, h.txn, prefix); err != nil {
+		if _, err := stg.Read(ctx, txn, prefix); err != nil {
 			stErr, ok := errors.AsType[*storage.Error](err)
 			if !ok || stErr.Code != storage.NotFoundErr {
-				return util.WrapErr(err, "failed to read intermediate path")
+				return rulesToRun, util.WrapErr(err, "failed to read intermediate path")
 			}
 
-			if err := h.stg.Write(ctx, h.txn, storage.AddOp, prefix, ast.ObjectTerm()); err != nil {
-				return util.WrapErr(err, "failed to create intermediate path")
+			if err := stg.Write(ctx, txn, storage.AddOp, prefix, ast.ObjectTerm()); err != nil {
+				return rulesToRun, util.WrapErr(err, "failed to create intermediate path")
 			}
 		}
 	}
 
 	// Replace if the leaf path exists, otherwise add it.
-	if _, err := h.stg.Read(ctx, h.txn, preparedPath); err == nil {
-		if err := h.stg.Write(ctx, h.txn, storage.ReplaceOp, preparedPath, prep); err != nil {
-			return util.WrapErr(err, "failed to replace prepared data in store")
+	if _, err := stg.Read(ctx, txn, preparedPath); err == nil {
+		if err := stg.Write(ctx, txn, storage.ReplaceOp, preparedPath, prep); err != nil {
+			return rulesToRun, util.WrapErr(err, "failed to replace prepared data in store")
 		}
 	} else {
 		stErr, ok := errors.AsType[*storage.Error](err)
 		if !ok || stErr.Code != storage.NotFoundErr {
-			return util.WrapErr(err, "failed to read prepared path")
+			return rulesToRun, util.WrapErr(err, "failed to read prepared path")
 		}
 
-		if err := h.stg.Write(ctx, h.txn, storage.AddOp, preparedPath, prep); err != nil {
-			return util.WrapErr(err, "failed to add prepared data to store")
+		if err := stg.Write(ctx, txn, storage.AddOp, preparedPath, prep); err != nil {
+			return rulesToRun, util.WrapErr(err, "failed to add prepared data to store")
 		}
 	}
 
-	return nil
+	return outil.Sorted(rulesToRun), nil
 }
 
-func (l Linter) regoPrepare(ctx context.Context) (Linter, error) {
+func (l Linter) regoPrepare(ctx context.Context) (_ Linter, err error) {
 	l.startTimer(regalmetrics.RegalPrepareRego)
 	defer l.stopTimer(regalmetrics.RegalPrepareRego)
 
 	stg := l.preparedQuery.Store().Storage()
-	txn := storage.NewTransactionOrDie(ctx, stg, storage.WriteParams)
-	prh := &prepareResultHandler{stg: stg, txn: txn}
 
-	err := l.preparedQuery.Evaluator().
-		WithTransaction(txn).
-		WithInput(preparedInput).
-		WithResultHandler(prh).
-		Eval(ctx)
-	if err != nil {
-		stg.Abort(ctx, txn)
+	return l, storage.Txn(ctx, stg, storage.WriteParams, func(txn storage.Transaction) error {
+		l.rulesToRun, err = l.preparedQuery.
+			Evaluator().
+			WithTransaction(txn).
+			WithInput(preparedInput).
+			EvalWith(ctx, prepareContext{stg: stg, txn: txn}, toPrepared)
 
-		return l, wrapNonValidationError(err, "failed to evaluate prepare query")
-	}
-
-	l.rulesToRun = outil.Sorted(prh.rul)
-
-	return l, stg.Commit(ctx, txn)
+		return err
+	})
 }
 
 func (l Linter) notPrepared() Linter {
@@ -655,7 +647,10 @@ func (l Linter) prepareData(conf *config.Config) ast.Object {
 		userConf = ast.NewTerm(l.userConfig.ToValue())
 	}
 
-	rules := map[string][]*ast.Term{}
+	rules := make(map[string][]*ast.Term, len(conf.Rules))
+	for category, categoryRules := range conf.Rules {
+		rules[category] = make([]*ast.Term, 0, len(categoryRules))
+	}
 
 	for _, b := range l.ruleBundles { // Add all built-in rules
 		for _, module := range b.Modules {
@@ -692,13 +687,13 @@ func (l Linter) prepareData(conf *config.Config) ast.Object {
 	)
 }
 
-func (h *lintResultHandler) Handle(result ogre.Result) error {
-	r, err := report.FromQueryResult(result.Value, false)
+func toReport(result ogre.Result[lintContext]) (*report.Report, error) {
+	r, err := report.FromQueryResult(result.Value, result.Context.aggregate)
 	if err != nil {
-		return fmt.Errorf("failed to convert query result to report: %w", err)
+		return nil, fmt.Errorf("failed to convert query result to report: %w", err)
 	}
 
-	if profiler := result.Evaluator.Profiler(); profiler.Enabled() {
+	if profiler := result.Context.profiler; profiler != nil && profiler.Enabled() {
 		// Perhaps we'll want to make this number configurable later, but do note that
 		// this is only the top 10 locations for a *single* file, not the final report.
 		profRep := profiler.ReportTopNResults(10, []string{"total_time_ns"})
@@ -709,9 +704,7 @@ func (h *lintResultHandler) Handle(result ogre.Result) error {
 		}
 	}
 
-	h.results[result.Evaluator.ID()] = r
-
-	return nil
+	return r, nil
 }
 
 func (l Linter) lint(ctx context.Context, input rules.Input) (*report.Report, error) {
@@ -730,25 +723,23 @@ func (l Linter) lint(ctx context.Context, input rules.Input) (*report.Report, er
 	defer l.preparedQuery.EndReadTransaction(ctx)
 
 	prepQuery := l.preparedQuery
-	profiling := l.profiling
-	handler := &lintResultHandler{results: results}
 
 	for i, name := range input.FileNames {
-		ctxNoEscape := ctx
+		ctxNoEscape, policy, module := ctx, input.FileContent[name], input.Modules[name]
+		prof := l.profiler()
 
 		wg.Go(func() error {
-			inputValue, err := transform.ToAST(name, input.FileContent[name], input.Modules[name], operationCollect)
+			inputValue, err := transform.ToAST(name, policy, module, operationCollect)
 			if err != nil {
 				return fmt.Errorf("failed to transform input value: %w", err)
-			} else {
-				ex := prepQuery.Evaluator().WithInput(inputValue)
-				if profiling {
-					ex = ex.WithProfiler(profiler.New())
-				}
+			}
 
-				if err := ex.WithID(int64(i)).WithResultHandler(handler).Eval(ctxNoEscape); err != nil {
-					return fmt.Errorf("error evaluating file %s: %w", name, err)
-				}
+			results[i], err = prepQuery.Evaluator().
+				WithInput(inputValue).
+				WithProfiler(prof).
+				EvalWith(ctxNoEscape, lintContext{profiler: prof, aggregate: false}, toReport)
+			if err != nil {
+				return fmt.Errorf("error evaluating file %s: %w", name, err)
 			}
 
 			return nil
@@ -792,24 +783,6 @@ func (l Linter) lint(ctx context.Context, input rules.Input) (*report.Report, er
 	return regoReport, nil
 }
 
-func (h *aggregateResultHandler) Handle(result ogre.Result) (err error) {
-	h.rep, err = report.FromQueryResult(result.Value, true)
-	if err != nil {
-		return fmt.Errorf("failed to convert query result to report: %w", err)
-	}
-
-	if profiler := result.Evaluator.Profiler(); profiler.Enabled() {
-		profRep := profiler.ReportTopNResults(10, []string{"total_time_ns"})
-
-		h.rep.AggregateProfile = make(map[string]report.ProfileEntry, len(profRep))
-		for _, rs := range profRep {
-			h.rep.AggregateProfile[rs.Location.String()] = regalmetrics.FromExprStats(rs)
-		}
-	}
-
-	return nil
-}
-
 func (l Linter) lintWithAggregateRules(
 	ctx context.Context,
 	aggregates ast.Object,
@@ -827,18 +800,12 @@ func (l Linter) lintWithAggregateRules(
 		rast.Insert(inputValue, "aggregates_internal", ast.NewTerm(aggregates))
 	}
 
-	hnd := &aggregateResultHandler{rep: new(report.Report)}
+	prof := l.profiler()
 
-	ex := l.preparedQuery.Evaluator().WithInput(inputValue).WithResultHandler(hnd)
-	if l.profiling {
-		ex = ex.WithProfiler(profiler.New())
-	}
-
-	if err := ex.Eval(ctx); err != nil {
-		return nil, fmt.Errorf("error evaluating aggregate rules: %w", err)
-	}
-
-	return hnd.rep, nil
+	return l.preparedQuery.Evaluator().
+		WithInput(inputValue).
+		WithProfiler(prof).
+		EvalWith(ctx, lintContext{profiler: prof, aggregate: true}, toReport)
 }
 
 func (l Linter) startTimer(name string) {
@@ -851,6 +818,14 @@ func (l Linter) stopTimer(name string) {
 	if l.metrics != nil {
 		l.metrics.Timer(name).Stop()
 	}
+}
+
+func (l Linter) profiler() *profiler.Profiler {
+	if l.profiling {
+		return profiler.New()
+	}
+
+	return nil
 }
 
 // canSkipCompilerStages returns true if some compiler stages safely can be skipped.

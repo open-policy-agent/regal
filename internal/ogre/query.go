@@ -17,7 +17,8 @@ import (
 )
 
 type Query struct {
-	query            ast.Body
+	query            ast.Body // A query in the format `var = reference`, e.g. `x = data.foo.bar`
+	bindingVar       ast.Var  // The variable the query binds its result to (e.g., "x" in `x = data.foo.bar`)
 	modules          map[string]*ast.Module
 	compiler         *ast.Compiler
 	store            *Store
@@ -38,6 +39,16 @@ func NewWithBundle(query ast.Body, b *bundle.Bundle) *Query {
 	q := &Query{query: query}
 
 	q.modules = modulesFromBundle(b.Modules)
+
+	if terms, ok := query[0].Terms.([]*ast.Term); ok {
+		if bound, ok := terms[1].Value.(ast.Var); ok {
+			q.bindingVar = bound
+		}
+	}
+
+	if q.bindingVar == "" {
+		panic("query must bind a variable (e.g., `result = data.x.y`)")
+	}
 
 	return q
 }

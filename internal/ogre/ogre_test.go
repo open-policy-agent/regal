@@ -1,8 +1,6 @@
 package ogre_test
 
 import (
-	"errors"
-	"fmt"
 	"testing"
 
 	"github.com/open-policy-agent/opa/v1/ast"
@@ -34,33 +32,26 @@ var (
 func TestEval(t *testing.T) {
 	t.Parallel()
 
-	q := must.Return(ogre.New(lintQuery).
+	ctx := t.Context()
+	pol := "package foo\n\nx = 1"
+	qry := must.Return(ogre.New(lintQuery).
 		WithPrintHook(topdown.NewPrintHook(t.Output())).
 		WithStore(ogre.NewStoreFromObject(mockData(t))).
-		Prepare(t.Context()))(t)
+		Prepare(ctx))(t)
 
-	policy := "package foo\n\nx = 1"
-	input := must.Return(transform.ToAST("p.rego", policy, parse.MustParseModule(policy), false))(t)
+	_, _ = qry.Evaluator().
+		WithInput(must.Return(transform.ToAST("p.rego", pol, parse.MustParseModule(pol), false))(t)).
+		EvalWith(ctx, t, func(r ogre.Result[*testing.T]) (*testing.T, error) {
+			obj, ok := r.Value.(ast.Object)
+			must.Equal(r.Context, true, ok, "expected result to be an object")
 
-	resultHandler := ogre.ResultHandlerFunc(func(result ogre.Result) error {
-		obj, ok := result.Value.(ast.Object)
-		if !ok {
-			return errors.New("expected result to be an object")
-		}
+			violations, ok := rast.GetValue[ast.Set](obj, "violations")
 
-		violations, ok := rast.GetValue[ast.Set](obj, "violations")
-		if !ok {
-			return errors.New("expected violations in result")
-		}
+			must.Equal(r.Context, true, ok, "expected violations in result")
+			must.Equal(r.Context, 3, violations.Len(), "number of violations")
 
-		if numViolations := violations.Len(); numViolations != 3 {
-			return fmt.Errorf("expected 3 violations, got %d", numViolations)
-		}
-
-		return nil
-	})
-
-	must.Equal(t, nil, q.Evaluator().WithResultHandler(resultHandler).WithInput(input).Eval(t.Context()))
+			return t, nil
+		})
 }
 
 func mockData(t *testing.T) ast.Object {

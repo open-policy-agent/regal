@@ -46,6 +46,8 @@ func filterPaths(policyPaths, ignore []string, pathPrefix string) ([]string, err
 
 	filtered := make([]string, 0, len(policyPaths))
 
+	pathPrefix = filepath.ToSlash(pathPrefix)
+
 outer:
 	for _, f := range policyPaths {
 		for _, pattern := range patterns {
@@ -66,7 +68,7 @@ func excludeFile(pattern *glob.Pattern, filename, pathPrefix string) bool {
 	// Normalize path separators to forward slashes for consistent glob matching
 	filename = filepath.ToSlash(filename)
 	if pathPrefix != "" {
-		filename = strings.TrimPrefix(strings.TrimPrefix(filename, filepath.ToSlash(pathPrefix)), "/")
+		filename = strings.TrimPrefix(strings.TrimPrefix(filename, pathPrefix), "/")
 	}
 
 	return pattern.Match(filename)

@@ -104,17 +104,12 @@ func (l *LanguageServer) processTestLocationsUpdate(ctx context.Context, fileURI
 		return l.sendTestLocations(ctx, fileURI, emptyLocations)
 	}
 
-	return testLocationsQuery().Evaluator().
-		WithInput(astValue).
-		WithResultHandler(ogre.ResultHandlerFunc(func(r ogre.Result) error {
-			nativeResult, err := ast.JSON(r.Value)
-			if err != nil {
-				return l.sendTestLocations(ctx, fileURI, emptyLocations)
-			}
+	result, err := testLocationsQuery().Evaluator().WithInput(astValue).Eval(ctx, toNative)
+	if err != nil {
+		result = emptyLocations
+	}
 
-			return l.sendTestLocations(ctx, fileURI, nativeResult)
-		})).
-		Eval(ctx)
+	return l.sendTestLocations(ctx, fileURI, result)
 }
 
 func (l *LanguageServer) sendTestLocations(ctx context.Context, fileURI string, locations any) error {
@@ -125,14 +120,15 @@ func (l *LanguageServer) sendTestLocations(ctx context.Context, fileURI string, 
 		return nil
 	}
 
-	params := map[string]any{
-		"uri":       fileURI,
-		"locations": locations,
-	}
+	params := map[string]any{"uri": fileURI, "locations": locations}
 
 	if err := conn.Notify(ctx, "regal/testLocations", params); err != nil {
 		return fmt.Errorf("failed to send test locations notification: %w", err)
 	}
 
 	return nil
+}
+
+func toNative(r ogre.ResultNoContext) (any, error) {
+	return ast.JSON(r.Value) // TODO: use the noast marshaler instead and avoid a costly intermediate format!
 }
