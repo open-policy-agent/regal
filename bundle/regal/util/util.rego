@@ -20,17 +20,10 @@ find_duplicates(arr) := {indices |
 }
 
 # METADATA
-# description: returns true if array has duplicates of item
-has_duplicates(arr, item) if count([1 |
-	some other in arr
-	other == item
-]) > 1
-
-# METADATA
 # description: |
 #   returns an array of arrays built from all parts of the provided path array,
 #   so e.g. [1, 2, 3] would return [[1], [1, 2], [1, 2, 3]]
-all_paths(arr) := [array.slice(arr, 0, n) | some n in numbers.range(1, count(arr))]
+all_paths(arr) := [array.slice(arr, 0, n + 1) | some n, _ in arr]
 
 # METADATA
 # description: returns a substring cut off at stop_str, or the whole string if not found
@@ -208,20 +201,6 @@ longest_prefix(coll) := [] if {
 
 _longest_diff(diff, len) := len + 1 if diff == []
 _longest_diff(diff, _) := diff[0] if diff != []
-
-# METADATA
-# description: |
-#   parse given string as boolean, where values "1", "true", "True, "TRUE" parse a `true`,
-#   "0", "false", "False", "FALSE" parse as `false`, and anything else is undefined
-# scope: document
-parse_bool("1")
-parse_bool("true")
-parse_bool("True")
-parse_bool("TRUE")
-parse_bool("0") := false
-parse_bool("false") := false
-parse_bool("False") := false
-parse_bool("FALSE") := false
 
 # METADATA
 # description: creates a string where str is repeated n times
