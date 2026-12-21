@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 
@@ -51,19 +52,18 @@ func (s *server) handle(ctx context.Context, request ast.Object) (ast.Value, err
 	return nil, nil //nolint:nilnil // there is no response, which is for the caller to decide on
 }
 
-func (s *server) eval(ctx context.Context, request, regal ast.Object) (result ast.Object, err error) {
+func (s *server) eval(ctx context.Context, request, regal ast.Object) (ast.Object, error) {
 	input := request.Copy()
 	rast.Insert(input, "regal", ast.NewTerm(regal))
 
-	handler := ogre.ResultHandlerFunc(func(r ogre.Result) error {
-		result, _ = r.Value.(ast.Object)
+	return s.query.Evaluator().WithInput(input).Eval(ctx, func(r ogre.ResultNoContext) (ast.Object, error) {
+		obj, ok := r.Value.(ast.Object)
+		if !ok {
+			return nil, fmt.Errorf("expected object result, got %T", r.Value)
+		}
 
-		return nil
+		return obj, nil
 	})
-
-	err = s.query.Evaluator().WithInput(input).WithResultHandler(handler).Eval(ctx)
-
-	return result, err
 }
 
 // regalContext is what the server provides in `input.regal`, and it is complete when it is added to the input.
