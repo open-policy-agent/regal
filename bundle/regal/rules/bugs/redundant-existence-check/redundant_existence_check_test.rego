@@ -5,7 +5,7 @@ import data.regal.ast
 import data.regal.rules.bugs["redundant-existence-check"] as rule
 
 test_fail_redundant_existence_check if {
-	r := rule.report with input as ast.with_rego_v1(`
+	r := rule.report with input as ast.policy(`
 	redundant if {
 		input.foo
 		startswith(input.foo, "bar")
@@ -18,11 +18,11 @@ test_fail_redundant_existence_check if {
 		"location": {
 			"col": 3,
 			"file": "policy.rego",
-			"row": 7,
+			"row": 5,
 			"text": "\t\tinput.foo",
 			"end": {
 				"col": 12,
-				"row": 7,
+				"row": 5,
 			},
 		},
 		"related_resources": [{
@@ -34,7 +34,7 @@ test_fail_redundant_existence_check if {
 }
 
 test_fail_redundant_existence_check_subset if {
-	r := rule.report with input as ast.with_rego_v1(`
+	r := rule.report with input as ast.policy(`
 	redundant if {
 		input.foo
 		startswith(input.foo.bar, "bar")
@@ -47,11 +47,11 @@ test_fail_redundant_existence_check_subset if {
 		"location": {
 			"col": 3,
 			"file": "policy.rego",
-			"row": 7,
+			"row": 5,
 			"text": "\t\tinput.foo",
 			"end": {
 				"col": 12,
-				"row": 7,
+				"row": 5,
 			},
 		},
 		"related_resources": [{
@@ -83,7 +83,7 @@ test_success_not_redundant_existence_check_with_cancels if {
 }
 
 test_fail_redundant_existence_check_head_assignment_of_ref if {
-	r := rule.report with input as ast.with_rego_v1(`
+	r := rule.report with input as ast.policy(`
 	redundant := input.foo if {
 		input.foo
 	}`)
@@ -95,11 +95,11 @@ test_fail_redundant_existence_check_head_assignment_of_ref if {
 		"location": {
 			"col": 3,
 			"file": "policy.rego",
-			"row": 7,
+			"row": 5,
 			"text": "\t\tinput.foo",
 			"end": {
 				"col": 12,
-				"row": 7,
+				"row": 5,
 			},
 		},
 		"related_resources": [{
@@ -110,8 +110,62 @@ test_fail_redundant_existence_check_head_assignment_of_ref if {
 	}}
 }
 
+test_fail_redundant_existence_check_head_nested_ref_value if {
+	r := rule.report with input as ast.policy(`
+	redundant := {"key": input.foo} if {
+		input.foo
+	}`)
+
+	r == {{
+		"category": "bugs",
+		"description": "Redundant existence check",
+		"level": "error",
+		"location": {
+			"col": 3,
+			"end": {
+				"col": 12, "row": 5,
+			},
+			"file": "policy.rego",
+			"row": 5,
+			"text": "\t\tinput.foo",
+		},
+		"related_resources": [{
+			"description": "documentation",
+			"ref": "https://www.openpolicyagent.org/projects/regal/rules/bugs/redundant-existence-check",
+		}],
+		"title": "redundant-existence-check",
+	}}
+}
+
+test_fail_redundant_existence_check_head_nested_ref_key if {
+	r := rule.report with input as ast.policy(`
+	redundant contains {"key": input.foo} if {
+		input.foo
+	}`)
+
+	r == {{
+		"category": "bugs",
+		"description": "Redundant existence check",
+		"level": "error",
+		"location": {
+			"col": 3,
+			"end": {
+				"col": 12, "row": 5,
+			},
+			"file": "policy.rego",
+			"row": 5,
+			"text": "\t\tinput.foo",
+		},
+		"related_resources": [{
+			"description": "documentation",
+			"ref": "https://www.openpolicyagent.org/projects/regal/rules/bugs/redundant-existence-check",
+		}],
+		"title": "redundant-existence-check",
+	}}
+}
+
 test_fail_redundant_existence_check_function_arg if {
-	r := rule.report with input as ast.with_rego_v1(`
+	r := rule.report with input as ast.policy(`
 	fun(foo) if {
 		foo
 	}`)
@@ -124,10 +178,10 @@ test_fail_redundant_existence_check_function_arg if {
 			"col": 3,
 			"end": {
 				"col": 6,
-				"row": 7,
+				"row": 5,
 			},
 			"file": "policy.rego",
-			"row": 7,
+			"row": 5,
 			"text": "\t\tfoo",
 		},
 		"related_resources": [{
@@ -139,7 +193,7 @@ test_fail_redundant_existence_check_function_arg if {
 }
 
 test_fail_redundant_existence_check_function_arg_reference_after_use if {
-	r := rule.report with input as ast.with_rego_v1(`
+	r := rule.report with input as ast.policy(`
 	fun(foo) if {
 		foo.type == "object"
 		foo.type
@@ -153,10 +207,10 @@ test_fail_redundant_existence_check_function_arg_reference_after_use if {
 			"col": 3,
 			"end": {
 				"col": 11,
-				"row": 8,
+				"row": 6,
 			},
 			"file": "policy.rego",
-			"row": 8,
+			"row": 6,
 			"text": "\t\tfoo.type",
 		},
 		"related_resources": [{

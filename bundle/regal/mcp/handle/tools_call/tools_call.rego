@@ -10,7 +10,6 @@ import data.regal.mcp.tool.diagnostics
 # scope: document
 result := {"content": [{"type": "text", "text": input.regal.error}], "isError": true} if {
 	input.params.name == diagnostics.definition.name
-	input.regal.error
 }
 
 result := {"content": [{"type": "text", "text": text}], "isError": false} if {
