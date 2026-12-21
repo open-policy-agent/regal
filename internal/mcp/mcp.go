@@ -62,7 +62,7 @@ func (s *server) respond(ctx context.Context, message []byte) ast.Value {
 		}
 
 		return ast.NewObject(
-			rast.Item("jsonrpc", ast.StringTerm("2.0")),
+			rast.Item("jsonrpc", ast.InternedTerm("2.0")),
 			rast.Item("id", id),
 			rast.Item("error", ast.ObjectTerm(
 				rast.Item("code", ast.IntNumberTerm(code)),
@@ -81,7 +81,7 @@ func (s *server) respond(ctx context.Context, message []byte) ast.Value {
 		return errorResponse(ast.NullTerm(), -32600, "invalid request")
 	}
 
-	id := request.Get(ast.StringTerm("id"))
+	id := request.Get(ast.InternedTerm("id"))
 
 	value, err := s.handle(ctx, request)
 
