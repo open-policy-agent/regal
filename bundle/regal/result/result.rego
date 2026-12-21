@@ -129,7 +129,7 @@ _fail_annotated(metadata, details) := without_custom_and_scope if {
 		"level": config.level_for_rule(category, metadata.title),
 	})
 
-	without_custom_and_scope := object.remove(with_category, ["custom", "scope", "schemas"])
+	without_custom_and_scope := object.remove(with_category, {"custom", "scope", "schemas"})
 }
 
 _fail_annotated_custom(metadata, details) := violation if {
@@ -142,7 +142,7 @@ _fail_annotated_custom(metadata, details) := violation if {
 		"level": config.level_for_rule(category, metadata.title),
 	})
 
-	violation := object.remove(with_category, ["custom", "scope", "schemas"])
+	violation := object.remove(with_category, {"custom", "scope", "schemas"})
 }
 
 # METADATA

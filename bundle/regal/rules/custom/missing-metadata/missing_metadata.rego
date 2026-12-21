@@ -46,7 +46,7 @@ _rule_locations[rule_path] := location if {
 	][0]
 
 	ref := ast.public_rules_and_functions[first_rule_index].head.ref
-	location := object.remove(result.ranged_from_ref(ref).location, ["file"])
+	location := object.remove(result.ranged_from_ref(ref).location, {"file"})
 }
 
 # METADATA

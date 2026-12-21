@@ -42,7 +42,7 @@ test_docs_link_is_shown_once_per_rule if {
 }
 
 test_violation_without_related_resources if {
-	violation := object.remove(_violation("a.rego", 3, "opa-fmt"), ["related_resources"])
+	violation := object.remove(_violation("a.rego", 3, "opa-fmt"), {"related_resources"})
 
 	result := diagnostics.result
 		with diagnostics.paths as ["a.rego"]
@@ -52,7 +52,7 @@ test_violation_without_related_resources if {
 }
 
 test_violation_without_location if {
-	violation := object.remove(_violation("a.rego", 3, "opa-fmt"), ["location", "related_resources"])
+	violation := object.remove(_violation("a.rego", 3, "opa-fmt"), {"location", "related_resources"})
 
 	result := diagnostics.result
 		with diagnostics.paths as ["a.rego"]
