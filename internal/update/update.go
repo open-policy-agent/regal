@@ -78,23 +78,18 @@ func CheckAndWarn(ctx context.Context, opts Options, w io.Writer) {
 		rast.Item("release_server_path", ast.InternedTerm(opts.ReleaseServerPath)),
 	)
 
-	var result decision
-
-	handler := ogre.ResultHandlerFunc(func(r ogre.Result) error {
+	result, err := q.Evaluator().WithInput(input).Eval(ctx, func(r ogre.ResultNoContext) (decision, error) {
 		if obj, ok := r.Value.(ast.Object); ok {
-			result = decision{
+			return decision{
 				NeedsUpdate:   rast.GetBool(obj, "needs_update"),
 				LatestVersion: rast.GetString(obj, "latest_version"),
 				CTA:           rast.GetString(obj, "cta"),
-			}
-
-			return nil
+			}, nil
 		}
 
-		return errors.New("no result set")
+		return decision{}, errors.New("no result set")
 	})
-
-	if err = q.Evaluator().WithInput(input).WithResultHandler(handler).Eval(ctx); err != nil {
+	if err != nil {
 		if opts.Debug {
 			w.Write([]byte(err.Error()))
 		}
