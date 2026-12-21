@@ -48,7 +48,7 @@ func lintViolations(ctx context.Context, l linter.Linter, root string, paths ast
 	}
 
 	if len(report.Violations) == 0 {
-		return ast.ArrayTerm(), nil
+		return ast.InternedEmptyArray, nil
 	}
 
 	violations := make([]*ast.Term, len(report.Violations))
