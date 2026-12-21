@@ -5,6 +5,7 @@ package mcp
 import (
 	"bufio"
 	"context"
+	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
 	"io"
@@ -14,7 +15,6 @@ import (
 
 	"github.com/open-policy-agent/regal/internal/encoding/noast"
 	"github.com/open-policy-agent/regal/internal/ogre"
-	"github.com/open-policy-agent/regal/pkg/roast/encoding"
 	"github.com/open-policy-agent/regal/pkg/roast/rast"
 )
 
@@ -38,13 +38,15 @@ func Serve(ctx context.Context, in io.Reader, out io.Writer, root string) error 
 	scanner := bufio.NewScanner(in)
 	scanner.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
 
+	enc := jsontext.NewEncoder(out, noast.Options)
+
 	for scanner.Scan() {
 		value := s.respond(ctx, scanner.Bytes())
 		if value == nil {
 			continue
 		}
 
-		if err := encoding.MarshalWriteLn(out, value, noast.Options); err != nil {
+		if err := json.MarshalEncode(enc, value, noast.Options); err != nil {
 			return err
 		}
 	}
