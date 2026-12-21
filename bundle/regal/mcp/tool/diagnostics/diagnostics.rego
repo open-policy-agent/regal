@@ -42,7 +42,7 @@ definition := {
 # description: the files to lint, which are the whole workspace if the model gave none
 # scope: document
 paths := files if {
-	files := object.get(input.params.arguments, "files", [])
+	files := input.params.arguments.files
 	files != []
 } else := [input.regal.environment.workspace_root_path]
 
