@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "regal.mcp.request",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "description": "A JSON-RPC request to the MCP server, with Regal's own context under regal",
+      "properties": {
+        "jsonrpc": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "description": "The id of the request, which is not set for notifications"
+        },
+        "method": {
+          "type": "string"
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "regal": {
+          "$ref": "#/$defs/regal"
+        }
+      },
+      "required": [
+        "method"
+      ]
+    },
+    "params": {
+      "type": "object",
+      "properties": {
+        "protocolVersion": {
+          "type": "string",
+          "description": "The version of the protocol, from initialize"
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the tool, from tools/call"
+        },
+        "arguments": {
+          "type": "object",
+          "description": "The arguments of the tool, from tools/call",
+          "properties": {
+            "files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Files or directories to lint"
+            }
+          }
+        }
+      }
+    },
+    "regal": {
+      "type": "object",
+      "description": "What the server provides for the request",
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "The version of Regal"
+        },
+        "environment": {
+          "type": "object",
+          "description": "Environment properties for the MCP client, as for the language server",
+          "properties": {
+            "workspace_root_path": {
+              "type": "string",
+              "description": "File system path of the workspace root"
+            }
+          },
+          "required": [
+            "workspace_root_path"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "The violations found when linting the paths that the request asks for"
+        },
+        "error": {
+          "type": "string",
+          "description": "Why the server could not provide what the request needs, such as violations from linting"
+        }
+      },
+      "required": [
+        "version",
+        "environment"
+      ]
+    }
+  }
+}
