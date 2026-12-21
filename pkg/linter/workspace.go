@@ -17,10 +17,8 @@ type WorkspaceOptions struct {
 	Debug           bool
 }
 
-// WithWorkspace configures the linter for the workspace at searchPath. The path prefix is the directory with the
-// .regal directory found searching upwards from there, and the custom rules are the ones in that .regal directory.
-// The user config is the given one, or else the one found for searchPath. It is returned with its path, for callers
-// that need them too. Both are empty if there is no user config.
+// WithWorkspace sets up the linter from the .regal directory and the user config found for searchPath.
+// It also returns the user config and its path, which are empty if there is none.
 func (l Linter) WithWorkspace(searchPath string, opts WorkspaceOptions) (Linter, *config.Config, string, error) {
 	l.startTimer(regalmetrics.RegalConfigSearch)
 
