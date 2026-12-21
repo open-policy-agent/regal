@@ -17,7 +17,7 @@ report contains violation if {
 	not rule.default
 	not rule.body
 
-	ast.static_ref(rule.head.value)
+	ast.static_ref(rule.head.value.value)
 
 	name := ast.ref_static_to_string(rule.head.ref)
 

@@ -34,18 +34,18 @@ _is_array_conversion(value) if {
 	value.value.term.type == "var"
 
 	body := value.value.body
-
 	count(body) == 1
+
+	terms := body[0].terms
 	{
-		count(body[0].terms.symbols) == 1
-		symbol := body[0].terms.symbols[0]
+		count(terms.symbols) == 1
+		symbol := terms.symbols[0]
 		symbol.type == "call"
-		symbol.value[0].value[0].value == "internal"
 		symbol.value[0].value[1].value == "member_2"
 		symbol.value[1].value == value.value.term.value
 		symbol.value[1].type == "var"
 	} or {
-		[lhs, rhs] := ast.assignment_terms(body[0].terms)
+		[lhs, rhs] := ast.assignment_terms(terms)
 
 		# Assignment to comprehension variable
 		lhs.value == value.value.term.value

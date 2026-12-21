@@ -64,7 +64,7 @@ aggregate_report contains violation if {
 _refs[str] contains ref.location if {
 	some ref
 	ast.found.refs[_][ref].value[0].value == "data"
-	ast.static_ref(ref)
+	ast.static_ref(ref.value)
 
 	str := concat(".", [term.value | some term in ref.value])
 }

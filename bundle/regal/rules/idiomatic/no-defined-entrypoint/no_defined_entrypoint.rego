@@ -12,6 +12,9 @@ import data.regal.result
 # METADATA
 # description: |
 #   collects `entrypoint: true` annotations from any given module
+#   note that this rule has no interest in where it finds documented
+#   entrypoints, only that there is at least one, hence why we simply
+#   aggregate nothing but `true` when we find one
 # scope: document
 aggregate contains true if {
 	some annotation in input.package.annotations
@@ -26,6 +29,7 @@ aggregate contains true if {
 # schemas:
 #   - input: schema.regal.aggregate
 aggregate_report contains violation if {
+	# if we don't find a single `true` in our aggregates, we have a violation
 	not true in {agg | agg := input.aggregates_internal[_]["idiomatic/no-defined-entrypoint"][_]}
 
 	violation := result.fail(rego.metadata.chain(), {})

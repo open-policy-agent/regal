@@ -8,16 +8,16 @@ regexp.found.literals contains term if {
 	# skip traversing refs if no builtin regex function calls are registered
 	util.intersects(regexp.pattern_function_names, builtin_functions_called)
 
-	value := found.calls[_][_]
+	call := found.calls[_][_]
 
-	value[0].value[0].value == "regex"
+	call[0].value[0].value == "regex"
 
 	# The name following "regex.", e.g. "match"
-	name := value[0].value[1].value
+	name := call[0].value[1].value
 
 	some pos in regexp.pattern_functions[name]
 
-	term := value[pos]
+	term := call[pos]
 
 	term.type == "string"
 }

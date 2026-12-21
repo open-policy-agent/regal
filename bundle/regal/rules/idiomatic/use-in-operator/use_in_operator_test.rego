@@ -227,6 +227,22 @@ test_fail_use_in_operator_ref_eq_operator if {
 	})
 }
 
+test_fail_use_in_operator_sub_scope if {
+	r := rule.report with input as ast.policy(`allow if [1 |
+		input.user.roles[_] = "foo"
+	]`)
+
+	r == expected_with_location({
+		"col": 3,
+		"row": 4,
+		"end": {
+			"col": 22,
+			"row": 4,
+		},
+		"text": "\t\tinput.user.roles[_] = \"foo\"",
+	})
+}
+
 test_success_loop_refs_both_sides if {
 	r := rule.report with input as ast.policy(`allow if { required_roles[_] == input.user.roles[_] }`)
 
