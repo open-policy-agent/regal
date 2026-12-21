@@ -8,6 +8,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"io"
+	"sync"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 
@@ -22,12 +23,12 @@ type server struct {
 	query *ogre.Query
 }
 
-var query = ast.MustParseBody("result = data.regal.mcp.main.eval")
+var query = sync.OnceValue(func() ast.Body { return ast.MustParseBody("result = data.regal.mcp.main.eval") })
 
 // Serve speaks the MCP stdio transport, with one JSON-RPC message per line. Each request is handled by the Rego
 // in data.regal.mcp.main, for the workspace at root.
 func Serve(ctx context.Context, in io.Reader, out io.Writer, root string) error {
-	q, err := ogre.New(query).Prepare(ctx)
+	q, err := ogre.New(query()).Prepare(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to prepare the MCP query: %w", err)
 	}
