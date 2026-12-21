@@ -342,7 +342,7 @@ func (c CreateFile) AppendJSON(bs []byte) []byte {
 		}
 
 		if c.Options.Overwrite {
-			bs = append(bs, []byte(`"overwrite":true`)...)
+			bs = append(bs, `"overwrite":true`...)
 		}
 
 		bs = append(bs, '}')

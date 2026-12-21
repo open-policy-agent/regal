@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/open-policy-agent/opa/v1/ast"
+	"github.com/open-policy-agent/opa/v1/util"
 
 	"github.com/open-policy-agent/regal/internal/ogre"
 	"github.com/open-policy-agent/regal/internal/semver"
@@ -91,7 +92,7 @@ func CheckAndWarn(ctx context.Context, opts Options, w io.Writer) {
 	})
 	if err != nil {
 		if opts.Debug {
-			w.Write([]byte(err.Error()))
+			w.Write(util.StringToByteSlice(err.Error()))
 		}
 
 		return
@@ -106,9 +107,9 @@ func CheckAndWarn(ctx context.Context, opts Options, w io.Writer) {
 	}
 
 	if result.NeedsUpdate {
-		w.Write([]byte(result.CTA))
+		w.Write(util.StringToByteSlice(result.CTA))
 	} else if opts.Debug {
-		w.Write([]byte("Regal is up to date"))
+		w.Write(util.StringToByteSlice("Regal is up to date"))
 	}
 }
 

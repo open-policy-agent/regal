@@ -29,7 +29,7 @@ func (cr *CompileResult) FormattedResult() string {
 
 	formatted, _ := format.Ast(cr.Result)
 
-	return string(formatted)
+	return util.ByteSliceToString(formatted)
 }
 
 func CompilerStages(path, rego string, useStrict, useAnno, usePrint bool) []CompileResult {

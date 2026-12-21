@@ -14,6 +14,7 @@ import (
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/storage"
+	"github.com/open-policy-agent/opa/v1/util"
 
 	"github.com/open-policy-agent/regal/internal/encoding/noast"
 	"github.com/open-policy-agent/regal/internal/lsp/client"
@@ -227,7 +228,7 @@ func (m *Router) textDocumentPassthroughHandlerFor(route Route) regoHandler {
 	return func(ctx context.Context, query *query.Prepared, prvs Providers, req *jsonrpc2.Request) (any, error) {
 		docURI, ok := encoding.GetString(*req.Params, jsontext.Pointer("/textDocument/uri"))
 		if !ok {
-			return nil, fmt.Errorf("expected textDocument.uri in params, got: %v", string(*req.Params))
+			return nil, fmt.Errorf("expected textDocument.uri in params, got: %v", *req.Params)
 		}
 
 		if !strings.HasSuffix(docURI, ".rego") || prvs.IgnoredProvider != nil && prvs.IgnoredProvider(docURI) {
@@ -322,7 +323,7 @@ func passthrough(ctx context.Context, rctx *RegalContext, req *jsonrpc2.Request)
 			return nil, err
 		}
 
-		return nil, fmt.Errorf("expected request containing 'params', got %v", string(bs))
+		return nil, fmt.Errorf("expected request containing 'params', got %s", util.ByteSliceToString(bs))
 	}
 
 	cached := inputValuesPool.Get().(*inputCacheItem) //nolint:forcetypeassert

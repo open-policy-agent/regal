@@ -283,7 +283,7 @@ func fix(args []string, params *fixParams) (err error) {
 				fileMode = fileInfo.Mode()
 			}
 
-			if err = os.WriteFile(file, []byte(fc), fileMode); err != nil {
+			if err = os.WriteFile(file, outil.StringToByteSlice(fc), fileMode); err != nil {
 				return fmt.Errorf("failed to write file %s: %w", file, err)
 			}
 		}

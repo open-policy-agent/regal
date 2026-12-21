@@ -13,6 +13,7 @@ import (
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/dependencies"
 	"github.com/open-policy-agent/opa/v1/format"
+	"github.com/open-policy-agent/opa/v1/util"
 
 	"github.com/open-policy-agent/regal/internal/compile"
 	"github.com/open-policy-agent/regal/internal/io"
@@ -115,7 +116,7 @@ func CreateTestFunction(ctx context.Context, opts TestCreationOptions) (string, 
 	testFunction := buildTestFunction(opts, withClauses)
 	completeTest := BuildTestHeader(opts.PackagePath) + "\n\n" + testFunction
 
-	formatted, err := format.Source("test.rego", []byte(completeTest))
+	formatted, err := format.Source("test.rego", util.StringToByteSlice(completeTest))
 	if err != nil {
 		// Array access syntax like input.permissions[0] can cause parsing issues:
 		// input skeleton doesn't handle arrays, so writing input.permissions.0
@@ -126,13 +127,13 @@ func CreateTestFunction(ctx context.Context, opts TestCreationOptions) (string, 
 		testFunction = buildTestFunction(opts, []string{})
 		completeTest = BuildTestHeader(opts.PackagePath) + "\n\n" + testFunction
 
-		formatted, err = format.Source("test.rego", []byte(completeTest))
+		formatted, err = format.Source("test.rego", util.StringToByteSlice(completeTest))
 		if err != nil {
 			return "", fmt.Errorf("failed to format basic test: %w", err)
 		}
 	}
 
-	lines := strings.Split(string(formatted), "\n")
+	lines := strings.Split(util.ByteSliceToString(formatted), "\n")
 	for i, line := range lines {
 		if strings.HasPrefix(strings.TrimSpace(line), "test_") {
 			return strings.Join(lines[i:], "\n"), nil
@@ -232,7 +233,7 @@ func formatValue(value any) string {
 		return fmt.Sprintf("%v", v)
 	default:
 		if jsonBytes, err := json.Marshal(v); err == nil {
-			return string(jsonBytes)
+			return util.ByteSliceToString(jsonBytes)
 		}
 
 		return `"unknown"`

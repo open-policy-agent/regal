@@ -7,6 +7,7 @@ import (
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/format"
+	"github.com/open-policy-agent/opa/v1/util"
 
 	"github.com/open-policy-agent/regal/internal/parse"
 )
@@ -58,7 +59,7 @@ func (f *Fmt) Fix(fc *FixCandidate, opts *RuntimeOptions) ([]FixResult, error) {
 		return nil, fmt.Errorf("failed to format: %w", err)
 	}
 
-	formattedStr := string(formatted)
+	formattedStr := util.ByteSliceToString(formatted)
 	if fc.Contents == formattedStr {
 		return nil, nil
 	}

@@ -15,6 +15,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/open-policy-agent/opa/v1/util"
 )
 
 var (
@@ -144,7 +146,7 @@ func unmarshalsTo(v any) verifier {
 	return func(t *testing.T, context, act string) {
 		t.Helper()
 
-		if err := json.Unmarshal([]byte(act), v); err != nil {
+		if err := json.Unmarshal(util.StringToByteSlice(act), v); err != nil {
 			t.Errorf("%s: JSON unmarshal failed for input %s\n%v", context, act, err)
 		}
 	}

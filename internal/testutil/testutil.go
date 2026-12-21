@@ -8,6 +8,8 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
+	"github.com/open-policy-agent/opa/v1/util"
+
 	"github.com/open-policy-agent/regal/internal/encoding/roast"
 	"github.com/open-policy-agent/regal/internal/test/must"
 )
@@ -45,7 +47,7 @@ func TempDirectoryOf(tb testing.TB, files map[string]string) string {
 		path := filepath.Join(tmpDir, file)
 
 		must.MkdirAll(tb, filepath.Dir(path))
-		must.WriteFile(tb, path, []byte(contents))
+		must.WriteFile(tb, path, util.StringToByteSlice(contents))
 	}
 
 	return tmpDir

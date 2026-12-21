@@ -30,7 +30,7 @@ func NewInMemoryFileProviderFromFS(paths ...string) (*InMemoryFileProvider, erro
 			return nil, fmt.Errorf("failed to read file %s: %w", path, err)
 		}
 
-		files[path] = string(fc)
+		files[path] = outil.ByteSliceToString(fc)
 	}
 
 	return &InMemoryFileProvider{files: files, modified: util.NewSet[string](), deleted: util.NewSet[string]()}, nil
