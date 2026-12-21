@@ -17,20 +17,29 @@ eval["requirements"] := _requirements
 
 # METADATA
 # entrypoint: true
-eval["response"] := _response
-
-_response := {"jsonrpc": "2.0", "id": input.id, "result": data.regal.mcp.handle[_handler].result} if input.id
-
-_response := {"jsonrpc": "2.0", "id": input.id, "error": data.regal.mcp.handle[_handler].error} if input.id
-
-_response := {
-	"jsonrpc": "2.0",
-	"id": input.id,
-	"error": {"code": -32601, "message": $"method not found: {input.method}"},
-} if {
+eval["response"] := _response if {
 	input.id
-	not _handler
+
+	# a handler that has neither a result nor an error has nothing to respond with
+	some key in ["result", "error"]
+	_response[key]
 }
+
+_handler_response := data.regal.mcp.handle[_handler]
+
+_response["jsonrpc"] := "2.0"
+
+_response["id"] := input.id
+
+_response["result"] := _handler_response.result if not _handler_response.error
+
+_response["error"] := _handler_response.error
+
+_response["error"] := _not_found if not _handler
+
+_not_found["code"] := -32601
+
+_not_found["message"] := $"method not found: {input.method}"
 
 _requirements := data.regal.mcp.handle[_handler].requires
 

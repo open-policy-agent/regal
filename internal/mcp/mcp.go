@@ -5,15 +5,16 @@ package mcp
 import (
 	"bufio"
 	"context"
+	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"fmt"
 	"io"
+	"sync"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 
 	"github.com/open-policy-agent/regal/internal/encoding/noast"
 	"github.com/open-policy-agent/regal/internal/ogre"
-	"github.com/open-policy-agent/regal/pkg/roast/encoding"
 	"github.com/open-policy-agent/regal/pkg/roast/rast"
 )
 
@@ -22,12 +23,12 @@ type server struct {
 	query *ogre.Query
 }
 
-var query = ast.MustParseBody("result = data.regal.mcp.main.eval")
+var query = sync.OnceValue(func() ast.Body { return ast.MustParseBody("result = data.regal.mcp.main.eval") })
 
 // Serve speaks the MCP stdio transport, with one JSON-RPC message per line. Each request is handled by the Rego
 // in data.regal.mcp.main, for the workspace at root.
 func Serve(ctx context.Context, in io.Reader, out io.Writer, root string) error {
-	q, err := ogre.New(query).Prepare(ctx)
+	q, err := ogre.New(query()).Prepare(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to prepare the MCP query: %w", err)
 	}
@@ -37,13 +38,15 @@ func Serve(ctx context.Context, in io.Reader, out io.Writer, root string) error 
 	scanner := bufio.NewScanner(in)
 	scanner.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
 
+	enc := jsontext.NewEncoder(out, noast.Options)
+
 	for scanner.Scan() {
 		value := s.respond(ctx, scanner.Bytes())
 		if value == nil {
 			continue
 		}
 
-		if err := encoding.MarshalWriteLn(out, value, noast.Options); err != nil {
+		if err := json.MarshalEncode(enc, value, noast.Options); err != nil {
 			return err
 		}
 	}
@@ -59,7 +62,7 @@ func (s *server) respond(ctx context.Context, message []byte) ast.Value {
 		}
 
 		return ast.NewObject(
-			rast.Item("jsonrpc", ast.StringTerm("2.0")),
+			rast.Item("jsonrpc", ast.InternedTerm("2.0")),
 			rast.Item("id", id),
 			rast.Item("error", ast.ObjectTerm(
 				rast.Item("code", ast.IntNumberTerm(code)),
@@ -78,7 +81,7 @@ func (s *server) respond(ctx context.Context, message []byte) ast.Value {
 		return errorResponse(ast.NullTerm(), -32600, "invalid request")
 	}
 
-	id := request.Get(ast.StringTerm("id"))
+	id := request.Get(ast.InternedTerm("id"))
 
 	value, err := s.handle(ctx, request)
 

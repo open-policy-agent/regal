@@ -4,12 +4,14 @@ import data.regal.mcp.tool.diagnostics
 import data.regal.result
 
 test_no_violations if {
-	diagnostics.result == "No violations." with diagnostics.paths as ["a.rego", "b/"]
+	diagnostics.result == "No violations."
+		with diagnostics.paths as ["a.rego", "b/"]
 		with diagnostics._violations as []
 }
 
 test_violation_with_docs_link if {
-	result := diagnostics.result with diagnostics.paths as ["a.rego"]
+	result := diagnostics.result
+		with diagnostics.paths as ["a.rego"]
 		with diagnostics._violations as [_violation("a.rego", 3, "opa-fmt")]
 
 	result == concat("\n", [
@@ -22,7 +24,8 @@ test_violation_with_docs_link if {
 }
 
 test_docs_link_is_shown_once_per_rule if {
-	result := diagnostics.result with diagnostics.paths as ["a.rego"]
+	result := diagnostics.result
+		with diagnostics.paths as ["a.rego"]
 		with diagnostics._violations as [
 			_violation("a.rego", 3, "opa-fmt"),
 			_violation("a.rego", 7, "opa-fmt"),
@@ -41,7 +44,8 @@ test_docs_link_is_shown_once_per_rule if {
 test_violation_without_related_resources if {
 	violation := object.remove(_violation("a.rego", 3, "opa-fmt"), ["related_resources"])
 
-	result := diagnostics.result with diagnostics.paths as ["a.rego"]
+	result := diagnostics.result
+		with diagnostics.paths as ["a.rego"]
 		with diagnostics._violations as [violation]
 
 	result == "1 violations in a.rego\n\na.rego:3:1: style/opa-fmt (error): Something is wrong\n\n"
@@ -50,7 +54,8 @@ test_violation_without_related_resources if {
 test_violation_without_location if {
 	violation := object.remove(_violation("a.rego", 3, "opa-fmt"), ["location", "related_resources"])
 
-	result := diagnostics.result with diagnostics.paths as ["a.rego"]
+	result := diagnostics.result
+		with diagnostics.paths as ["a.rego"]
 		with diagnostics._violations as [violation]
 
 	result == "1 violations in a.rego\n\nno location: style/opa-fmt (error): Something is wrong\n\n"

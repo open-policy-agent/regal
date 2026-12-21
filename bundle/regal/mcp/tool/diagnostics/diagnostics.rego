@@ -19,28 +19,30 @@ result := $`{count(_violations)} violations in {concat(", ", paths)}
 {concat("\n", sort(_docs_lines))}` if _violations != []
 
 # METADATA
-# scope: document
-tool := {
-	"name": "rego_diagnostics",
-	"description": concat(" ", [
-		"Lints Rego files and returns violations, with a link to the docs for each rule.",
-		"After editing a file, pass just that file. If no files are given, the whole workspace is linted.",
-	]),
-	"inputSchema": {
-		"type": "object",
-		"properties": {"files": {
-			"type": "array",
-			"items": {"type": "string"},
-			"description": "files or directories to lint, absolute or relative to the root. Defaults to the whole root.",
-		}},
-	},
-}
+# title: rego_diagnostics
+# description: |
+#   Lints Rego files and returns violations, with a link to the docs for each rule.
+#   After editing a file, pass just that file. If no files are given, the whole workspace is linted.
+# custom:
+#   input_schema:
+#     type: object
+#     properties:
+#       files:
+#         type: array
+#         items:
+#           type: string
+#         description: files or directories to lint, absolute or relative to the root. Defaults to the whole root.
+definition := {
+	"name": object.get(annotations, "title", ""),
+	"description": trim_space(object.get(annotations, "description", "")),
+	"inputSchema": object.get(annotations, ["custom", "input_schema"], {}),
+} if annotations := rego.metadata.rule()
 
 # METADATA
 # description: the files to lint, which are the whole workspace if the model gave none
 # scope: document
 paths := files if {
-	files := object.get(input.params.arguments, "files", [])
+	files := input.params.arguments.files
 	files != []
 } else := [input.regal.environment.workspace_root_path]
 

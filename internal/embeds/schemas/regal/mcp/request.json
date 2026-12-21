@@ -83,11 +83,11 @@
           "items": {
             "type": "object"
           },
-          "description": "The violations found when linting the paths that the request asks for"
+          "description": "The violations found when linting the paths that the request asks for. Only provided when the request needs linting, such as a call to the diagnostics tool"
         },
         "error": {
           "type": "string",
-          "description": "Why the server could not provide what the request needs, such as violations from linting"
+          "description": "The reason linting failed, such as a path outside the workspace. Not set when linting worked or was not needed"
         }
       },
       "required": [

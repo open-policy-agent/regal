@@ -9,6 +9,7 @@ import (
 	"github.com/open-policy-agent/opa/v1/ast"
 
 	"github.com/open-policy-agent/regal/pkg/linter"
+	"github.com/open-policy-agent/regal/pkg/roast/rast"
 )
 
 const sep = string(filepath.Separator)
@@ -47,10 +48,13 @@ func lintViolations(ctx context.Context, l linter.Linter, root string, paths ast
 	}
 
 	if len(report.Violations) == 0 {
-		return ast.ArrayTerm(), nil
+		return ast.InternedEmptyArray, nil
 	}
 
-	violations, err := ast.InterfaceToValue(report.Violations)
+	violations := make([]*ast.Term, len(report.Violations))
+	for i := range report.Violations {
+		violations[i] = ast.NewTerm(rast.StructToValue(report.Violations[i]))
+	}
 
-	return ast.NewTerm(violations), err
+	return ast.ArrayTerm(violations...), nil
 }
