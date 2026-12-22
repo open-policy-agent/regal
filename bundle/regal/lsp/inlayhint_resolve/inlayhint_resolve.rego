@@ -19,7 +19,7 @@ result["response"] := resolved if {
 		"value": markdown(input.params.data),
 	}})
 
-	resolved := object.remove(tooltip, ["data"])
+	resolved := object.remove(tooltip, {"data"})
 }
 
 # METADATA
