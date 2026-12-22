@@ -329,7 +329,9 @@ func (l *LanguageServer) handleIgnoreRuleCommand(_ context.Context, args types.C
 	// TODO: we need to trigger a config reload so that the server starts using
 	// the new config immediately. Currently, the server will pick up the config
 	// change through file system watchers only.
-	return util.WrapErr(os.WriteFile(configPath, []byte(newContent), 0o600), "failed to write config file")
+	return util.WrapErr(
+		os.WriteFile(configPath, outil.StringToByteSlice(newContent), 0o600),
+		"failed to write config file")
 }
 
 func (l *LanguageServer) handleExplorerCommand(ctx context.Context, params types.ExecuteCommandParams) error {
@@ -404,7 +406,7 @@ func (l *LanguageServer) handleExplorerCommand(ctx context.Context, params types
 		stageName := strings.ReplaceAll(string(cs.Stage), " ", "_")
 		filename := filepath.Join(tmpDir, fmt.Sprintf("%02d_%s_%s.txt", i, baseName, stageName))
 
-		if err := os.WriteFile(filename, []byte(output), 0o600); err != nil {
+		if err := os.WriteFile(filename, outil.StringToByteSlice(output), 0o600); err != nil {
 			l.log.Message("failed to write stage file %s: %s", filename, err)
 		} else if output != previousOutput {
 			// Only open stages where output differs from previous stage
@@ -427,7 +429,7 @@ func (l *LanguageServer) handleExplorerCommand(ctx context.Context, params types
 	if !hasErrors {
 		if plan, err := explorer.Plan(ctx, path, contents, args.Print); err == nil && plan != "" {
 			planFile := filepath.Join(tmpDir, fmt.Sprintf("%02d_%s_Plan.txt", len(compileResults), baseName))
-			if err := os.WriteFile(planFile, []byte(plan), 0o600); err != nil {
+			if err := os.WriteFile(planFile, outil.StringToByteSlice(plan), 0o600); err != nil {
 				l.log.Message("failed to write plan file: %s", err)
 			} else {
 				// Use a timeout context for RPC to ensure it completes during graceful shutdown
@@ -546,7 +548,7 @@ func (l *LanguageServer) displayTestResult(ctx context.Context, testCode, source
 	baseName := strings.TrimSuffix(filepath.Base(sourceFile), ".rego")
 	testFileName := l.Workspace().Path(baseName + "_test.rego")
 
-	if err := os.WriteFile(testFileName, []byte(testCode), 0o600); err != nil {
+	if err := os.WriteFile(testFileName, outil.StringToByteSlice(testCode), 0o600); err != nil {
 		return fmt.Errorf("failed to write test file: %w", err)
 	}
 

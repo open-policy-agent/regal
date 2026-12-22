@@ -189,7 +189,7 @@ func TestMarshalConfig(t *testing.T) {
       bar: baz
 `
 
-	assert.Equal(t, expect, string(bs), "marshalled config")
+	assert.Equal(t, expect, outil.ByteSliceToString(bs), "marshalled config")
 }
 
 func TestMarshalConfigWithDefaultRuleConfigs(t *testing.T) {

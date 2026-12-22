@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/open-policy-agent/opa/v1/util"
+
 	"github.com/open-policy-agent/regal/internal/test/assert"
 )
 
@@ -52,7 +54,7 @@ func Be[T any](tb testing.TB, v any) T {
 func Write(tb testing.TB, w io.Writer, contents string) {
 	tb.Helper()
 
-	if _, err := w.Write([]byte(contents)); err != nil {
+	if _, err := w.Write(util.StringToByteSlice(contents)); err != nil {
 		tb.Fatalf("failed to write to writer: %v", err)
 	}
 }

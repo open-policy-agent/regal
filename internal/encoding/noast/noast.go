@@ -222,6 +222,9 @@ func ObjectUnmarshalFromFn(dec *jsontext.Decoder, obj *ast.Object) (err error) {
 	return err
 }
 
+// note: don't use util.ByteSliceToString here as we don't own the
+// buffer and it **will** be modified constantly during decoding,
+// resulting in memory corruption panics.
 func readValueToTerm(dec *jsontext.Decoder) (*ast.Term, error) {
 	value, err := dec.ReadValue()
 	if err != nil {
