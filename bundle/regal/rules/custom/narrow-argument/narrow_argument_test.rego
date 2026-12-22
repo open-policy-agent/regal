@@ -110,3 +110,12 @@ test_success_nested_or_variable_path_not_narrowed if {
 
 	r == set()
 }
+
+test_success_can_not_be_narrowed_arg_directly_referenced if {
+	r := rule.report with input as ast.policy(`
+		fun(x) := x if 1
+		fun(x) := x.y if 2
+	`)
+
+	r == set()
+}

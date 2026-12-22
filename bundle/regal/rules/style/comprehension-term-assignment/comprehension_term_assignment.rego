@@ -78,5 +78,5 @@ report contains violation if {
 _dynamic_ref(value) if {
 	value.type == "ref"
 
-	value.value[0].type == "call" or not ast.static_ref(value)
+	value.value[0].type == "call" or not ast.static_ref(value.value)
 }

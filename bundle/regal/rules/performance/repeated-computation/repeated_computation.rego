@@ -55,7 +55,7 @@ _stable_arg(arg) if {
 	arg.type == "ref"
 	arg.value[0].type == "var"
 	arg.value[0].value in {"data", "input"}
-	ast.static_ref(arg)
+	ast.static_ref(arg.value)
 }
 
 _excluded_builtin(name) if name in ast.operators

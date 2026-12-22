@@ -14,8 +14,6 @@ report contains violation if {
 	ast.found.symbols[_][symbols][0].type == "call"
 
 	symbol := symbols[0]
-
-	symbol.value[0].value[0].value == "internal"
 	symbol.value[0].value[1].value == "member_3"
 
 	startswith(symbol.value[1].value, "$")

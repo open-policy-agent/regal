@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/use-object-keys
 package regal.rules.idiomatic["use-object-keys"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 
@@ -20,8 +22,6 @@ report contains violation if {
 
 	# some k, _ in object
 	symbol.type == "call"
-	symbol.value[0].type == "ref"
-	symbol.value[0].value[0].value == "internal"
 	symbol.value[0].value[1].value == "member_3"
 
 	# same 'k' var value as in the head
@@ -31,9 +31,10 @@ report contains violation if {
 	# we don't care what symbol.value[2] is, as it's not assigned in the head
 	# but symbol.value[3] should be a ref without vars
 
-	symbol.value[3].type in {"ref", "var"}
-
-	ast.static_ref(symbol.value[3].value)
+	symbol.value[3].type == "var" or {
+		symbol.value[3].type == "ref"
+		ast.static_ref(symbol.value[3].value)
+	}
 
 	violation := result.fail(rego.metadata.chain(), result.location(comprehension))
 }

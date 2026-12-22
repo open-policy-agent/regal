@@ -78,5 +78,5 @@ _static_ref_exprs[rule_index][expr_index] := expr if {
 	_exprs[rule_index][expr_index].terms.type == "ref"
 
 	expr := _exprs[rule_index][expr_index]
-	ast.static_ref(expr.terms)
+	ast.static_ref(expr.terms.value)
 }
