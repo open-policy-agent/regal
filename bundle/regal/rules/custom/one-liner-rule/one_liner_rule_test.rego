@@ -1,5 +1,7 @@
 package regal.rules.custom["one-liner-rule_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 

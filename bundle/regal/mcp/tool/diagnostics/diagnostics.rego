@@ -8,6 +8,8 @@
 #   - input: schema.regal.mcp.request
 package regal.mcp.tool.diagnostics
 
+import rego.v2
+
 default result := "No violations."
 
 # METADATA

@@ -1,5 +1,7 @@
 package regal.ast_test
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.config
@@ -85,7 +87,7 @@ var_names(vars) := {var.value | some var in vars}
 test_provided_capabilities_never_undefined if capabilities.provided == {} with data.internal as {}
 
 test_function_calls if {
-	calls := ast.function_calls[0] with input as ast.with_rego_v1(`
+	calls := ast.function_calls[0] with input as ast.policy(`
 	rule if {
 		x := 1
 		f(2)
@@ -94,7 +96,7 @@ test_function_calls if {
 	{"assign", "f"} == {call.name | some call in calls}
 }
 
-test_implicit_boolean_assignment if ast.implicit_boolean_assignment(ast.with_rego_v1(`a.b if true`).rules[0])
+test_implicit_boolean_assignment if ast.implicit_boolean_assignment(ast.policy(`a.b if true`).rules[0])
 
 test_ref_to_string[exp] if {
 	some [ref, exp] in [

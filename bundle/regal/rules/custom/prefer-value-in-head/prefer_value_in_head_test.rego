@@ -1,5 +1,7 @@
 package regal.rules.custom["prefer-value-in-head_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 

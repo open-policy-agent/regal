@@ -1,5 +1,7 @@
 package regal.rules.style["prefer-some-in-iteration_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.config
@@ -180,7 +182,7 @@ test_success_not_output_vars if {
 }
 
 test_success_output_var_to_input_var if {
-	policy := ast.with_rego_v1(`allow if {
+	policy := ast.policy(`allow if {
 		# x is an output var here
 		# iteration allowed as nesting level == 2
 		input.foo[x].bar[_]
@@ -207,7 +209,7 @@ test_fail_complex_comprehension_term if {
 }
 
 test_success_allow_if_subattribute if {
-	policy := ast.with_rego_v1(`allow if {
+	policy := ast.policy(`allow if {
 		bar := input.foo[_].bar
 		bar == "baz"
 	}`)

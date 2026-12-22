@@ -1,5 +1,7 @@
 package regal.mcp.handle.tools_list_test
 
+import rego.v2
+
 import data.regal.mcp.handle.tools_list
 
 test_tools_are_loaded_up_front if {

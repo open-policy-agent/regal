@@ -6,6 +6,8 @@
 #   - input.params: schema.regal.lsp.textdocument
 package regal.lsp.semantictokens.vars.function_args
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.util
 

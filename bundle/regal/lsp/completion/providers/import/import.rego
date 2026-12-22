@@ -2,6 +2,8 @@
 # description: provides completion suggestions for the `import` keyword where applicable
 package regal.lsp.completion.providers.import
 
+import rego.v2
+
 import data.regal.lsp.completion.kind
 import data.regal.lsp.location
 

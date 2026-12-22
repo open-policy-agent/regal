@@ -1,5 +1,7 @@
 package regal.lsp.testing_test
 
+import rego.v2
+
 import data.regal.lsp.testing
 
 test_at_cursor_in_marks_the_cursor_with_an_at_sign if {

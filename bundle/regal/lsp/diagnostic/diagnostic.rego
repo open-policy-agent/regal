@@ -9,6 +9,8 @@
 #   - input: schema.regal.lsp.common
 package regal.lsp.diagnostic
 
+import rego.v2
+
 # NOTE(anderseknert): I think we should look into actually implementing this. Even if workspace diagnostics see to cover
 # all of our needs for the clients we support, I'd prefer it we supported the specification fully and allowed clients
 # to decide how to handle diagnostics more freely.

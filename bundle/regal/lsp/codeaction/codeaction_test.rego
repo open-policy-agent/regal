@@ -1,5 +1,7 @@
 package regal.lsp.codeaction_test
 
+import rego.v2
+
 import data.regal.lsp.client
 import data.regal.lsp.codeaction
 

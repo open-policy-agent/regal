@@ -1,5 +1,5 @@
 package ignore_directive
 
-import rego.v1
+import rego.v2
 
 import data.unresolved

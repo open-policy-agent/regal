@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["ambiguous-scope_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["ambiguous-scope"] as rule
@@ -69,7 +71,7 @@ func(x) if x < "10"
 }
 
 test_not_ambiguous_scope_all_scoped_to_rule if {
-	module := ast.with_rego_v1(`
+	module := ast.policy(`
 # METADATA
 # description: input has x
 allow if input.x
@@ -84,7 +86,7 @@ allow if input.y
 }
 
 test_not_ambiguous_document_scope if {
-	module := ast.with_rego_v1(`
+	module := ast.policy(`
 # METADATA
 # description: input has x or y
 # scope: document
@@ -98,7 +100,7 @@ allow if input.y
 }
 
 test_not_ambiguous_entrypoint_exception if {
-	module := ast.with_rego_v1(`
+	module := ast.policy(`
 # METADATA
 # entrypoint: true
 allow if input.x
@@ -111,7 +113,7 @@ allow if input.y
 }
 
 test_not_ambiguous_both_document_and_rule if {
-	module := ast.with_rego_v1(`
+	module := ast.policy(`
 # METADATA
 # description: input has x or y
 # scope: document
@@ -128,7 +130,7 @@ allow if input.y
 }
 
 test_not_ambiguous_explicit_rule_scope if {
-	module := ast.with_rego_v1(`
+	module := ast.policy(`
 # METADATA
 # description: input has x
 # scope: rule

@@ -1,5 +1,7 @@
 package regal.lsp.completion.providers.input_test
 
+import rego.v2
+
 import data.regal.lsp.completion.providers.input as provider
 import data.regal.lsp.completion.providers.test_utils as util
 

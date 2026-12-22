@@ -1,5 +1,7 @@
 package regal.mcp.handle.initialize_test
 
+import rego.v2
+
 import data.regal.mcp.handle.initialize
 
 test_initialize_result if {

@@ -1,5 +1,7 @@
 package regal.lsp.util.references
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.lsp.util.find
 import data.regal.lsp.util.range

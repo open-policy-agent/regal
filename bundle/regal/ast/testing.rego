@@ -1,5 +1,7 @@
 package regal.ast
 
+import rego.v2
+
 # METADATA
 # description: |
 #   parses provided policy with all future keywords imported. Primarily for testing.

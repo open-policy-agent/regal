@@ -2,6 +2,8 @@
 # description: Completion suggestions for built-in functions
 package regal.lsp.completion.providers.builtins
 
+import rego.v2
+
 import data.regal.lsp.client
 import data.regal.lsp.completion.kind
 import data.regal.lsp.location

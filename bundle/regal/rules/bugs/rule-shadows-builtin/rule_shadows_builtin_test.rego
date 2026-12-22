@@ -1,5 +1,7 @@
 package regal.rules.bugs["rule-shadows-builtin_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.config
 

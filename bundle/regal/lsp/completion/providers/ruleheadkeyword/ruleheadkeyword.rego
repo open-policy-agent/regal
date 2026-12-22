@@ -10,6 +10,8 @@
 #   should have completions to offer here.
 package regal.lsp.completion.providers.ruleheadkeyword
 
+import rego.v2
+
 import data.regal.lsp.completion.kind
 import data.regal.lsp.location
 

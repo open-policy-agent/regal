@@ -35,6 +35,9 @@ rules:
   idiomatic:
     directory-package-mismatch:
       level: ignore
+  imports:
+    use-rego-v2:
+      level: ignore
 ignore:
   files:
     - ignored/*.rego

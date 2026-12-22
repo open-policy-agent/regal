@@ -4,6 +4,8 @@
 #   - input: schema.regal.mcp.request
 package regal.mcp.handle.initialize
 
+import rego.v2
+
 # METADATA
 # scope: document
 result := {

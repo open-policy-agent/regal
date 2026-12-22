@@ -5,6 +5,8 @@
 #   - input: schema.regal.aggregate
 package regal.aggregated
 
+import rego.v2
+
 import data.regal.util
 
 # METADATA

@@ -2,6 +2,8 @@
 # description: support functions to render example links in hover tooltips
 package regal.lsp.hover.example
 
+import rego.v2
+
 # METADATA
 # description: return rendered hover information for built-in functions
 # scope: document

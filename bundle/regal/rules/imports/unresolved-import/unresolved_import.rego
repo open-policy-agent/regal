@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/unresolved-import
 package regal.rules.imports["unresolved-import"]
 
+import rego.v2
+
 import data.regal.aggregated
 import data.regal.config
 import data.regal.result

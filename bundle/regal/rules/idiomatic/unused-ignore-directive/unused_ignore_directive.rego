@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/idiomatic/unused-ignore-directive
 package regal.rules.idiomatic["unused-ignore-directive"]
 
+import rego.v2
+
 # NOTE: This is a special case as we can't determine unused directives without having
 # actually first evaluated all the input files against both the configured rules and
 # any directives found. The logic for this can't reside anywhere else but in the main

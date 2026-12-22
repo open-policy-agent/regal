@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/imports/use-rego-v1
 package regal.rules.imports["use-rego-v1"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.capabilities
 import data.regal.result

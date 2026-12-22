@@ -1,5 +1,7 @@
 package regal.rules.idiomatic["prefer-equals-comparison_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.idiomatic["prefer-equals-comparison"] as rule

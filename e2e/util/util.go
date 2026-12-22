@@ -17,6 +17,15 @@ func ViolationTitles(rep report.Report) *util.Set[string] {
 	return util.NewSet(titles...)
 }
 
+func NoticesTitles(rep report.Report) *util.Set[string] {
+	titles := make([]string, len(rep.Notices))
+	for i := range rep.Notices {
+		titles[i] = rep.Notices[i].Title
+	}
+
+	return util.NewSet(titles...)
+}
+
 func AssertOnlyViolations(tb testing.TB, rep report.Report, expected ...string) {
 	tb.Helper()
 
@@ -49,6 +58,17 @@ func AssertNotContainsViolations(tb testing.TB, rep report.Report, unexpected ..
 	violationNames := ViolationTitles(rep)
 	if violationNames.Contains(unexpected...) {
 		tb.Errorf("expected no violations for rules %v, but found: %v", unexpected, violationNames.Items())
+	}
+}
+
+func AssertContainsNotices(tb testing.TB, rep report.Report, expected ...string) {
+	tb.Helper()
+
+	noticeTitles := NoticesTitles(rep)
+	for _, name := range expected {
+		if !noticeTitles.Contains(name) {
+			tb.Errorf("expected notice for rule %q, but it was not found", name)
+		}
 	}
 }
 

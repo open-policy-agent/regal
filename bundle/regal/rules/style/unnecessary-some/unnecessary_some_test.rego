@@ -1,5 +1,7 @@
 package regal.rules.style["unnecessary-some_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.style["unnecessary-some"] as rule

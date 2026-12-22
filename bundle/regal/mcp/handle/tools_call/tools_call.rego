@@ -4,6 +4,8 @@
 #   - input: schema.regal.mcp.request
 package regal.mcp.handle.tools_call
 
+import rego.v2
+
 import data.regal.mcp.tool.diagnostics
 
 # METADATA

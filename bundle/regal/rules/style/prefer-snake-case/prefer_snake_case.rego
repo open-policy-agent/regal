@@ -5,6 +5,8 @@
 #     ref: https://www.openpolicyagent.org/projects/regal/rules/style/prefer-snake-case
 package regal.rules.style["prefer-snake-case"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.result
 

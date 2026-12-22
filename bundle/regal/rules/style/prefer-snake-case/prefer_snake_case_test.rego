@@ -1,5 +1,7 @@
 package regal.rules.style["prefer-snake-case_test"]
 
+import rego.v2
+
 import data.regal.ast
 
 import data.regal.rules.style["prefer-snake-case"] as rule
@@ -62,17 +64,17 @@ test_success_snake_cased_some_declaration if {
 }
 
 test_fail_camel_cased_multiple_some_declaration if {
-	r := rule.report with input as ast.with_rego_v1(`p if {
+	r := rule.report with input as ast.policy(`p if {
 		some x, foo_bar, fooBar; x = 1; foo_bar = 2; input[_]
 	}`)
 	r == expected_with_locations([{
 		"col": 20,
 		"file": "policy.rego",
-		"row": 6,
+		"row": 4,
 		"text": "\t\tsome x, foo_bar, fooBar; x = 1; foo_bar = 2; input[_]",
 		"end": {
 			"col": 26,
-			"row": 6,
+			"row": 4,
 		},
 	}])
 }
@@ -97,7 +99,7 @@ test_fail_camel_cased_function_argument if {
 }
 
 test_success_not_camel_cased_function_argument if {
-	r := rule.report with input as ast.with_rego_v1(`f(foo) := foo`)
+	r := rule.report with input as ast.policy(`f(foo) := foo`)
 	r == set()
 }
 
@@ -179,7 +181,7 @@ test_fail_camel_cased_some_in_key_value_2 if {
 }
 
 test_success_snake_cased_some_in if {
-	r := rule.report with input as ast.with_rego_v1(`allow if { some sc in input }`)
+	r := rule.report with input as ast.policy(`allow if { some sc in input }`)
 	r == set()
 }
 
@@ -212,7 +214,7 @@ test_fail_camel_cased_every_key if {
 }
 
 test_success_snake_cased_every if {
-	r := rule.report with input as ast.with_rego_v1(`allow if { every sc in input { sc == 1 } }`)
+	r := rule.report with input as ast.policy(`allow if { every sc in input { sc == 1 } }`)
 	r == set()
 }
 

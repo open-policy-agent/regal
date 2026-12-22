@@ -1,5 +1,7 @@
 package regal.mcp.main_test
 
+import rego.v2
+
 import data.regal.mcp.main
 
 test_request_is_routed_to_the_handler if {
