@@ -5,7 +5,7 @@
 package node
 
 import (
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/opa/v1/util"
 

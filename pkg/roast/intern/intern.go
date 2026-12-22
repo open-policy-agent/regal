@@ -158,6 +158,7 @@ func init() {
 		"label",
 		"parsed",
 		"response",
+		"rule_index",
 		"vars",
 		"detail",
 		"common",

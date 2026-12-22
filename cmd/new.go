@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"bytes"
 	"cmp"
 	"errors"
 	"fmt"
@@ -14,7 +13,7 @@ import (
 	"text/template"
 
 	"github.com/spf13/cobra"
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/opa/v1/util"
 
@@ -148,7 +147,7 @@ func addToDataYAML(params newRuleCommandParams) error {
 	}
 
 	var existingConfig config.Config
-	if err := yaml.Unmarshal(yamlContent, &existingConfig); err != nil {
+	if err := yaml.Load(yamlContent, &existingConfig); err != nil {
 		return err
 	}
 
@@ -175,22 +174,18 @@ func addToDataYAML(params newRuleCommandParams) error {
 		existingConfig.Rules[cat] = sortedCategory
 	}
 
-	var b bytes.Buffer
-
-	yamlEncoder := yaml.NewEncoder(&b)
-	yamlEncoder.SetIndent(2)
-
-	if err := yamlEncoder.Encode(existingConfig); err != nil {
-		return err
-	}
-
 	// Write the YAML content to file. If the output flag is set, this is not
 	// necessarily the same file as the one we read from.
 	out := filepath.Join(params.output, "bundle", "regal", "config", "provided", "data.yaml")
 
 	return io.WithCreateRecursive(out, func(file *os.File) error {
-		if _, err := file.Write(b.Bytes()); err == nil {
-			log.Printf("Wrote configuration update to %s\n", out)
+		dumper, err := yaml.NewDumper(file)
+		if err == nil {
+			if err := dumper.Dump(&existingConfig); err == nil {
+				log.Printf("Wrote configuration update to %s\n", out)
+			}
+
+			_ = dumper.Close()
 		}
 
 		return err

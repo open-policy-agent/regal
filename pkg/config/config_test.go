@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	outil "github.com/open-policy-agent/opa/v1/util"
@@ -178,15 +178,15 @@ func TestMarshalConfig(t *testing.T) {
 		},
 	}
 
-	bs := must.Return(yaml.Marshal(conf))(t)
+	bs := must.Return(yaml.Dump(conf))(t)
 	expect := `rules:
-    testing:
-        foo:
-            level: error
-            ignore:
-                files:
-                    - foo.rego
-            bar: baz
+  testing:
+    foo:
+      level: error
+      ignore:
+        files:
+        - foo.rego
+      bar: baz
 `
 
 	assert.Equal(t, expect, string(bs), "marshalled config")
@@ -267,7 +267,7 @@ rules:
 
 	originalConfig.Capabilities = nil
 
-	marshaled := must.Return(yaml.Marshal(originalConfig))(t)
+	marshaled := must.Return(yaml.Dump(originalConfig))(t)
 
 	roundTrippedConfig := testutil.MustUnmarshalYAML[Config](t, marshaled)
 
@@ -382,7 +382,7 @@ capabilities:
     version: 68
 `)
 
-	testutil.ErrMustContain(yaml.Unmarshal(bs, &Config{}), "capabilities: from.version must be a string")(t)
+	testutil.ErrMustContain(yaml.Load(bs, &Config{}), "capabilities: from.version must be a string")(t)
 }
 
 func TestUnmarshalConfigWithMissingVPrefixOPAVersion(t *testing.T) {
@@ -396,7 +396,7 @@ capabilities:
 `)
 
 	testutil.ErrMustContain(
-		yaml.Unmarshal(bs, &Config{}), "capabilities: from.version must be a valid OPA version (with a 'v' prefix)")(t)
+		yaml.Load(bs, &Config{}), "capabilities: from.version must be a valid OPA version (with a 'v' prefix)")(t)
 }
 
 func TestUnmarshalProjectRootsAsStringOrObject(t *testing.T) {

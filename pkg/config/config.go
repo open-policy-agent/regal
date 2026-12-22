@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/bundle"
@@ -43,7 +43,7 @@ type (
 	}
 	Rules map[string]Category
 	Root  struct {
-		Path string
+		Path string `json:"path,omitempty" yaml:"path,omitempty"`
 		// Note that contrary to ast.RegoVersion, we'll only accept 0 or 1 here currently.
 		// This aligns with the Rego versioning scheme used in .manifest files, which is
 		// the alternative way to provide this for a specific directory.
@@ -117,6 +117,9 @@ var (
 	})
 	OpaCapsForThisVersionInterned = sync.OnceValue(CapabilitiesForThisVersion)
 	opabuiltinCache               = concurrent.MapOf(make(map[string]*Builtin))
+	regalCapsForThisVersion       = sync.OnceValue(func() *Capabilities {
+		return fromOPACapabilities(rio.Capabilities())
+	})
 )
 
 func (d Defaults) IsZero() bool {
@@ -172,9 +175,12 @@ func FromPath(path string) (*Config, error) {
 	})
 }
 
-func FromReader[R io.Reader](r R) (*Config, error) {
-	cfg := &Config{}
-	err := yaml.NewDecoder(r).Decode(cfg)
+func FromReader[R io.Reader](r R) (cfg *Config, err error) {
+	ldr, err := yaml.NewLoader(r)
+	if err == nil {
+		cfg = &Config{}
+		err = ldr.Load(cfg)
+	}
 
 	return cfg, err
 }

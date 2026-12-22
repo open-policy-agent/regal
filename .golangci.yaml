@@ -179,6 +179,9 @@ linters:
           disabled: true
         - name: indent-error-flow
           disabled: true
+        # covered by gocritic, with better error messages
+        - name: duplicated-imports
+          disabled: true
     staticcheck:
       checks:
         - all

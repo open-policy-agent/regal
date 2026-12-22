@@ -1,10 +1,11 @@
 package config_test
 
 import (
+	"bytes"
 	"os"
 	"testing"
 
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/open-policy-agent/regal/internal/test/must"
 	"github.com/open-policy-agent/regal/internal/testutil"
@@ -12,35 +13,52 @@ import (
 )
 
 // 1238809 ns/op	 3853793 B/op	   13599 allocs/op // JSON roundtrip
-// _847580 ns/op	 3638023 B/op	    3948 allocs/op // *yaml.Node encoding Rules directly
+// _847580 ns/op	 3598289 B/op	    4278 allocs/op // *yaml.Node encoding Rules directly
 func BenchmarkMarshalYAMLDefaultConfig(b *testing.B) {
 	defaultConf := must.Return(os.ReadFile("../../bundle/regal/config/provided/data.yaml"))(b)
 
 	var decoded config.Config
-	if err := yaml.Unmarshal(defaultConf, &decoded); err != nil {
+	if err := yaml.Load(defaultConf, &decoded); err != nil {
 		b.Fatal(err)
 	}
 
 	for b.Loop() {
-		_ = must.Return(yaml.Marshal(decoded))(b)
+		_ = must.Return(yaml.Dump(decoded))(b)
 	}
 }
 
-// 224998 ns/op	  227877 B/op	    4109 allocs/op
-// 147102 ns/op	  148041 B/op	    2216 allocs/op
+// 160762 ns/op	  158093 B/op	    2501 allocs/op
 func BenchmarkUnmarshalYAMLDefaultConfig(b *testing.B) {
 	defaultConf := must.Return(os.ReadFile("../../bundle/regal/config/provided/data.yaml"))(b)
 
 	for b.Loop() {
 		var decoded config.Config
-		if err := yaml.Unmarshal(defaultConf, &decoded); err != nil {
+		if err := yaml.Load(defaultConf, &decoded); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
 
-// 35534 ns/op	   53264 B/op	    1145 allocs/op
-// 16976 ns/op	   24713 B/op	     234 allocs/op
+// Only serves to demonstrate that using NewLoader over
+// yaml.Load is pointless for single-document YAML, and
+// even more so considering the reader can't be reused.
+//
+// 160450 ns/op	  157893 B/op	    2500 allocs/op
+func BenchmarkUnmarshalYAMLNewLoader(b *testing.B) {
+	cfg := bytes.NewReader(must.Return(os.ReadFile("../../bundle/regal/config/provided/data.yaml"))(b))
+
+	for b.Loop() {
+		_, _ = cfg.Seek(0, 0) // Reset the reader to the beginning
+		ldr := must.Return(yaml.NewLoader(cfg, yaml.WithSingleDocument()))(b)
+
+		var decoded config.Config
+		if err := ldr.Load(&decoded); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+// 13758 ns/op	   21609 B/op	     243 allocs/op
 func BenchmarkUnmarshalVariedConfig(b *testing.B) {
 	bs := []byte(`
 rules:
