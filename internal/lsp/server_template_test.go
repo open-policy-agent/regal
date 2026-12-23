@@ -109,7 +109,7 @@ func TestNewFileTemplating(t *testing.T) {
       {
         "edits": [
           {
-            "newText": "package foo.bar_test\n\n",
+            "newText": "package foo.bar_test\n\nimport data.foo.bar\n",
             "range": {
               "end": {
                 "character": 0,

@@ -61,7 +61,18 @@ func TestTemplateContentsForFile(t *testing.T) {
 				".regal/config.yaml": "",
 			},
 			RequireConfig:    true,
-			ExpectedContents: "package foo_test\n\n",
+			ExpectedContents: "package foo_test\n\nimport data.foo\n",
+		},
+		"v0 test file imports the nested package and rego.v1": {
+			FileKey: filepath.FromSlash("foo/app-v1/bar/policy_test.rego"),
+			ServerAllRegoVersions: concurrent.MapOf(map[string]ast.RegoVersion{
+				"foo": ast.RegoV0,
+			}),
+			DiskContents: map[string]string{
+				filepath.FromSlash("foo/app-v1/bar/policy_test.rego"): "",
+				filepath.FromSlash(".regal/config.yaml"):              "",
+			},
+			ExpectedContents: "package foo[\"app-v1\"].bar_test\n\nimport data.foo[\"app-v1\"].bar\nimport rego.v1\n",
 		},
 		"empty deeply nested file is templated based on root": {
 			FileKey:           "foo/bar/baz/bax.rego",

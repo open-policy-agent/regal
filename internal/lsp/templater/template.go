@@ -181,15 +181,19 @@ func (p *Processor) Contents(fileURI string) (string, error) {
 	}
 
 	// if we are in the root, then we can use main as a default
-	if pkg = cmp.Or(pkg, "main"); strings.HasSuffix(fileURI, "_test.rego") {
+	pkg = cmp.Or(pkg, "main")
+
+	var imports string
+	if strings.HasSuffix(fileURI, "_test.rego") {
+		imports = "import data." + pkg + "\n"
 		pkg += "_test"
 	}
 
 	if p.regoVersionForURI(fileURI) == ast.RegoV0 {
-		return fmt.Sprintf("package %s\n\nimport rego.v1\n", pkg), nil
+		imports += "import rego.v1\n"
 	}
 
-	return "package " + pkg + "\n\n", nil
+	return "package " + pkg + "\n\n" + imports, nil
 }
 
 // IsInProgress answers if a file is currently being templated.
