@@ -38,8 +38,10 @@ builds:
       - -X github.com/open-policy-agent/regal/pkg/version.Hostname=github.actions.local
 
 kos:
-  - # build settings are imported from this build
+  - # build settings are imported from this build, except for its tags
     build: linux-windows-build
+    flags:
+      - -tags=regal_standalone,regal_enable_novelty
     repositories:
       - ghcr.io/open-policy-agent/regal
     tags:
