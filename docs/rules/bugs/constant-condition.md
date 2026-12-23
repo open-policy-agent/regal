@@ -33,6 +33,9 @@ kept, so that `input.a and 1` becomes `input.a`. The exception is when the opera
 of its own, as brace enclosed and multi expression operands can't. There's no way of collapsing
 `{ input.a; input.b } and 1`, so the constant operand of an expression like that is left alone.
 
+Conditions that are always false, like `false` or `1 == 2`, are reported but not removed when fixed, as a rule that never
+applied would then start to. This does not extend to operands, so `input.a and false` is still collapsed to `input.a`.
+
 ## Configuration Options
 
 This linter rule provides the following [configuration options](https://www.openpolicyagent.org/projects/regal/configuration):

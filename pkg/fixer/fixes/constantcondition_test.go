@@ -1,6 +1,9 @@
 package fixes
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -204,6 +207,17 @@ allow if {
 ` + "    " + `
 }`,
 		},
+		"always false kept, always true removed": {
+			fc: &FixCandidate{Filename: "test.rego", Contents: "package test\n\nallow if {\n\t1 == 1\n\tfalse\n}"},
+			runtimeOptions: &RuntimeOptions{
+				Locations: []report.Location{
+					{Row: 4, Column: 2, End: &report.Position{Row: 4, Column: 8}},
+					{Row: 5, Column: 2, End: &report.Position{Row: 5, Column: 7}},
+				},
+			},
+			fixExpected:     true,
+			contentAfterFix: "package test\n\nallow if {\n\t\n\tfalse\n}",
+		},
 	}
 	for testName, tc := range testCases {
 		t.Run(testName, func(t *testing.T) {
@@ -229,4 +243,68 @@ allow if {
 			}
 		})
 	}
+}
+
+func TestConstantConditionAlwaysFalse(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		condition   string
+		fixExpected bool
+	}{
+		{condition: "false"},
+		{condition: "1 == 2"},
+		{condition: "1 != 1"},
+		{condition: "1 > 2"},
+		{condition: "1 >= 2"},
+		{condition: "2 < 1"},
+		{condition: "2 <= 1"},
+		{condition: "false and true"},
+		{condition: "{\n\tfalse\n} or 1 == 2"},
+		{condition: "null", fixExpected: true},
+		{condition: "1 < 2", fixExpected: true},
+		{condition: "false or true", fixExpected: true},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.condition, func(t *testing.T) {
+			t.Parallel()
+
+			fixResults, err := (&ConstantCondition{}).Fix(conditionToFix(tc.condition))
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+
+			if fixed := len(fixResults) != 0; fixed != tc.fixExpected {
+				t.Errorf("expected fix applied: %v, got: %v", tc.fixExpected, fixed)
+			}
+		})
+	}
+}
+
+func TestConstantConditionTemplateStringNotEvaluated(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("unexpected request")
+	}))
+	defer server.Close()
+
+	fc, opts := conditionToFix(`$"{http.send({"method": "get", "url": "` + server.URL + `"})}"`)
+
+	fixResults, err := (&ConstantCondition{}).Fix(fc, opts)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if len(fixResults) != 1 {
+		t.Error("expected fix applied")
+	}
+}
+
+func conditionToFix(condition string) (*FixCandidate, *RuntimeOptions) {
+	lines := strings.Split(condition, "\n")
+	end := report.Position{Row: 3 + len(lines), Column: len(lines[len(lines)-1]) + 1}
+
+	return &FixCandidate{Filename: "test.rego", Contents: "package test\n\nallow if {\n" + condition + "; input.x\n}\n"},
+		&RuntimeOptions{Locations: []report.Location{{Row: 4, Column: 1, End: &end}}}
 }

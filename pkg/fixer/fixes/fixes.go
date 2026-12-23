@@ -2,6 +2,7 @@ package fixes
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/util"
@@ -102,7 +103,8 @@ func NewDefaultFormatterFixes() []Fix {
 // remaining lines and whether anything was removed. Locations spanning several rows
 // have those rows collapsed into one. Removal happens bottom-up and right-to-left, so
 // that cutting one location doesn't invalidate the coordinates of those before it.
-func removeLocations(lines []string, locations []report.Location) ([]string, bool) {
+// Text for which the optional keep function returns true is left in place.
+func removeLocations(lines []string, locations []report.Location, keep func(string) bool) ([]string, bool) {
 	sorted := util.SortedStableFunc(slices.Clone(locations), func(a, b report.Location) int {
 		if a.Row != b.Row {
 			return b.Row - a.Row
@@ -128,7 +130,14 @@ func removeLocations(lines []string, locations []report.Location) ([]string, boo
 			continue
 		}
 
-		merged := lines[startRow][:startCol] + lines[endRow][endCol:]
+		rest := lines[endRow][endCol:]
+
+		text := strings.TrimSuffix(strings.Join(lines[startRow:endRow+1], "\n")[startCol:], rest)
+		if keep != nil && keep(text) {
+			continue
+		}
+
+		merged := lines[startRow][:startCol] + rest
 		lines = append(lines[:startRow], append([]string{merged}, lines[endRow+1:]...)...)
 
 		fixed = true
