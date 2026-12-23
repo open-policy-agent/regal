@@ -245,6 +245,51 @@ test_fail_use_in_operator_sub_scope if {
 	})
 }
 
+test_fail_use_in_operator_eq_var_with_value if {
+	r := rule.report with input as ast.policy(`teams(role) := [team |
+		names := [role | role = input.names[_]]
+		role = input.teams[team][_]
+	]`)
+
+	r == expected_with_location({
+		"col": 10,
+		"row": 5,
+		"end": {
+			"col": 30,
+			"row": 5,
+		},
+		"text": "\t\trole = input.teams[team][_]",
+	})
+}
+
+test_success_iteration_in_rule_body if {
+	r := rule.report with input as ast.policy(`allow if {
+		role = input.user.roles[_]
+		startswith(role, "admin")
+	}`)
+
+	r == set()
+}
+
+test_success_iteration_in_comprehension if {
+	r := rule.report with input as ast.policy(`names := [name |
+		user = input.users[_]
+		name := user.name
+	]`)
+
+	r == set()
+}
+
+test_success_iteration_in_comprehensions_using_same_var if {
+	r := rule.report with input as ast.policy(`allow if {
+		pods := [x | x = input[_]; x.kind == "Pod"]
+		roles := {x.name: x | x = input[_]; x.kind == "Role"}
+		count(pods) > count(roles)
+	}`)
+
+	r == set()
+}
+
 test_success_loop_refs_both_sides if {
 	r := rule.report with input as ast.policy(`allow if { required_roles[_] == input.user.roles[_] }`)
 
