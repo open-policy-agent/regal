@@ -13,7 +13,7 @@ import (
 
 type ConstantCondition struct{}
 
-// a template string is constant too, but may call any function, and those must not run here
+// A template string is constant too, but may call any function, and those must not run here.
 var comparisonsOnly = &ast.Capabilities{Builtins: []*ast.Builtin{
 	ast.Equality, ast.Equal, ast.NotEqual, ast.GreaterThan, ast.GreaterThanEq, ast.LessThan, ast.LessThanEq,
 }}
@@ -46,6 +46,15 @@ func neverHolds(condition string) bool {
 	}
 
 	rs, err := rego.New(rego.ParsedQuery(body), rego.Capabilities(comparisonsOnly)).Eval(context.Background())
+	if err != nil {
+		return false
+	}
 
-	return err == nil && (len(rs) == 0 || rs[0].Expressions[0].Value == false)
+	if len(rs) == 0 {
+		return true
+	}
+
+	holds, isBool := rs[0].Expressions[0].Value.(bool)
+
+	return isBool && !holds
 }
