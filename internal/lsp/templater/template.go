@@ -176,6 +176,7 @@ func (p *Processor) Contents(fileURI string) (string, error) {
 	}
 
 	var imports string
+
 	if strings.HasSuffix(fileURI, "_test.rego") {
 		// Render the original reference before suffixing the final component.
 		last := parts[len(parts)-1]
