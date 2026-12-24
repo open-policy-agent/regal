@@ -359,3 +359,5 @@ default impossible_default := "guest"
 
 impossible_default := "regal"
 
+incompatible_comparison if count(input.items) == []
+
