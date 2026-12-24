@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 	"time"
 
@@ -37,7 +36,7 @@ type Processor struct {
 }
 
 var (
-	validPathComponentPattern = regexp.MustCompile(`^\w+[\w\-]*\w+$`)
+	validPathComponentPattern = regexp.MustCompile(`^[a-zA-Z_](?:[\w -]*\w)?$`)
 	rpcTimeout                = 3 * time.Second
 )
 
@@ -162,38 +161,43 @@ func (p *Processor) Contents(fileURI string) (string, error) {
 		return "", fmt.Errorf("failed to find longest prefix root for templating of new file: %s", path)
 	}
 
-	parts := slices.Compact(strings.Split(strings.TrimPrefix(dir, longestPrefixRoot), paths.Separator))
+	relativeDir := strings.TrimPrefix(strings.TrimPrefix(dir, longestPrefixRoot), paths.Separator)
+	parts := strings.Split(cmp.Or(relativeDir, "main"), paths.Separator)
+	pkg := ast.Package{Path: make(ast.Ref, len(parts)+1)}
+	pkg.Path[0] = ast.DefaultRootDocument
 
-	var pkg string
-
-	for _, part := range parts {
-		switch {
-		case part == "":
-		case !validPathComponentPattern.MatchString(part):
+	for i, part := range parts {
+		// Rego only allows bracket notation after the first package component.
+		if !validPathComponentPattern.MatchString(part) || (i == 0 && !isIdentifier(part)) {
 			return "", fmt.Errorf("failed to template new file as package path contained invalid part: %s", part)
-		case strings.Contains(part, "-"):
-			pkg += fmt.Sprintf("[%q]", part)
-		case pkg == "":
-			pkg += part
-		default:
-			pkg += "." + part
 		}
-	}
 
-	// if we are in the root, then we can use main as a default
-	pkg = cmp.Or(pkg, "main")
+		pkg.Path[i+1] = ast.StringTerm(part)
+	}
 
 	var imports string
 	if strings.HasSuffix(fileURI, "_test.rego") {
-		imports = "import data." + pkg + "\n"
-		pkg += "_test"
+		// Render the original reference before suffixing the final component.
+		last := parts[len(parts)-1]
+		imports = "import " + pkg.Path.String()
+
+		if !isIdentifier(last) {
+			imports += " as policy"
+		}
+
+		imports += "\n"
+		pkg.Path[len(parts)] = ast.StringTerm(last + "_test")
 	}
 
 	if p.regoVersionForURI(fileURI) == ast.RegoV0 {
 		imports += "import rego.v1\n"
 	}
 
-	return "package " + pkg + "\n\n" + imports, nil
+	if imports != "" {
+		imports += "\n"
+	}
+
+	return pkg.String() + "\n\n" + imports, nil
 }
 
 // IsInProgress answers if a file is currently being templated.
@@ -211,4 +215,8 @@ func (p *Processor) MarkInProgress(fileURI string) {
 // ClearInProgress clears the in-progress status of a file. This should be used in tests only.
 func (p *Processor) ClearInProgress(fileURI string) {
 	p.files.Delete(fileURI)
+}
+
+func isIdentifier(part string) bool {
+	return ast.IsVarCompatibleString(part) && !ast.IsKeyword(part)
 }

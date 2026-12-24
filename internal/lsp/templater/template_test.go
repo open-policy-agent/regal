@@ -61,7 +61,23 @@ func TestTemplateContentsForFile(t *testing.T) {
 				".regal/config.yaml": "",
 			},
 			RequireConfig:    true,
-			ExpectedContents: "package foo_test\n\nimport data.foo\n",
+			ExpectedContents: "package foo_test\n\nimport data.foo\n\n",
+		},
+		"test suffix stays inside the quoted package component": {
+			FileKey: filepath.FromSlash("foo/with whitespace/policy_test.rego"),
+			DiskContents: map[string]string{
+				filepath.FromSlash("foo/with whitespace/policy_test.rego"): "",
+				filepath.FromSlash(".regal/config.yaml"):                   "",
+			},
+			ExpectedContents: "package foo[\"with whitespace_test\"]\n\n" +
+				"import data.foo[\"with whitespace\"] as policy\n\n",
+		},
+		"first package component cannot be quoted": {
+			FileKey: filepath.FromSlash("with whitespace/policy_test.rego"),
+			DiskContents: map[string]string{
+				filepath.FromSlash("with whitespace/policy_test.rego"): "",
+			},
+			ExpectedError: "invalid part: with whitespace",
 		},
 		"v0 test file imports the nested package and rego.v1": {
 			FileKey: filepath.FromSlash("foo/app-v1/bar/policy_test.rego"),
@@ -72,7 +88,7 @@ func TestTemplateContentsForFile(t *testing.T) {
 				filepath.FromSlash("foo/app-v1/bar/policy_test.rego"): "",
 				filepath.FromSlash(".regal/config.yaml"):              "",
 			},
-			ExpectedContents: "package foo[\"app-v1\"].bar_test\n\nimport data.foo[\"app-v1\"].bar\nimport rego.v1\n",
+			ExpectedContents: "package foo[\"app-v1\"].bar_test\n\nimport data.foo[\"app-v1\"].bar\nimport rego.v1\n\n",
 		},
 		"empty deeply nested file is templated based on root": {
 			FileKey:           "foo/bar/baz/bax.rego",
@@ -93,7 +109,7 @@ func TestTemplateContentsForFile(t *testing.T) {
 				filepath.FromSlash("foo/bar/baz/bax.rego"): "",
 				filepath.FromSlash(".regal/config.yaml"):   "", // we manually set the versions, config not loaded in these tests
 			},
-			ExpectedContents: "package foo.bar.baz\n\nimport rego.v1\n",
+			ExpectedContents: "package foo.bar.baz\n\nimport rego.v1\n\n",
 		},
 		"v1 templating using rego version setting": {
 			FileKey:           filepath.FromSlash("foo/bar/baz/bax.rego"),

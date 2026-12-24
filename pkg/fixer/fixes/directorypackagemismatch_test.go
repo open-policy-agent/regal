@@ -67,11 +67,29 @@ func TestFixDirectoryPackageMismatch(t *testing.T) {
 				},
 			},
 		},
+		"quoted test package keeps internal spaces when removing the test suffix": {
+			name:     "/root/policy_test.rego",
+			baseDir:  "/root",
+			contents: `package foo["with whitespace_test"]`,
+			expected: &FixResult{
+				Contents: `package foo["with whitespace_test"]`,
+				Rename: &Rename{
+					FromPath: "/root/policy_test.rego",
+					ToPath:   "/root/foo/with whitespace/policy_test.rego",
+				},
+			},
+		},
+		"removing the test suffix cannot leave a trailing space": {
+			name:     "/root/policy_test.rego",
+			baseDir:  "/root",
+			contents: `package foo["bar _test"]`,
+			wantErr:  `invalid package directory name: "bar "`,
+		},
 		"package with special characters returns an error": {
 			name:     "/root/foo.rego",
 			baseDir:  "/root",
 			contents: `package foo["bar/baz"].qux`,
-			wantErr:  "can only handle [a-zA-Z0-9_-] characters in package name, got: bar/baz",
+			wantErr:  `invalid package directory name: "bar/baz"`,
 		},
 		"package names with _test suffix are by default treated as if without the suffix": {
 			name:     "/root/foo_test.rego",
