@@ -346,7 +346,6 @@ declarations_in_scope(rule, var) := decls if {
 #   the declaration that the variable refers to, which is the innermost of its declarations in scope, as a variable
 #   declared in e.g. a comprehension hides one of the same name declared outside of it. Undefined if the variable has
 #   no declaration, like when it is bound by unification (=). Use `declarations` to look up more than one variable
-## regal ignore:narrow-argument
 declaration_of(rule, var) := declarations(rule, var.value)[var]
 
 # METADATA
