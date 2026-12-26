@@ -57,6 +57,19 @@ test_ignore_directive_single_file_mode_rule_ignored if {
 	count(report) == 0
 }
 
+test_ignore_directive_single_file_mode_aggregate_rule if {
+	report := main.report
+		with input as ast.policy("# regal ignore: unresolved-import,prefer-snake-case\nimport data.unresolved")
+		with data.internal.aggregate_rules as {"unresolved-import"}
+		with data.regal.prepared.rules_to_run as {
+			"idiomatic": {"unused-ignore-directive"},
+			"imports": {"unresolved-import"},
+			"style": {"prefer-snake-case"},
+		}
+
+	_found_unused(report) == {"prefer-snake-case"}
+}
+
 test_ignore_directive_workspace_mode if {
 	rules_to_run := {
 		"idiomatic": {"unused-ignore-directive"},

@@ -204,6 +204,26 @@ or := 1
 	}
 }
 
+func TestLintSingleFileKeepsIgnoreDirectivesForAggregateRules(t *testing.T) {
+	t.Parallel()
+
+	input := test.InputPolicy("p/p.rego", `package p
+
+import rego.v2
+
+# regal ignore:prefer-package-imports
+import data.q.r
+`)
+
+	result := must.Return(regal.NewLinter().WithEnableAll(true).WithInputModules(input).Lint(t.Context()))(t)
+
+	for _, violation := range result.Violations {
+		if violation.Title == "unused-ignore-directive" {
+			t.Errorf("unexpected violation: %s", violation.Description)
+		}
+	}
+}
+
 func TestLintWithCustomRule(t *testing.T) {
 	t.Parallel()
 

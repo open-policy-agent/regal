@@ -20,7 +20,7 @@ report contains violation if {
 	text := substring(line, from, -1)
 
 	some directive in directives
-	not directive in _aggregate_rules # TEMPORARY hard-coded list of aggregate rules until #2238 is resolved
+	not directive in data.internal.aggregate_rules
 
 	start_col := (from + indexof(text, directive)) + 1
 
@@ -112,13 +112,4 @@ _violations_on_row[violation.location.file][violation.location.row] contains vio
 _is_single_file_mode if {
 	"lint" in input.regal.operations
 	not "collect" in input.regal.operations
-}
-
-_aggregate_rules := {
-	"unresolved-import",
-	"unresolved-reference",
-	"impossible-not",
-	"missing-metadata",
-	"circular-import",
-	"no-defined-entrypoint",
 }
