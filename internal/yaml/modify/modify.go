@@ -15,19 +15,21 @@ var (
 	errInvalidDoc     = errors.New("invalid document structure")
 	errRootNotMapping = errors.New("root is not a mapping")
 
-	yamlBoolTrueNode  = &yaml.Node{Kind: yaml.ScalarNode, Value: "true", Tag: "!!bool"}
-	yamlBoolFalseNode = &yaml.Node{Kind: yaml.ScalarNode, Value: "false", Tag: "!!bool"}
+	yamlBoolTrueNode     = &yaml.Node{Kind: yaml.ScalarNode, Value: "true", Tag: "!!bool"}
+	yamlBoolFalseNode    = &yaml.Node{Kind: yaml.ScalarNode, Value: "false", Tag: "!!bool"}
+	yamlStringIgnoreNode = &yaml.Node{Kind: yaml.ScalarNode, Value: "ignore", Tag: "!!str"}
+	yamlSeqIndent        = yaml.WithCompactSeqIndent(false)
 )
 
 // SetKey sets a key at the given path to the specified value.
 // Comments are preserved, but indentation is always 2.
-func SetKey(yamlContent string, path []string, value any) (string, error) {
+func SetKey[T ~string | ~bool](yamlContent string, path []string, value T) (string, error) {
 	if len(path) == 0 {
 		return "", errEmptyPath
 	}
 
-	var root yaml.Node
-	if err := yaml.Load(outil.StringToByteSlice(yamlContent), &root); err != nil {
+	root := &yaml.Node{}
+	if err := yaml.Load(outil.StringToByteSlice(yamlContent), root); err != nil {
 		return "", fmt.Errorf("failed to parse YAML: %w", err)
 	}
 
@@ -73,9 +75,8 @@ func SetKey(yamlContent string, path []string, value any) (string, error) {
 
 	finalKey := path[len(path)-1]
 
-	buf := new(strings.Builder)
-	enc := yaml.NewEncoder(buf)
-	enc.SetIndent(2)
+	buf := strings.Builder{}
+	enc, _ := yaml.NewDumper(&buf, yamlSeqIndent)
 
 	// check if the final key already exists and update it
 	for i := 0; i < len(current.Content); i += 2 {
@@ -84,31 +85,22 @@ func SetKey(yamlContent string, path []string, value any) (string, error) {
 		}
 
 		// update the existing value
-		valueNode, err := createNodeFromValue(value)
-		if err != nil {
-			return "", fmt.Errorf("failed to set key: %w", err)
+		current.Content[i+1] = createNodeFromValue(value)
+
+		if err := enc.Dump(root); err != nil {
+			return "", fmt.Errorf("failed to encode YAML: %w", err)
 		}
 
-		current.Content[i+1] = valueNode
+		err := enc.Close()
 
-		return encodeAndClose(buf, enc, &root)
+		return buf.String(), err
 	}
 
 	// create the new key if it doesn't exist
 	keyNode := &yaml.Node{Kind: yaml.ScalarNode, Value: finalKey}
+	current.Content = append(current.Content, keyNode, createNodeFromValue(value))
 
-	valueNode, err := createNodeFromValue(value)
-	if err != nil {
-		return "", fmt.Errorf("failed to set key: %w", err)
-	}
-
-	current.Content = append(current.Content, keyNode, valueNode)
-
-	return encodeAndClose(buf, enc, &root)
-}
-
-func encodeAndClose(buf *strings.Builder, enc *yaml.Encoder, root *yaml.Node) (string, error) {
-	if err := enc.Encode(root); err != nil {
+	if err := enc.Dump(root); err != nil {
 		return "", fmt.Errorf("failed to encode YAML: %w", err)
 	}
 
@@ -117,18 +109,21 @@ func encodeAndClose(buf *strings.Builder, enc *yaml.Encoder, root *yaml.Node) (s
 	return buf.String(), err
 }
 
-// createNodeFromValue only supports bool and strings -> YAML node.
-func createNodeFromValue(value any) (*yaml.Node, error) {
-	switch v := value.(type) {
+func createNodeFromValue[T ~string | ~bool](value T) *yaml.Node {
+	switch t := any(value).(type) {
 	case string:
-		return &yaml.Node{Kind: yaml.ScalarNode, Value: v}, nil
-	case bool:
-		if v {
-			return yamlBoolTrueNode, nil
+		if t == "ignore" {
+			return yamlStringIgnoreNode
 		}
 
-		return yamlBoolFalseNode, nil
+		return &yaml.Node{Kind: yaml.ScalarNode, Value: t}
+	case bool:
+		if t {
+			return yamlBoolTrueNode
+		}
+
+		return yamlBoolFalseNode
 	default:
-		return nil, fmt.Errorf("unsupported type %T, only string and bool are supported", value)
+		return nil // unreachable
 	}
 }
