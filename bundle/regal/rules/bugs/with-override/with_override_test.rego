@@ -1,5 +1,7 @@
 package regal.rules.bugs["with-override_test"]
 
+import rego.v2
+
 import data.regal.ast
 import data.regal.rules.bugs["with-override"] as rule
 
