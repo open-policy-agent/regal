@@ -11,7 +11,7 @@ func TestSetKey(t *testing.T) {
 	testCases := map[string]struct {
 		yamlContent string
 		path        []string
-		value       any
+		value       string
 		expected    string
 	}{
 		"set missing rule level to ignore": {
@@ -97,7 +97,7 @@ func TestSetKeyErrors(t *testing.T) {
 	testCases := map[string]struct {
 		yamlContent   string
 		path          []string
-		value         any
+		value         string
 		expectedError string
 	}{
 		"empty path": {
@@ -105,12 +105,6 @@ func TestSetKeyErrors(t *testing.T) {
 			path:          []string{},
 			value:         "value",
 			expectedError: "path cannot be empty",
-		},
-		"unsupported type": {
-			yamlContent:   "rules: {}",
-			path:          []string{"rules", "test"},
-			value:         123,
-			expectedError: "unsupported type",
 		},
 		"invalid YAML": {
 			yamlContent:   "invalid: yaml: [[[",
