@@ -121,3 +121,24 @@ test_success_can_not_be_narrowed_arg_directly_referenced if {
 
 	r == set()
 }
+
+test_success_argument_also_used_whole[name] if {
+	some name, policy in {
+		"ref key": `fun(x) := data.lookup[x.value][x]`,
+		"composite": `fun(x) := [1, x.value, x]`,
+		"every domain": `fun(x) if {
+			x.value == "x"
+			every item in x {
+				item
+			}
+		}`,
+		"nested call argument": `fun(x) if {
+			x.value == "x"
+			walk(input, [_, x])
+		}`,
+	}
+
+	r := rule.report with input as ast.policy(policy)
+
+	r == set()
+}
