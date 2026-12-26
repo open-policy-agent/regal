@@ -19,8 +19,7 @@ report contains violation if {
 	narrowed := _narrow(refs)
 	indices := _args_indices[name]
 
-	not _arg_used_in_call(indices, arg)
-	not _arg_used_as_value(indices, arg)
+	not _arg_used_whole(indices, arg)
 
 	location := result.location(_first_named_arg_location(indices, arg))
 	violation := result.fail(rego.metadata.chain(), object.union(
@@ -61,20 +60,23 @@ _first_named_arg_location(indices, name) := [arg.location |
 	arg.type == "var"
 ][0]
 
-_arg_used_in_call(indices, name) if {
+# the argument is used whole when its var appears in the head or body of the rule,
+# other than as the head of a ref, which is what `x.y` or `x[y]` parse to
+_arg_used_whole(indices, name) if {
 	some i in indices
-	some call in ast.function_calls[i]
-	some arg in call.args
 
-	# only check for vars here, as refs are already dealt with
-	arg.value == name
-	arg.type == "var"
+	walk(input.rules[i], [path, node])
+
+	node.type == "var"
+	node.value == name
+
+	array.slice(path, 0, 2) != ["head", "args"]
+	not _ref_head(input.rules[i], path)
 }
 
-_arg_used_as_value(indices, name) if {
-	some i in indices
-	input.rules[i].head.value.value == name
-	input.rules[i].head.value.type == "var"
+_ref_head(rule, path) if {
+	array.slice(path, count(path) - 2, count(path)) == ["value", 0]
+	object.get(rule, array.slice(path, 0, count(path) - 2), {}).type == "ref"
 }
 
 _args_refs[name][arg] contains ref if {
