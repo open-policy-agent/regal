@@ -70,8 +70,8 @@ The response includes:
         "{\"diagnostic\":{\"code\":\"opa-fmt\",\"message\":\"Format using opa-fmt\",\"range\":{\"end\":{\"character\":25,\"line\":0},\"start\":{\"character\":25,\"line\":0}}}}"
       ],
       "command": "regal.config.disable-rule",
-      "title": "Ignore this rule in config",
-      "tooltip": "Ignore this rule in config"
+      "title": "Ignore opa-fmt rule in config",
+      "tooltip": "Ignore opa-fmt rule in config"
     },
     "diagnostics": [
       {
@@ -89,9 +89,8 @@ The response includes:
         }
       }
     ],
-    "isPreferred": false,
     "kind": "quickfix",
-    "title": "Ignore this rule in config"
+    "title": "Ignore opa-fmt rule in config"
   },
   {
     "command": {
