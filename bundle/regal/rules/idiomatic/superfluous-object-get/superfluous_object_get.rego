@@ -25,6 +25,7 @@ report contains violation if {
 	def_value := terms[1].value[3]
 	rhs_value := terms[2]
 
+	ast.is_constant(rhs_value)
 	[def_value.type, def_value.value] != [rhs_value.type, rhs_value.value]
 
 	def_value.type != "var"
@@ -51,6 +52,7 @@ report contains violation if {
 	def_value := terms[2].value[3]
 	lhs_value := terms[1]
 
+	ast.is_constant(lhs_value)
 	[def_value.type, def_value.value] != [lhs_value.type, lhs_value.value]
 
 	def_value.type != "var"

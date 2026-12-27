@@ -64,6 +64,18 @@ test_fail_equality_expr_default_value_unused_yoda if {
 	}}
 }
 
+test_fail_equality_expr_compared_to_constant[case] if {
+	some case in [
+		`violation if object.get(input, "flag", false) == true`,
+		`violation if true == object.get(input, "flag", false)`,
+		`violation if object.get(input, "priorities", [1000]) == [500]`,
+	]
+
+	r := rule.report with input as ast.policy(case)
+
+	count(r) == 1
+}
+
 test_success_equality_expr_default_value_used if {
 	r := rule.report with input as ast.policy(`
 		success if {
@@ -92,6 +104,21 @@ test_success_equality_expr_default_value_is_ref if {
 			object.get(input, ["foo", "bar"], data.some.value) == "default"
 		}
 	`)
+
+	r == set()
+}
+
+test_success_equality_expr_compared_to_non_constant[case] if {
+	some case in [
+		`matches(rule, priority) if object.get(rule, "priority", 1000) == priority`,
+		`matches(rule, priority) if priority == object.get(rule, "priority", 1000)`,
+		`matches(rule) if object.get(rule, "priority", 1000) == input.priority`,
+		`matches(rule) if input.priority == object.get(rule, "priority", 1000)`,
+		`matches(rule) if object.get(rule, "priorities", [1000]) == [input.priority]`,
+		`matches(rule) if object.get(rule, "value", "") == object.get(input.other, "value", "")`,
+	]
+
+	r := rule.report with input as ast.policy(case)
 
 	r == set()
 }
