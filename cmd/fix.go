@@ -251,24 +251,21 @@ func fix(args []string, params *fixParams) (err error) {
 	}
 
 	if !params.dryRun {
-		for _, file := range fileProvider.DeletedFiles() {
-			if err := os.Remove(file); err != nil {
-				return fmt.Errorf("failed to delete file %s: %w", file, err)
-			}
+		// Write the new files before deleting the old ones, so a policy isn't lost if something fails in between.
+		// Files that replace another one go last, since that one may still have to be written to its new location.
+		modified, deleted := fileProvider.ModifiedFiles(), fileProvider.DeletedFiles()
+		existing := util.Filter(modified, rio.Exists)
+		created := util.Filter(modified, func(f string) bool { return !slices.Contains(existing, f) })
+		written := make([]os.FileInfo, 0, len(modified))
 
-			dirs, err := rio.DirCleanUpPaths(file, roots)
-			if err != nil {
-				return fmt.Errorf("failed to delete empty directories: %w", err)
-			}
-
-			for _, dir := range dirs {
-				if err := os.Remove(dir); err != nil {
-					return fmt.Errorf("failed to delete directory %s: %w", dir, err)
+		for _, file := range slices.Concat(created, existing) {
+			// Remove the old file first. It could be a link, and writing to it would change another file.
+			if slices.Contains(deleted, file) {
+				if err = os.Remove(file); err != nil {
+					return fmt.Errorf("failed to delete file %s: %w", file, err)
 				}
 			}
-		}
 
-		for _, file := range fileProvider.ModifiedFiles() {
 			if err = os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 				return fmt.Errorf("failed to create directory for file %s: %w", file, err)
 			}
@@ -286,8 +283,50 @@ func fix(args []string, params *fixParams) (err error) {
 			if err = os.WriteFile(file, outil.StringToByteSlice(fc), fileMode); err != nil {
 				return fmt.Errorf("failed to write file %s: %w", file, err)
 			}
+
+			info, err := os.Stat(file)
+			if err != nil {
+				return fmt.Errorf("failed to check file %s: %w", file, err)
+			}
+
+			written = append(written, info)
+		}
+
+		if err := deleteOldFiles(deleted, modified, written, roots); err != nil {
+			return err
 		}
 	}
 
 	return util.WrapErr(r.Report(fixReport), "failed to output fix report")
+}
+
+// deleteOldFiles deletes the files that were moved, and any directories left empty.
+func deleteOldFiles(deleted, modified []string, written []os.FileInfo, roots []string) error {
+	for _, file := range deleted {
+		info, err := os.Stat(file)
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return fmt.Errorf("failed to check file %s: %w", file, err)
+		}
+
+		// Skip if there's a new file here now, either moved here or the same file with only its case changed.
+		isNew := func(w os.FileInfo) bool { return os.SameFile(info, w) }
+		if slices.Contains(modified, file) || slices.ContainsFunc(written, isNew) {
+			continue
+		}
+
+		if err := os.Remove(file); err != nil {
+			return fmt.Errorf("failed to delete file %s: %w", file, err)
+		}
+
+		dirs, err := rio.DirCleanUpPaths(file, roots)
+		for i := 0; err == nil && i < len(dirs); i++ {
+			err = os.Remove(dirs[i])
+		}
+
+		if err != nil {
+			log.Println("failed to delete empty directory:", err)
+		}
+	}
+
+	return nil
 }
