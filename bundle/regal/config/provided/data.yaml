@@ -82,6 +82,7 @@ rules:
       max-line-length: 120
     prefer-value-in-head:
       level: ignore
+      max-line-length: 120
   idiomatic:
     ambiguous-scope:
       level: error

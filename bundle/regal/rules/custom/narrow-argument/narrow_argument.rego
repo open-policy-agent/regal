@@ -28,10 +28,11 @@ report contains violation if {
 	))
 }
 
-_message(1, arg, x) := $"Argument {arg} only referenced as {x}, value passed can be narrowed"
+_message(1, arg, name) := $"Argument {arg} only referenced as {name}, value passed can be narrowed"
 
-_message(n, arg, x) := $"Argument {arg} always referenced by a common prefix, value passed can be narrowed to {x}" if {
-	n > 1
+_message(position, arg, name) := message if {
+	position > 1
+	message := $"Argument {arg} always referenced by a common prefix, value passed can be narrowed to {name}"
 }
 
 _narrow(refs) := ast.ref_to_string(_to_terms(arr)) if {
