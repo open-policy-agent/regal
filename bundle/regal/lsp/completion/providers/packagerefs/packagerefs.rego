@@ -39,10 +39,11 @@ items contains item if {
 }
 
 _package_paths contains str if {
-	some u
-	path := data.workspace.parsed[u].package.path
+	some file_uri, module in data.workspace.parsed
 
-	u != input.params.textDocument.uri # don't suggest the package of the current file
+	file_uri != input.params.textDocument.uri # don't suggest the package of the current file
+	path := module.package.path
+
 	not endswith(regal.last(path).value, "_test") # importing tests makes no sense
 
 	str := ast.ref_to_string(path)

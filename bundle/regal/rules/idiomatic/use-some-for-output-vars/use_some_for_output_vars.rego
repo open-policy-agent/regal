@@ -19,8 +19,8 @@ report contains violation if {
 	not term.value in ast.imported_identifiers
 	not term.value in ast.rule_names
 	not {
-		some typ in ["some", "somein"]
-		some var in ast.found.vars[rule_index][typ]
+		some kind in ["some", "somein"]
+		some var in ast.found.vars[rule_index][kind]
 		var.value == term.value
 	}
 

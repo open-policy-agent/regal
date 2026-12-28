@@ -85,10 +85,21 @@ rules:
             - aggs
             - cfg
             - word
+            - info
+            - hint
+            - keep
+            - from
+            - edit
+            - tree
+            - char
+            - fold
             - start
             - link
             - len
             - kind
+            - step
+            - side
+            - used
             - rest
             - name
             - pos
@@ -104,6 +115,7 @@ rules:
             - other
             - diff
             - dir
+            - left
           targets:
             - var
       ignore:

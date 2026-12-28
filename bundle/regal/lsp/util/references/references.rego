@@ -39,17 +39,17 @@ _arg_refs contains ref if {
 	[var, _] := find.var_at_position
 	ast.declaration_of(_module.rules[rule_index], var) == arg
 
-	sref := ast.static_prefix(_module.rules[rule_index].head.ref)
+	name := ast.static_prefix(_module.rules[rule_index].head.ref)
 
 	some url, parsed in _scope
 	ast.ref_value_equal(_module.package.path, parsed.package.path)
 
 	some rule in parsed.rules
 	arg.value in ast.function_arg_names(rule)
-	ast.ref_value_equal(sref, ast.static_prefix(rule.head.ref))
+	ast.ref_value_equal(name, ast.static_prefix(rule.head.ref))
 
-	some value, decl in ast.declarations(rule, arg.value)
-	_is_arg(rule, decl)
+	some value, declaration in ast.declarations(rule, arg.value)
+	_is_arg(rule, declaration)
 	_include_declaration or not value in rule.head.args
 
 	ref := {
@@ -62,8 +62,8 @@ _arg_refs contains ref if {
 _some_var_refs contains ref if {
 	[var, rule_index] := find.some_var_at_position
 
-	some value, decl in ast.declarations(_module.rules[rule_index], var.value)
-	decl == var
+	some value, declaration in ast.declarations(_module.rules[rule_index], var.value)
+	declaration == var
 	_include_declaration or value != var
 
 	ref := {
@@ -77,17 +77,17 @@ _assign_var_refs contains ref if {
 	[var, rule_index] := find.assign_var_at_position
 	rule := _module.rules[rule_index]
 	decls := ast.declarations(rule, var.value)
-	decl := _declaration_of(decls, var)
+	declaration := _declaration_of(decls, var)
 
 	# the variable at the cursor may be a different one of the same name, e.g. declared by `some` in a comprehension
-	_assigned(decl, ast.found.vars[rule_index].assign)
+	_assigned(declaration, ast.found.vars[rule_index].assign)
 
 	some node in ["head", "body", "else"]
 	walk(rule[node], [_, value])
 
 	value.type == "var"
 	value.value == var.value
-	_declaration_of(decls, value) == decl
+	_declaration_of(decls, value) == declaration
 	_include_declaration or not value in ast.found.vars[rule_index].assign
 
 	ref := {
@@ -105,8 +105,8 @@ _every_var_refs contains ref if {
 	[var, _] := find.every_var_at_position
 	[rule, _] := find.rule_at_position
 
-	some value, decl in ast.declarations(rule, var.value)
-	decl == var
+	some value, declaration in ast.declarations(rule, var.value)
+	declaration == var
 	_include_declaration or value != var
 
 	ref := {
@@ -125,8 +125,8 @@ _comprehension_var_refs contains ref if {
 	[var, _] := find.comprehension_var_at_position
 	[rule, _] := find.rule_at_position
 
-	some value, decl in ast.declarations(rule, var.value)
-	decl == var
+	some value, declaration in ast.declarations(rule, var.value)
+	declaration == var
 	_include_declaration or value != var
 
 	ref := {
@@ -154,9 +154,9 @@ _declaration_of(decls, var) := object.get(decls, var, "undeclared")
 
 _assigned("undeclared", _)
 
-_assigned(decl, assigned) if decl in assigned
+_assigned(declaration, assigned) if declaration in assigned
 
-_is_arg(rule, decl) if walk(rule.head.args, [_, decl])
+_is_arg(rule, declaration) if walk(rule.head.args, [_, declaration])
 
 default _include_declaration := false
 

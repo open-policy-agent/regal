@@ -23,12 +23,12 @@ result contains token if {
 
 	some var in declared_vars
 
-	tloc := util.to_location_object(var.location)
+	var_loc := util.to_location_object(var.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": var_loc.row - 1,
+		"col": var_loc.col - 1,
+		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
 		"modifiers": bits.lsh(1, 0),
 	}
@@ -42,12 +42,12 @@ result contains token if {
 
 	some var in declared_vars
 
-	tloc := util.to_location_object(var.location)
+	var_loc := util.to_location_object(var.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": var_loc.row - 1,
+		"col": var_loc.col - 1,
+		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
 		"modifiers": bits.lsh(1, 1),
 	}
@@ -57,12 +57,13 @@ result contains token if {
 # description: Extract variable references in some keyword domains
 result contains token if {
 	some var in _some_var_refs
-	tloc := util.to_location_object(var.location)
+
+	var_loc := util.to_location_object(var.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": var_loc.row - 1,
+		"col": var_loc.col - 1,
+		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
 		"modifiers": bits.lsh(1, 2),
 	}
@@ -79,7 +80,7 @@ _some_var_refs contains var if {
 	_rule_exprs[rule_index][row][expr]
 	row > first_some_row
 
-	declared_var_names := {v.value | some v in declared_vars}
+	declared_var_names := {term.value | some term in declared_vars}
 
 	some var in ast.find_term_vars(expr)
 

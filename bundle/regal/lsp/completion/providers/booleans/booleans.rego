@@ -20,8 +20,8 @@ items contains item if {
 	item := _bool_suggestion(_matched(word), word, client.supports.edit_range_defaults)
 }
 
-_bool_str(s) := "true" if startswith("true", s)
-_bool_str(s) := "false" if startswith("false", s)
+_bool_str(text) := "true" if startswith("true", text)
+_bool_str(text) := "false" if startswith("false", text)
 
 _matched(word) := _bool_str(word.text) if regex.match(`^\s+$`, word.text_before)
 _matched(word) := _bool_str(word.text) if strings.any_suffix_match(trim_space(word.text_before), [
@@ -33,8 +33,8 @@ _matched(word) := _bool_str(word.text) if strings.any_suffix_match(trim_space(wo
 	"=", # covers =, ==, !=, :=
 ])
 
-_bool_suggestion(bool, _, true) := {
-	"label": bool,
+_bool_suggestion(label, _, true) := {
+	"label": label,
 	"labelDetails": {
 		"description": "value",
 	},
@@ -42,8 +42,8 @@ _bool_suggestion(bool, _, true) := {
 	"detail": "boolean value",
 }
 
-_bool_suggestion(bool, word, false) := {
-	"label": bool,
+_bool_suggestion(label, word, false) := {
+	"label": label,
 	"labelDetails": {
 		"description": "value",
 	},
@@ -51,6 +51,6 @@ _bool_suggestion(bool, word, false) := {
 	"detail": "boolean value",
 	"textEdit": {
 		"range": location.word_range(word, input.params.position),
-		"newText": bool,
+		"newText": label,
 	},
 }

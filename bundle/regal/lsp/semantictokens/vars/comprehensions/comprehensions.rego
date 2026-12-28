@@ -32,12 +32,12 @@ result contains token if {
 	some var in array.slice(symbol.value, 1, 100)
 	var.type == "var"
 
-	tloc := util.to_location_object(var.location)
+	var_loc := util.to_location_object(var.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": var_loc.row - 1,
+		"col": var_loc.col - 1,
+		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
 		"modifiers": bits.lsh(1, 1),
 	}
@@ -57,12 +57,12 @@ result contains token if {
 	var.type == "var"
 	var.value in _declared_var_names
 
-	tloc := util.to_location_object(var.location)
+	var_loc := util.to_location_object(var.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": var_loc.row - 1,
+		"col": var_loc.col - 1,
+		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
 		"modifiers": bits.lsh(1, 2),
 	}

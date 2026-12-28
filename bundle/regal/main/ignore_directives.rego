@@ -22,7 +22,7 @@ report contains violation if {
 	some directive in directives
 	not directive in _aggregate_rules # TEMPORARY hard-coded list of aggregate rules until #2238 is resolved
 
-	scol := (from + indexof(text, directive)) + 1
+	start_col := (from + indexof(text, directive)) + 1
 
 	violation := object.union(_meta, {
 		"description": replace(_meta.description, "{name}", directive),
@@ -30,10 +30,10 @@ report contains violation if {
 		"location": {
 			"file": input.regal.file.name,
 			"row": row,
-			"col": scol,
+			"col": start_col,
 			"end": {
 				"row": row,
-				"col": scol + count(directive),
+				"col": start_col + count(directive),
 			},
 			"text": line,
 		},
@@ -67,19 +67,16 @@ aggregate_report contains violation if {
 	line := util.any_set_item(input.aggregates_internal[file].common).lines[row - 1]
 	from := indexof(line, "regal ignore:") + 13
 	text := substring(line, from, -1)
-	scol := (from + indexof(text, directive)) + 1
 
+	col_start := (from + indexof(text, directive)) + 1
 	violation := object.union(_meta, {
 		"description": replace(_meta.description, "{name}", directive),
 		"level": config.level_for_rule("idiomatic", "unused-ignore-directive"),
 		"location": {
 			"file": file,
 			"row": row,
-			"col": scol,
-			"end": {
-				"row": row,
-				"col": scol + count(directive),
-			},
+			"col": col_start,
+			"end": {"row": row, "col": col_start + count(directive)},
 			"text": line,
 		},
 	})

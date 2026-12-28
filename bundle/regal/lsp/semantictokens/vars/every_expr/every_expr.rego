@@ -22,12 +22,12 @@ result contains token if {
 	declared_vars := ast.found.vars[rule_index]["every"]
 	some var in declared_vars
 
-	tloc := util.to_location_object(var.location)
+	var_loc := util.to_location_object(var.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": var_loc.row - 1,
+		"col": var_loc.col - 1,
+		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
 		"modifiers": bits.lsh(1, 1),
 	}
@@ -39,8 +39,7 @@ result contains token if {
 	some rule_index
 
 	declared_vars := ast.found.vars[rule_index]["every"]
-
-	declared_var_names := {v.value | some v in declared_vars}
+	declared_var_names := {term.value | some term in declared_vars}
 
 	some every_terms in ast.found.every[rule_index]
 	walk(every_terms.body, [_, expr])
@@ -50,12 +49,12 @@ result contains token if {
 	var.value in declared_var_names
 	not var in declared_vars
 
-	tloc := util.to_location_object(var.location)
+	var_loc := util.to_location_object(var.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": var_loc.row - 1,
+		"col": var_loc.col - 1,
+		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
 		"modifiers": bits.lsh(1, 2),
 	}

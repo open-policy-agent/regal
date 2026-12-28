@@ -124,25 +124,25 @@ declaration_at_position := [ast.declaration_of(rule, var), rule_index] if {
 #   This is the declaration, except for `some var` or a variable with none, where it is the first use in scope.
 # schemas:
 #   - input.params: schema.regal.lsp.textdocumentposition
-definition_at_position := [decl, rule_index] if {
-	[decl, rule_index] := declaration_at_position
+definition_at_position := [declaration, rule_index] if {
+	[declaration, rule_index] := declaration_at_position
 
-	not decl in ast.found.vars[rule_index].some
-} else := [min(uses)[2], rule_index] if {
+	not declaration in ast.found.vars[rule_index].some
+} else := [min(referenced)[2], rule_index] if {
 	[var, rule_index] := var_at_position
 
 	[rule, _] := rule_at_position
 	declared_by := _declared_by(rule, var)
 	from := _from(rule, var)
 
-	uses := [[pos[0], pos[1], use] |
+	referenced := [[pos[0], pos[1], term] |
 		some kind in ["ref", "term", "assign"]
-		some use in ast.found.vars[rule_index][kind]
-		use.value == var.value
-		_declared_by(rule, use) == declared_by
-		not _in_other_comprehension(rule_index, use.location, var.location)
+		some term in ast.found.vars[rule_index][kind]
+		term.value == var.value
+		_declared_by(rule, term) == declared_by
+		not _in_other_comprehension(rule_index, term.location, var.location)
 
-		pos := _start(use.location)
+		pos := _start(term.location)
 		pos >= from
 	]
 }
@@ -185,12 +185,12 @@ comprehension_var_at_position := [var, comp] if {
 	var in _comp_declared_vars(comp.value.body)
 }
 
-_comp_declared_vars(body) := [v |
+_comp_declared_vars(body) := [term |
 	some expr in body
 	some symbol in expr.terms.symbols
-	some v in array.slice(symbol.value, 1, 100)
-	v.type == "var"
-	not startswith(v.value, "$")
+	some term in array.slice(symbol.value, 1, 100)
+	term.type == "var"
+	not startswith(term.value, "$")
 ]
 
 default _declared_by(_, _) := null

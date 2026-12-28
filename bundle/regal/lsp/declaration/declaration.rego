@@ -49,8 +49,8 @@ symbol_location := location if {
 	}
 }
 
-_rule_and_decl_ranges := [range.parse(rule.location), range.parse(decl.location)] if {
-	[decl, rule_index] := find.declaration_at_position
+_rule_and_decl_ranges := [range.parse(rule.location), range.parse(term.location)] if {
+	[term, rule_index] := find.declaration_at_position
 
 	rule := data.workspace.parsed[input.params.textDocument.uri].rules[rule_index]
 }

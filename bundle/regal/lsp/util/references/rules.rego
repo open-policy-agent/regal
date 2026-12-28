@@ -84,7 +84,7 @@ rule_refs contains ref if {
 	count(imp_path) < count(_rule_target)
 	array.slice(_rule_target, 0, count(imp_path)) == imp_path
 
-	id := ast.imported_identifier(imp)
+	ident := ast.imported_identifier(imp)
 
 	some rule in module.rules
 
@@ -92,7 +92,7 @@ rule_refs contains ref if {
 	walk(rule[node], [_, value])
 
 	value.type == "ref"
-	value.value[0].value == id
+	value.value[0].value == ident
 	not _is_local(rule, value.value[0])
 	array.slice(_through_import(imp_path, value.value), 0, count(_rule_target)) == _rule_target
 
@@ -126,11 +126,11 @@ rule_refs contains ref if {
 	_term_values(imp.path.value) == _rule_target
 	not _renaming_alias(imp)
 
-	id := ast.imported_identifier(imp)
+	ident := ast.imported_identifier(imp)
 
 	some rule in module.rules
 
-	some var in _uses_of(rule, id)
+	some var in _uses_of(rule, ident)
 	not _is_local(rule, var)
 
 	ref := {
@@ -276,9 +276,9 @@ _ref_terms(rule) := {[rule.head.ref, true]} | {[value.value, false] |
 
 # a name written as ["name"] has a range that includes the quotes, which a rename must not replace
 _name_range(term) := {
-	"start": {"line": r.start.line, "character": r.start.character + 1},
-	"end": {"line": r.end.line, "character": r.end.character - 1},
+	"start": {"line": term_range.start.line, "character": term_range.start.character + 1},
+	"end": {"line": term_range.end.line, "character": term_range.end.character - 1},
 } if {
-	r := range.parse(term.location)
-	r.end.character - r.start.character == count(term.value) + 2
+	term_range := range.parse(term.location)
+	term_range.end.character - term_range.start.character == count(term.value) + 2
 } else := range.parse(term.location)

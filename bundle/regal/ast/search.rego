@@ -72,10 +72,10 @@ _rules := data.workspace.parsed[object.get(input, ["params", "textDocument", "ur
 # scope: document
 found.vars[rule_index].every contains term if {
 	some rule_index
-	evry := found.every[rule_index][_]
+	every_expr := found.every[rule_index][_]
 
 	some kind in ["key", "value"]
-	term := evry[kind]
+	term := every_expr[kind]
 
 	term.type == "var"
 	not startswith(term.value, "$")
@@ -121,9 +121,8 @@ found.vars[rule_index].args contains term if {
 }
 
 found.vars[rule_index].ref contains term if {
-	some rule_index, ref
-	found.refs[rule_index][ref]
-
+	some rule_index, refs in found.refs
+	some ref in refs
 	some i, term in ref.value
 
 	i > 0
@@ -172,11 +171,11 @@ found.vars[rule_index].somein contains var if {
 
 found.vars[rule_index].some contains term if {
 	some rule_index, symbols in found.symbols
-	some decl in symbols
+	some symbol in symbols
 
-	decl[0].type != "call"
+	symbol[0].type != "call"
 
-	some term in decl
+	some term in symbol
 }
 
 # METADATA
@@ -225,6 +224,7 @@ found.comprehensions[rule_index] contains term if {
 # description: all bodies found in module
 found.bodies[rule_index] contains node.body if {
 	some rule_index, rule in _rules
+
 	walk(rule, [_, node])
 }
 
@@ -357,22 +357,22 @@ declarations(rule, name) := decls if {
 	args := _declared_in_args(object.get(rule.head, "args", []), name)
 	scoped := _scoped_declarations(rule, name)
 
-	decls := {var: decl |
+	decls := {var: declaration |
 		walk(rule, [path, var])
 
 		var.type == "var"
 		var.value == name
 
-		decl := _innermost(path, args, scoped)
+		declaration := _innermost(path, args, scoped)
 	}
 }
 
 # the declarations by :=, some and every named `name`, each with the path to the part of the rule where it is in scope
-_scoped_declarations(rule, name) := {[decl, _declaration_scope(path, expr.terms)] |
+_scoped_declarations(rule, name) := {[term, _declaration_scope(path, expr.terms)] |
 	walk(rule, [path, expr])
 
-	some decl in _find_nested_vars(_declared_vars(expr.terms))
-	decl.value == name
+	some term in _find_nested_vars(_declared_vars(expr.terms))
+	term.value == name
 }
 
 # the vars declared by every are in scope in its key, value and body, and other vars are in scope in the body they're
@@ -385,31 +385,34 @@ _declaration_scope(path, terms) := array.slice(path, 0, count(path) - 2) if not 
 
 # the innermost declaration in scope at the path, i.e. the one in the most deeply nested scope. Arguments are in
 # scope in the whole rule, and so are never nested deeper than any other declaration
-_innermost(path, args, scoped) := decl if {
+_innermost(path, args, scoped) := declaration if {
 	visible := array.concat(
 		[[0, arg] | some arg in args],
 		[[count(scope), candidate] | some [candidate, scope] in scoped; _in_scope(path, scope)],
 	)
-	depth := max([d | some [d, _] in visible])
-	innermost := {candidate | some [d, candidate] in visible; d == depth}
+	depth := max([depth | some [depth, _] in visible])
+	innermost := {candidate |
+		some [other, candidate] in visible
+		other == depth
+	}
 
 	# two declarations in the same scope is an error, so we can't tell which one is meant
 	count(innermost) == 1
 
-	some decl in innermost
+	some declaration in innermost
 }
 
-_declared_in_args(args, name) := {decl |
-	some decl in _find_nested_vars(args)
-	decl.value == name
+_declared_in_args(args, name) := {term |
+	some term in _find_nested_vars(args)
+	term.value == name
 }
 
 # the declarations by :=, some and every whose scope the variable is in
-_declared_in_scope_of(rule, var) := {decl |
+_declared_in_scope_of(rule, var) := {term |
 	walk(rule, [path, node])
 	node == var
 
-	some [decl, scope] in _scoped_declarations(rule, var.value)
+	some [term, scope] in _scoped_declarations(rule, var.value)
 	_in_scope(path, scope)
 }
 

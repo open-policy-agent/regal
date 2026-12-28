@@ -100,49 +100,49 @@ _keyword(name, row, col) := [keyword |
 
 # METADATA
 # description: Render built-in function documentation as a markdown tooltip
-tooltip(func) := trim_space($`### [{func.name}]({_doc_url(func)})
+tooltip(function) := trim_space($`### [{function.name}]({_doc_url(function)})
 
-{example.builtin(func.name)}{_fenced_rego(func)}
+{example.builtin(function.name)}{_fenced_rego(function)}
 
-{object.get(func, ["description"], "")}
+{object.get(function, ["description"], "")}
 
-{_arguments(func)}
+{_arguments(function)}
 
-{_returns(func)}
+{_returns(function)}
 `)
 
 default _fenced_rego(_) := ""
 
-_fenced_rego(func) := $"```rego\n{rets} := {func.name}({args})\n```" if {
-	func.name != "print"
+_fenced_rego(function) := $"```rego\n{returns} := {function.name}({fn_args})\n```" if {
+	function.name != "print"
 
-	rets := object.get(func, ["decl", "result", "name"], "output")
-	args := concat(", ", [arg.name | some arg in func.decl.args])
+	returns := object.get(function, ["decl", "result", "name"], "output")
+	fn_args := concat(", ", [arg.name | some arg in function.decl.args])
 }
 
-_fenced_rego(func) := $"```rego\n{func.name}(arg1, arg2, ...)\n```\n" if func.decl.variadic
+_fenced_rego(function) := $"```rego\n{function.name}(arg1, arg2, ...)\n```\n" if function.decl.variadic
 
-_category(func) := func.categories[0] if {
-	func.categories != []
-} else := util.substring_to(func.name, 0, ".")
+_category(function) := function.categories[0] if {
+	function.categories != []
+} else := util.substring_to(function.name, 0, ".")
 
-_doc_url(func) := override if {
-	override := _doc_override(func)
-} else := $"https://www.openpolicyagent.org/docs/policy-reference/#builtin-{cat}-{txt}" if {
-	cat := _category(func)
-	txt := replace(func.name, ".", "")
+_doc_url(function) := override if {
+	override := _doc_override(function)
+} else := $"https://www.openpolicyagent.org/docs/policy-reference/#builtin-{category}-{buf_name}" if {
+	category := _category(function)
+	buf_name := replace(function.name, ".", "")
 }
 
-_doc_override(func) := "https://www.openpolicyagent.org/docs/policy-reference/builtins/opa#debugging" if {
+_doc_override(function) := "https://www.openpolicyagent.org/docs/policy-reference/builtins/opa#debugging" if {
 	# annoying special case that we should fix in OPA
 	# (there's no anchor for the print function)
-	func.name == "print"
+	function.name == "print"
 }
 
-_doc_override(func) := substring(text, 4, 1000) if {
+_doc_override(function) := substring(text, 4, 1000) if {
 	# first see if there's an explicit link override in the categories
 	# which is a hack EOPA did/does for custom links since 1.29.1
-	some text in func.categories
+	some text in function.categories
 
 	startswith(text, "url=")
 }
@@ -150,16 +150,16 @@ _doc_override(func) := substring(text, 4, 1000) if {
 default _arguments(_) := ""
 
 # regal ignore:narrow-argument
-_arguments(func) := text if {
-	func.decl.args != []
+_arguments(function) := text if {
+	function.decl.args != []
 
-	args := [$"- `{arg.name}` {arg.type} - {arg.description}" | some arg in func.decl.args]
+	args := [$"- `{arg.name}` {arg.type} - {arg.description}" | some arg in function.decl.args]
 	text := concat("\n", array.flatten(["#### Arguments\n", args]))
 }
 
 default _returns(_) := ""
 
-_returns(func) := $"#### Returns `{name}` of type `{func.decl.result.type}`{desc}\n" if {
-	name := object.get(func, ["decl", "result", "name"], "output")
-	desc := $": {object.get(func, ["decl", "result", "description"], "")}"
+_returns(function) := $"#### Returns `{name}` of type `{function.decl.result.type}`: {description}\n" if {
+	name := object.get(function, ["decl", "result", "name"], "output")
+	description := object.get(function, ["decl", "result", "description"], "")
 }
