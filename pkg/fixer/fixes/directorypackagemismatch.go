@@ -17,10 +17,8 @@ type DirectoryPackageMismatch struct{}
 
 var (
 	DirectoryPackageMismatchFixer = &DirectoryPackageMismatch{}
-	// For now, just handle the "normal" set of characters, plus hyphens.
-	// We can broaden this later, but we should avoid characters that may have
-	// special meaning in files and directories.
-	regularName = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_-]*$`)
+	// Allow internal spaces in quoted names, but reject path separators and leading or trailing spaces.
+	regularName = regexp.MustCompile(`^[a-zA-Z_][\w-]*(?: +[\w-]+)*$`)
 )
 
 func (*DirectoryPackageMismatch) Name() string {
@@ -71,12 +69,12 @@ func getPackagePathDirectory(fc *FixCandidate, config *config.Config) (string, e
 	for i, part := range pathWithoutData {
 		text := strings.Trim(part.Value.String(), "\"")
 
-		if !regularName.MatchString(text) {
-			return "", fmt.Errorf("can only handle [a-zA-Z0-9_-] characters in package name, got: %s", text)
-		}
-
 		if i == len(pathWithoutData)-1 && excludeTestSuffix {
 			text = strings.TrimSuffix(text, "_test")
+		}
+
+		if !regularName.MatchString(text) {
+			return "", fmt.Errorf("invalid package directory name: %q", text)
 		}
 
 		parts[i] = text
