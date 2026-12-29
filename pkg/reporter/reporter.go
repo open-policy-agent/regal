@@ -344,14 +344,33 @@ func (tr GitHubReporter) Publish(ctx context.Context, r report.Report) error {
 	return nil
 }
 
-// Publish prints a SARIF report to the configured output.
-func (tr SarifReporter) Publish(_ context.Context, r report.Report) error {
+func newSarifRun() *sarif.Run {
+	return sarif.NewRunWithInformationURI("Regal", "https://www.openpolicyagent.org/projects/regal")
+}
+
+func (tr SarifReporter) writeRun(run *sarif.Run) error {
 	rep, err := sarif.New(sarif.Version210)
 	if err != nil {
 		return err
 	}
 
-	run := sarif.NewRunWithInformationURI("Regal", "https://www.openpolicyagent.org/projects/regal")
+	rep.AddRun(run)
+
+	return rep.PrettyWrite(tr.out)
+}
+
+// PublishError reports a failed lint invocation with no results.
+func (tr SarifReporter) PublishError(err error) error {
+	run := newSarifRun()
+	notification := sarif.NewNotification().WithLevel("error").WithTextMessage(err.Error())
+	run.AddInvocation(false).WithExitCode(1).WithToolExecutionNotifications([]*sarif.Notification{notification})
+
+	return tr.writeRun(run)
+}
+
+// Publish prints a SARIF report to the configured output.
+func (tr SarifReporter) Publish(_ context.Context, r report.Report) error {
+	run := newSarifRun()
 
 	for _, violation := range r.Violations { //nolint:gocritic
 		pb := sarif.NewPropertyBag()
@@ -390,9 +409,7 @@ func (tr SarifReporter) Publish(_ context.Context, r report.Report) error {
 			WithMessage(sarif.NewTextMessage(notice.Description))
 	}
 
-	rep.AddRun(run)
-
-	return rep.PrettyWrite(tr.out)
+	return tr.writeRun(run)
 }
 
 func getLocation(violation report.Violation) *sarif.Location {

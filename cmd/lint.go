@@ -261,9 +261,15 @@ func getReporter(format string, outputWriter io.Writer) (reporter.Reporter, erro
 }
 
 func formatError(format string, err error) error {
-	// currently, JSON and SARIF will get the same generic JSON error format
 	switch format {
-	case formatJSON, formatSarif:
+	case formatSarif:
+		var buf bytes.Buffer
+		if err := reporter.NewSarifReporter(&buf).PublishError(err); err != nil {
+			return fmt.Errorf("failed to format errors for output: %w", err)
+		}
+
+		return errors.New(buf.String())
+	case formatJSON:
 		bs, err := jsontext.AppendQuote([]byte(`{"errors": [`), err.Error())
 		if err != nil {
 			return fmt.Errorf("failed to format errors for output: %w", err)
