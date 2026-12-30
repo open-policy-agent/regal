@@ -108,6 +108,9 @@ linters:
       enable-all: true
     perfsprint:
       err-error: true
+    predeclared:
+      ignore:
+        - print
     revive:
       enable-all-rules: true
       rules:
@@ -185,6 +188,10 @@ linters:
     staticcheck:
       checks:
         - all
+        # causes runtime panic in CI, see:
+        # https://github.com/open-policy-agent/regal/actions/runs/52966808234/job/163992800295
+        # enable when that seems to be resolved
+        - -SA4023
     tagliatelle:
       case:
         rules:

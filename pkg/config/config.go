@@ -76,7 +76,7 @@ type (
 		Files []string `json:"files,omitempty" yaml:"files,omitempty"`
 	}
 	ExtraAttributes map[string]any
-	Rule            struct { //nolint:recvcheck
+	Rule            struct {
 		Ignore *Ignore         `json:"ignore,omitempty" yaml:"ignore,omitempty"`
 		Extra  ExtraAttributes `json:",inline"          yaml:",inline"` //nolint:revive
 		Level  string          `json:"level"`

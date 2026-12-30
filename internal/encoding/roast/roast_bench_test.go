@@ -14,8 +14,6 @@ func BenchmarkSerializeModule(b *testing.B) {
 	policy := mustReadTestFile(b, "testdata/policy.rego")
 	module := ast.MustParseModuleWithOpts(string(policy), ast.ParserOptions{ProcessAnnotation: true})
 
-	var jsonResult []byte
-
 	b.Run("json/v2", func(b *testing.B) {
 		opts := json.JoinOptions(Options)
 		for b.Loop() {
@@ -24,8 +22,6 @@ func BenchmarkSerializeModule(b *testing.B) {
 			}
 		}
 	})
-
-	_ = jsonResult
 }
 
 // 2658 ns/op     288 B/op      17 allocs/op
@@ -34,6 +30,6 @@ func BenchmarkAnnotationsEncoding(b *testing.B) {
 	annotations := annotations()
 
 	for b.Loop() {
-		_ = json.MarshalWrite(io.Discard, annotations, Options)
+		_ = json.MarshalWrite(io.Discard, annotations, Options) //nolint:errchkjson
 	}
 }

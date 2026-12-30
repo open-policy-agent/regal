@@ -36,10 +36,6 @@ build_dir := rq.joinpath([regal_root, "build"])
 # embedding into the Regal binary should be placed.
 embedded_caps_dir := rq.joinpath([regal_root, "internal", "capabilities", "embedded"])
 
-# Directory where EOPA-specific JSON capabilities for embedding should be
-# placed.
-eopa_caps_dir := rq.joinpath([embedded_caps_dir, "eopa"])
-
 # Directory where rq-specific JSON capabilities for embedding should be placed.
 rq_caps_dir := rq.joinpath([embedded_caps_dir, "rq"])
 
@@ -107,16 +103,12 @@ job contains "pr" if {
 # METADATA
 # title: test
 # description: Run all Regal unit tests (Go and Rego)
-job contains "test" if {
-	test
-}
+job contains "test" if test
 
 # METADATA
 # title: fetch
 # description: Fetch third-party artifacts, such as capabilities JSON files for engines.
-job contains "fetch" if {
-	fetch_engine_caps
-}
+job contains "fetch" if fetch_engine_caps
 
 # METADATA
 # title: lint
@@ -134,9 +126,7 @@ job contains "e2e" if {
 	e2e
 }
 
-build(true) if {
-	run("go build -tags=regal_standalone")
-}
+build(true) if run("go build -tags=regal_standalone")
 
 build(false) if {
 	not binary_present
@@ -194,127 +184,7 @@ lint_ci if {
 	run("npx --prefix build dprint --config build/dprint.json check")
 }
 
-fetch_engine_caps if {
-	fetch_eopa_caps
-	fetch_rq_caps
-}
-
-fetch_eopa_caps if {
-	# git ls-remote --tags output looks like this:
-	#
-	#	...
-	#	bab5bdd4bb2de45c7d1bcf5d7b5df3c61a131f38        refs/tags/v1.0.0
-	#	bab5bdd4bb2de45c7d1bcf5d7b5df3c61a131f38        refs/tags/v1.0.1
-	#	9ace37dda9859a1afd2fcd6a87dd7f1955be4dc4        refs/tags/v1.10.1
-	#	...
-	#
-	# so .stdout will look like this:
-	#
-	#	...
-	#	[
-	#		"bab5bdd4bb2de45c7d1bcf5d7b5df3c61a131f38\trefs",
-	#		"tags",
-	#		"v1.0.0"
-	#	],
-	#	[
-	#		"bab5bdd4bb2de45c7d1bcf5d7b5df3c61a131f38\trefs",
-	#		"tags",
-	#		"v1.0.1"
-	#	],
-	#	[
-	#		"bab5bdd4bb2de45c7d1bcf5d7b5df3c61a131f38\trefs",
-	#		"tags",
-	#		"v1.1.0"
-	#	],
-	#	...
-
-	print("fetching tags for eopa repository")
-
-	eopa_tags_result := rq.run(
-		[
-			"git",
-			"ls-remote",
-			"--tags",
-			"https://github.com/open-policy-agent/eopa",
-		],
-		{"stdout_spec": {
-			"format": "raw",
-			"options": {
-				"raw.fs": "/",
-				"raw.rs": "[\n\r]",
-			},
-		}},
-	)
-
-	error_nonzero(eopa_tags_result, "failed to fetch tags from GitHub")
-
-	# We assume that tags and capabilities files are 1:1, but some EOPA
-	# release tags in the past did not correctly get capabilities files, so
-	# we eliminate them from consideration.
-
-	known_bad_tags := {
-		"v1.15.0", # tag missing capabilities file (misnamed v0.15.0)
-		"v1.4.1", # tag missing capabilities file
-		"v1.5.0", # tag missing capabilities file
-	}
-
-	# Note that we use the `not startswith` to explicitly drop any
-	# pre-1.0.0 tags. There is little reason anyone would want them, and if
-	# they really have a need, they can manually download them and use the
-	# file locally.
-
-	eopa_tags := {
-	t |
-		some r in eopa_tags_result.stdout
-		t := r[2]
-		not known_bad_tags[t]
-		not startswith(t, "v0.")
-	}
-
-	# Get a directory listing for the capabilities directory, filtering for
-	# only nonzero size files with JSON extensions. The size check is to
-	# avoid long-tail edge cases where we crashed after opening the file
-	# for writing but before committing any content.
-	eopa_caps_tree := {p: f |
-		f := rq.tree(eopa_caps_dir, {})[p]
-		f.size != 0
-		f.ext == "json"
-	}
-
-	# Determine which capabilities files are missing, what URL they
-	# should be fetched from, and where they should end up on disk.
-	missing_locally := {
-	{"local": p, "remote": r} |
-		# construct the local path we expect the caps to exist at
-		t := eopa_tags[_]
-		p := rq.joinpath([eopa_caps_dir, sprintf("%s.json", [t])])
-
-		not eopa_caps_tree[p]
-
-		# construct the URL to fetch the content from
-		r := rq.template("https://raw.githubusercontent.com/open-policy-agent/eopa/main/capabilities/{{.tag}}.json", {"tag": t})
-	}
-
-	print(sprintf("fetching %d capabilities files missing locally", [count(missing_locally)]))
-
-	# Download the capabilities from the constructed URLs.
-	new_caps := {
-	{"local": m.local, "content": c} |
-		m := missing_locally[_]
-		print("\tfetching ", m.remote)
-		resp := http.send({"url": m.remote, "method": "GET"})
-
-		{rq.error(sprintf("non-200 status code '%d' for URL '%s'", [resp.status_code, m.remote])) | resp.status_code != 200}
-
-		c := resp.raw_body
-	}
-
-	# Commit the retrieved content to disk.
-	{
-	rq.write(cap.content, {"format": "raw", "file_path": cap.local}) |
-		some cap in new_caps
-	}
-}
+fetch_engine_caps if fetch_rq_caps
 
 fetch_rq_caps if {
 	print("fetching tags for rq repository")
@@ -377,7 +247,7 @@ fetch_rq_caps if {
 		r := rq.template("https://git.sr.ht/~charles/rq/blob/{{.tag}}/capabilities.json", {"tag": t})
 	}
 
-print("fetching", count(missing_locally), "capabilities files missing locally")
+	print("fetching", count(missing_locally), "capabilities files missing locally")
 
 	new_caps := {
 	{"local": m.local, "content": c} |
@@ -391,7 +261,7 @@ print("fetching", count(missing_locally), "capabilities files missing locally")
 	}
 
 	{
-	rq.write(concat("" ,[cap.content, "\n"]), {"format": "raw", "file_path": cap.local}) |
+	rq.write(concat("", [cap.content, "\n"]), {"format": "raw", "file_path": cap.local}) |
 		some cap in new_caps
 	}
 }
@@ -416,23 +286,19 @@ fmt_all if {
 	opafmt
 }
 
-opafmt if {
-	run("opa fmt --write bundle")
-}
+opafmt if run("opa fmt --write bundle")
 
-golangcilint if {
-	run("golangci-lint run ./...")
-}
+golangcilint if run("golangci-lint run ./...")
 
-golangcilintfix if {
-	run("golangci-lint run --fix ./...")
-}
+golangcilintfix if run("golangci-lint run --fix ./...")
 
 tasks := sort([[annotation.title, annotation.description] |
 	# Right, like you never used the AST for reflection?
 	some annotation in json.unmarshal(rq.run(["./regal", "parse", rq.scriptpath()], {}).stdout).annotations
 	annotation.scope == "rule"
 ])
+
+is_github if rq.env().GITHUB_ACTION
 
 run(cmd) if {
 	print(cmd)
@@ -458,8 +324,6 @@ github(what, j) if {
 	is_github
 	print(what, j)
 } else := true
-
-is_github if rq.env().GITHUB_ACTION
 
 error_nonzero(run_result, message) if {
 	run_result.exitcode != 0

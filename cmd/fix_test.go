@@ -45,7 +45,7 @@ func TestFixKeepsPoliciesMovedToWhereLinksWere(t *testing.T) {
 }
 
 // On Windows, a directory can't be deleted while it's the working directory of any process.
-func TestFixKeepsPoliciesWhenDirectoryIsInUse(t *testing.T) { //nolint:paralleltest // changes the working directory
+func TestFixKeepsPoliciesWhenDirectoryIsInUse(t *testing.T) {
 	dir := policyDir(t, map[string]string{"a/x.rego": "package b\n", "c/y.rego": "package d\n"})
 
 	t.Chdir(filepath.Join(dir, "a"))

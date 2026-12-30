@@ -15,7 +15,6 @@ import (
 	"github.com/open-policy-agent/regal/internal/lsp/uri"
 )
 
-//nolint:recvcheck // UnmarshalJSONFrom must use a pointer receiver
 type Client struct {
 	Identifier   clients.Identifier          `json:"identifier"`
 	InitOptions  types.InitializationOptions `json:"init_options"`
