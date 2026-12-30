@@ -3,12 +3,14 @@ package fixes
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 
 	"github.com/open-policy-agent/opa/v1/ast"
 	"github.com/open-policy-agent/opa/v1/rego"
 
 	"github.com/open-policy-agent/regal/internal/parse"
+	"github.com/open-policy-agent/regal/pkg/report"
 )
 
 type ConstantCondition struct{}
@@ -27,7 +29,12 @@ func (p *ConstantCondition) Fix(fc *FixCandidate, opts *RuntimeOptions) ([]FixRe
 		return nil, errors.New("missing runtime options")
 	}
 
-	lines, fixed := removeLocations(strings.Split(fc.Contents, "\n"), opts.Locations, neverHolds)
+	lines := strings.Split(fc.Contents, "\n")
+	locations := slices.DeleteFunc(slices.Clone(opts.Locations), func(loc report.Location) bool {
+		return neverHolds(textAt(lines, loc))
+	})
+
+	lines, fixed := removeLocations(lines, locations)
 	if !fixed {
 		return nil, nil
 	}
@@ -57,4 +64,20 @@ func neverHolds(condition string) bool {
 	holds, isBool := rs[0].Expressions[0].Value.(bool)
 
 	return isBool && !holds
+}
+
+// textAt returns the text at the given location, or an empty string if the location is not found in lines.
+func textAt(lines []string, loc report.Location) string {
+	if loc.End == nil || loc.Row < 1 || loc.End.Row < loc.Row || loc.End.Row > len(lines) {
+		return ""
+	}
+
+	text := strings.Join(lines[loc.Row-1:loc.End.Row], "\n")
+	start, end := loc.Column-1, len(text)-len(lines[loc.End.Row-1])+loc.End.Column-1
+
+	if start < 0 || end < start || end > len(text) {
+		return ""
+	}
+
+	return text[start:end]
 }

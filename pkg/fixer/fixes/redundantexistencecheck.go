@@ -16,7 +16,7 @@ func (p *RedundantExistenceCheck) Fix(fc *FixCandidate, opts *RuntimeOptions) ([
 		return nil, errors.New("missing runtime options")
 	}
 
-	lines, fixed := removeLocations(strings.Split(fc.Contents, "\n"), opts.Locations, nil)
+	lines, fixed := removeLocations(strings.Split(fc.Contents, "\n"), opts.Locations)
 	if !fixed {
 		return nil, nil
 	}

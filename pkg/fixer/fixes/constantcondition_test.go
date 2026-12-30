@@ -218,6 +218,23 @@ allow if {
 			fixExpected:     true,
 			contentAfterFix: "package test\n\nallow if {\n\t\n\tfalse\n}",
 		},
+		"no change because locations not in file": {
+			fc: &FixCandidate{Filename: "test.rego", Contents: "package test\n\nallow if {\n\t1 == 1\n}"},
+			runtimeOptions: &RuntimeOptions{
+				Locations: []report.Location{
+					{Row: 4, Column: 2},
+					{Row: 0, Column: 2, End: &report.Position{Row: 4, Column: 8}},
+					{Row: 4, Column: 0, End: &report.Position{Row: 4, Column: 8}},
+					{Row: 4, Column: 9, End: &report.Position{Row: 4, Column: 8}},
+					{Row: 4, Column: 2, End: &report.Position{Row: 2, Column: 1}},
+					{Row: 4, Column: 2, End: &report.Position{Row: 6, Column: 8}},
+					{Row: 4, Column: 2, End: &report.Position{Row: 4, Column: 0}},
+					{Row: 4, Column: 2, End: &report.Position{Row: 4, Column: 9}},
+				},
+			},
+			fixExpected:     false,
+			contentAfterFix: "package test\n\nallow if {\n\t1 == 1\n}",
+		},
 	}
 	for testName, tc := range testCases {
 		t.Run(testName, func(t *testing.T) {
