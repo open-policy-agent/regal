@@ -332,7 +332,13 @@ func findProjectConfig(path string) (string, error) {
 		expectedConfigFilePath := filepath.Join(regalDir, configFileName)
 
 		if _, err := os.Stat(expectedConfigFilePath); err != nil && os.IsNotExist(err) {
-			return "", nil // a .regal directory may have only custom rules
+			// a .regal directory may have only custom rules, in which case a
+			// standalone config file higher up the tree still applies
+			if foundFile {
+				return regalConfigFile, nil
+			}
+
+			return "", nil
 		} else if err != nil {
 			return "", fmt.Errorf("failed to stat .regal config file: %w", err)
 		}

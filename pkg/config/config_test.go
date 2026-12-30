@@ -91,6 +91,14 @@ func TestFindConfig(t *testing.T) {
 			},
 			ExpectedName: "/foo/bar/.regal/config.yaml",
 		},
+		".regal/ dir without config file with .regal.yaml at higher directory": {
+			FS: map[string]string{
+				"/foo/bar/baz/p.rego":   "package p",
+				"/foo/bar/.regal/.keep": "me",
+				"/.regal.yaml":          "{}",
+			},
+			ExpectedName: "/.regal.yaml",
+		},
 	}
 
 	for testName, testData := range testCases {
