@@ -240,6 +240,50 @@ func TestJUnitReporterPublish(t *testing.T) {
 	}
 }
 
+func TestJUnitReporterPublishMultipleViolationsInOneFile(t *testing.T) {
+	t.Parallel()
+
+	rep := report.Report{
+		Violations: []report.Violation{
+			{
+				Title:       "rule-one",
+				Description: "First violation",
+				Category:    "style",
+				Location:    report.Location{File: "a.rego", Row: 1, Column: 1},
+				Level:       "error",
+			},
+			{
+				Title:       "rule-two",
+				Description: "Second violation",
+				Category:    "style",
+				Location:    report.Location{File: "a.rego", Row: 5, Column: 1},
+				Level:       "error",
+			},
+			{
+				Title:       "rule-three",
+				Description: "Third violation",
+				Category:    "style",
+				Location:    report.Location{File: "b.rego", Row: 2, Column: 3},
+				Level:       "warning",
+			},
+		},
+	}
+
+	var buf bytes.Buffer
+	must.Equal(t, nil, NewJUnitReporter(&buf).Publish(t.Context(), rep))
+
+	out := buf.String()
+
+	// "<testsuite " (with the space) matches suites only, not the "<testsuites" root
+	if suites := strings.Count(out, "<testsuite "); suites != 2 {
+		t.Errorf("expected 2 testsuites, got %d:\n%s", suites, out)
+	}
+
+	if testcases := strings.Count(out, "<testcase "); testcases != 3 {
+		t.Errorf("expected 3 testcases, got %d:\n%s", testcases, out)
+	}
+}
+
 func TestJUnitReporterPublishNoViolations(t *testing.T) {
 	t.Parallel()
 
