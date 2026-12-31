@@ -29,13 +29,18 @@ var reMetaIdentifier = regexp.MustCompile(`^[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*$`)
 func Parse(version string) (v Version, err error) {
 	version = strings.TrimPrefix(version, "v")
 
-	version, v.Metadata = cut(version, '+')
-	if v.Metadata != "" && !reMetaIdentifier.MatchString(v.Metadata) {
+	var hasMetadata bool
+
+	version, v.Metadata, hasMetadata = strings.Cut(version, "+")
+	if hasMetadata && (v.Metadata == "" || !reMetaIdentifier.MatchString(v.Metadata)) {
 		return v, fmt.Errorf("invalid metadata identifier: %s", v.Metadata)
 	}
 
-	version, v.PreRelease = cut(version, '-')
-	if v.PreRelease != "" && !reMetaIdentifier.MatchString(v.PreRelease) {
+	var hasPreRelease bool
+
+	version, v.PreRelease, hasPreRelease = strings.Cut(version, "-")
+	if hasPreRelease && (v.PreRelease == "" || !reMetaIdentifier.MatchString(v.PreRelease) ||
+		hasLeadingZeroNumericIdentifier(v.PreRelease)) {
 		return v, fmt.Errorf("invalid pre-release identifier: %s", v.PreRelease)
 	}
 
@@ -43,12 +48,18 @@ func Parse(version string) (v Version, err error) {
 		return v, fmt.Errorf("%s should contain major, minor, and patch versions", version)
 	}
 
-	major, after := cut(version, '.')
+	for part := range strings.SplitSeq(version, ".") {
+		if !isAllDecimals(part) || (len(part) > 1 && part[0] == '0') {
+			return v, fmt.Errorf("invalid version core identifier: %s", part)
+		}
+	}
+
+	major, after := cut(version)
 	if v.Major, err = strconv.ParseInt(major, 10, 64); err != nil {
 		return v, err
 	}
 
-	minor, after := cut(after, '.')
+	minor, after := cut(after)
 	if v.Minor, err = strconv.ParseInt(minor, 10, 64); err != nil {
 		return v, err
 	}
@@ -130,8 +141,8 @@ func (v Version) Compare(other Version) int {
 		return -1
 	}
 
-	a, afterA := cut(v.PreRelease, '.')
-	b, afterB := cut(other.PreRelease, '.')
+	a, afterA := cut(v.PreRelease)
+	b, afterB := cut(other.PreRelease)
 
 	for {
 		if a == "" && b != "" {
@@ -178,8 +189,8 @@ func (v Version) Compare(other Version) int {
 			return -1
 		}
 
-		a, afterA = cut(afterA, '.')
-		b, afterB = cut(afterB, '.')
+		a, afterA = cut(afterA)
+		b, afterB = cut(afterB)
 	}
 }
 
@@ -207,12 +218,23 @@ func length(v Version) int {
 	return n
 }
 
-// cut is a *slightly* faster version of strings.Cut only accepting
-// single byte separators, and skipping the boolean return value.
-func cut(s string, sep byte) (before, after string) {
-	if i := strings.IndexByte(s, sep); i >= 0 {
-		return s[:i], s[i+1:]
+// cut wraps strings.Cut for '.' separators, skipping the boolean
+// return value.
+func cut(s string) (before, after string) {
+	before, after, _ = strings.Cut(s, ".")
+
+	return before, after
+}
+
+// hasLeadingZeroNumericIdentifier reports whether any dot-separated
+// identifier in s is numeric with a leading zero, which the SemVer spec
+// forbids for pre-release identifiers (metadata identifiers may have them).
+func hasLeadingZeroNumericIdentifier(s string) bool {
+	for id := range strings.SplitSeq(s, ".") {
+		if len(id) > 1 && id[0] == '0' && isAllDecimals(id) {
+			return true
+		}
 	}
 
-	return s, ""
+	return false
 }

@@ -108,6 +108,14 @@ func TestBadInput(t *testing.T) {
 		"1.2.3.4",
 		"0.88.0-11_e4e5dcabb",
 		"0.88.0+11_e4e5dcabb",
+		"01.2.3",
+		"1.02.3",
+		"1.2.03",
+		"+1.2.3",
+		"1.2.3-",
+		"1.2.3+",
+		"1.2.3-01",
+		"1.2.3-alpha.01",
 	}
 	for _, b := range bad {
 		_, err := semver.Parse(b)
