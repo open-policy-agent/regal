@@ -63,6 +63,9 @@ deny contains message if {
 The `include-interpolated` configuration option may be used to count interpolated strings as a scalar (string) values,
 which will have Regal recommend moving them to the head even when `only-scalars` is set to `true`.
 
+Set the `max-line-length` configuration to your preference to avoid having this rule suggest moving values to the head
+when it would result in lines exceeding the specified length. The default value is 120.
+
 ## Configuration Options
 
 This linter rule provides the following [configuration options](https://www.openpolicyagent.org/projects/regal/configuration):
@@ -82,6 +85,9 @@ rules:
       # when set to true, counts interpolated strings as a scalar value, and will suggest
       # moving them to the head even when `only-scalars` is true
       include-interpolated: false
+      # do not suggest moving values to the head if it would exceed this line length
+      # (default 120)
+      max-line-length: 120
       # variable names to exempt from the rule (by default, none)
       except-var-names:
         - report

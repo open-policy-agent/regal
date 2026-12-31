@@ -182,6 +182,46 @@ test_fail_value_could_be_in_head_object_rule if {
 	})
 }
 
+test_success_value_replacement_would_exceed_default_line_length_preference if {
+	r := rule.report with input as ast.policy(`this_rule_head_is_really_long_already := x if {
+		input.foo
+		x := "and since this value is also really long we should not recommend moving it to the rule head"
+	}`)
+
+	r == set()
+}
+
+test_fail_value_replacement_would_not_exceed_configured_line_length_preference if {
+	r := rule.report
+		with config.rules as {"custom": {"prefer-value-in-head": {"max-line-length": 200}}}
+		with input as ast.policy(`this_rule_head_is_really_long_already := x if {
+			input.foo
+			x := "this is long but not longer than the max line length"
+		}`)
+
+	r == expected_with_location({
+		"col": 9,
+		"end": {
+			"col": 63,
+			"row": 5,
+		},
+		"file": "policy.rego",
+		"row": 5,
+		"text": "\t\t\tx := \"this is long but not longer than the max line length\"",
+	})
+}
+
+test_success_value_replacement_would_exceed_configured_line_length_preference if {
+	r := rule.report
+		with config.rules as {"custom": {"prefer-value-in-head": {"max-line-length": 50}}}
+		with input as ast.policy(`this_rule_head_is_really_long_already := x if {
+			input.foo
+			x := "this would be too long in the head"
+		}`)
+
+	r == set()
+}
+
 test_success_var_name_is_in_excepted_set if {
 	r := rule.report with input as ast.policy(`value := x if {
 		input.x
