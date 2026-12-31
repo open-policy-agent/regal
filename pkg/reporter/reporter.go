@@ -348,17 +348,6 @@ func newSarifRun() *sarif.Run {
 	return sarif.NewRunWithInformationURI("Regal", "https://www.openpolicyagent.org/projects/regal")
 }
 
-func (tr SarifReporter) writeRun(run *sarif.Run) error {
-	rep, err := sarif.New(sarif.Version210)
-	if err != nil {
-		return err
-	}
-
-	rep.AddRun(run)
-
-	return rep.PrettyWrite(tr.out)
-}
-
 // PublishError reports a failed lint invocation with no results.
 func (tr SarifReporter) PublishError(err error) error {
 	run := newSarifRun()
@@ -410,6 +399,17 @@ func (tr SarifReporter) Publish(_ context.Context, r report.Report) error {
 	}
 
 	return tr.writeRun(run)
+}
+
+func (tr SarifReporter) writeRun(run *sarif.Run) error {
+	rep, err := sarif.New(sarif.Version210)
+	if err != nil {
+		return err
+	}
+
+	rep.AddRun(run)
+
+	return rep.PrettyWrite(tr.out)
 }
 
 func getLocation(violation report.Violation) *sarif.Location {
