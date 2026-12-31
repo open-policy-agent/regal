@@ -442,6 +442,7 @@ func (tr JUnitReporter) Publish(_ context.Context, r report.Report) error {
 		if _, ok := violationsPerFile[violation.Location.File]; !ok {
 			files = append(files, violation.Location.File)
 		}
+
 		violationsPerFile[violation.Location.File] = append(violationsPerFile[violation.Location.File], violation)
 	}
 
