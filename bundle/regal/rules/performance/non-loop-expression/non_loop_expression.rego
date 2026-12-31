@@ -25,16 +25,37 @@ report contains violation if {
 	not _is_print_call(expr.terms[0])
 
 	# if there are any term vars used in the expression, then they must have been
-	# declared after the first loop
-	every term_var in _expr_vars(expr) {
-		not startswith(term_var.value, "$")
-
-		declared_row := min(object.get(_assignment_index, [rule_index, term_var.value], {0}))
-
-		declared_row < first_loop_row
-	}
+	# declared before the first loop
+	_loop_independent(_expr_vars(expr), rule_index, first_loop_row)
 
 	violation := result.fail(rego.metadata.chain(), result.location(expr))
+}
+
+# calls that only depend on input, data and constants, nested in an expression that depends on the loop
+report contains violation if {
+	some rule_index, start_points in _loop_start_points
+
+	first_loop_row := min(object.keys(start_points))
+
+	some row, expr
+	_exprs[rule_index][row][expr]
+
+	row > first_loop_row
+
+	# lifting a call out of these could change the result, if it is undefined or affected by with
+	not expr.negated
+	not expr.with
+
+	is_array(expr.terms) or expr.terms.type == "ref"
+	not _is_print_call(expr.terms[0])
+	not _loop_independent(_expr_vars(expr), rule_index, first_loop_row)
+
+	calls := _nested_calls(rule_index, expr.terms)
+
+	some [path, call] in calls
+	not _has_ancestor(path, calls)
+
+	violation := result.fail(rego.metadata.chain(), result.location(call))
 }
 
 # special case for every, as variables declared don't escape its scope
@@ -54,6 +75,79 @@ report contains violation if {
 	not _any_var_found(expr, _every.body, kv_vars)
 
 	violation := result.fail(rego.metadata.chain(), result.location(expr))
+}
+
+# operators are not standalone calls; print is for debugging;
+# rego.metadata.* calls are evaluated at compile time
+_excluded_calls := ast.operators | {"print", "rego.metadata.chain", "rego.metadata.rule"}
+
+_loop_independent(vars, rule_index, first_loop_row) if {
+	every term_var in vars {
+		not startswith(term_var.value, "$")
+
+		declared_row := min(object.get(_assignment_index, [rule_index, term_var.value], {0}))
+
+		declared_row < first_loop_row
+	}
+}
+
+_nested_calls(rule_index, terms) := {[path, call] |
+	walk(terms, [path, call])
+
+	call.type == "call"
+
+	not ast.ref_to_string(call.value[0].value) in _excluded_calls
+	_is_static_call(rule_index, call)
+	not _undefined_allowed(terms, path)
+}
+
+# true if no variable is used in the call, not even one declared before the loop, as that may still get its value from
+# another one that is bound in the loop
+_is_static_call(rule_index, call) if {
+	# the first part of the names of called functions, like http in http.send
+	functions := {nested.value[0].value[0] |
+		walk(call, [_, nested])
+		nested.type == "call"
+	}
+
+	every var in ast.find_term_vars(call) {
+		var in functions or var.value in {"data", "input"}
+
+		# data and input can be declared as local variables too
+		not _is_local_variable(rule_index, var.value)
+	}
+}
+
+_is_local_variable(rule_index, name) if {
+	name in {"data", "input"}
+	ast.found.vars[rule_index][_][_].value == name
+}
+
+# the left-hand side of data := x is a ref with one part, and not a var
+_is_local_variable(rule_index, name) if {
+	some call in ast.found.calls[rule_index]
+	call[0].value[0].value == "assign"
+
+	[root] := call[1].value
+	root.value == name
+}
+
+# an undefined call in one of these does not make the expression undefined, but would fail the rule if lifted out
+_undefined_allowed(terms, path) if {
+	some i, _ in path
+
+	parent := object.get({"terms": terms}, array.flatten(["terms", array.slice(path, 0, i)]), {})
+	parent.type in {"arraycomprehension", "objectcomprehension", "setcomprehension", "templatestring"}
+}
+
+_has_ancestor(path, calls) if {
+	path_len := count(path)
+
+	some [other, _] in calls
+
+	other_len := count(other)
+	other_len < path_len
+	array.slice(path, 0, other_len) == other
 }
 
 _is_print_call(term) if {

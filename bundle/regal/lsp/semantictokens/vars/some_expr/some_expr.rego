@@ -18,6 +18,8 @@ module := data.workspace.parsed[input.params.textDocument.uri]
 # METADATA
 # description: Extract variable declarations from bare some keyword domain
 result contains token if {
+	modifiers := bits.lsh(1, 0)
+
 	some rule_index
 	declared_vars := ast.found.vars[rule_index]["some"]
 
@@ -30,13 +32,15 @@ result contains token if {
 		"col": var_loc.col - 1,
 		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
-		"modifiers": bits.lsh(1, 0),
+		"modifiers": modifiers,
 	}
 }
 
 # METADATA
 # description: Extract variable definitions from some-in keyword domain
 result contains token if {
+	modifiers := bits.lsh(1, 1)
+
 	some rule_index
 	declared_vars := ast.found.vars[rule_index].somein
 
@@ -49,13 +53,15 @@ result contains token if {
 		"col": var_loc.col - 1,
 		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
-		"modifiers": bits.lsh(1, 1),
+		"modifiers": modifiers,
 	}
 }
 
 # METADATA
 # description: Extract variable references in some keyword domains
 result contains token if {
+	modifiers := bits.lsh(1, 2)
+
 	some var in _some_var_refs
 
 	var_loc := util.to_location_object(var.location)
@@ -65,7 +71,7 @@ result contains token if {
 		"col": var_loc.col - 1,
 		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
-		"modifiers": bits.lsh(1, 2),
+		"modifiers": modifiers,
 	}
 }
 

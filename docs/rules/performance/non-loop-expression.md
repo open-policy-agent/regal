@@ -41,9 +41,55 @@ save computation time.
 - `walk(data.baz, [path, value])`
 - ...
 
+A call nested in an expression that needs the loop variable is also reported, if
+the arguments of the call are only constants and paths in `input` and `data`:
+
+**Avoid**
+
+```rego
+package policy
+
+allow if {
+    some x in input.items
+    s := concat("", [x, lower(input.suffix)]) # <- lower(input.suffix) does not depend on x
+    s == "foobar"
+}
+```
+
+**Prefer**
+
+```rego
+package policy
+
+allow if {
+    suffix := lower(input.suffix) # <- moved out of the loop
+    some x in input.items
+    s := concat("", [x, suffix])
+    s == "foobar"
+}
+```
+
 ## Exceptions
 
+Nested calls in negated expressions, comprehensions, template strings, and in
+expressions using `with` are not reported, as lifting them out could change the result.
+
 This rule cannot yet detect the following cases.
+
+Nested calls that use a variable, even if it is assigned before the loop, and
+nested calls in `every`, in the operands of `and` and `or`, or in the collection
+of a nested `some .. in`:
+
+```rego
+package policy
+
+allow if {
+    prefix := input.prefix
+    some user in input.users
+    some role in split(input.roles, ",") # <- the split call is not required in the user loop
+    role == concat("", [lower(prefix), user.name]) # <- neither is the lower call
+}
+```
 
 Expressions overly nested in more than one loop:
 

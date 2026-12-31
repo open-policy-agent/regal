@@ -12,9 +12,9 @@ import data.regal.util
 report contains violation if {
 	_rules_to_run.idiomatic["unused-ignore-directive"]
 	_is_single_file_mode
+	rule_level := config.level_for_rule("idiomatic", "unused-ignore-directive")
 
 	some row, directives in _unused_in_file
-
 	line := input.regal.file.lines[row - 1]
 	from := indexof(line, "regal ignore:") + 13
 	text := substring(line, from, -1)
@@ -26,7 +26,7 @@ report contains violation if {
 
 	violation := object.union(_meta, {
 		"description": replace(_meta.description, "{name}", directive),
-		"level": config.level_for_rule("idiomatic", "unused-ignore-directive"),
+		"level": rule_level,
 		"location": {
 			"file": input.regal.file.name,
 			"row": row,
@@ -57,6 +57,8 @@ aggregate[file]["idiomatic/unused-ignore-directive"][row] contains directive if 
 aggregate_report contains violation if {
 	_rules_to_run.idiomatic["unused-ignore-directive"]
 
+	rule_level := config.level_for_rule("idiomatic", "unused-ignore-directive")
+
 	some file, unused in _unused_directives
 	some row, directives in unused
 	some directive in directives
@@ -71,7 +73,7 @@ aggregate_report contains violation if {
 	col_start := (from + indexof(text, directive)) + 1
 	violation := object.union(_meta, {
 		"description": replace(_meta.description, "{name}", directive),
-		"level": config.level_for_rule("idiomatic", "unused-ignore-directive"),
+		"level": rule_level,
 		"location": {
 			"file": file,
 			"row": row,
