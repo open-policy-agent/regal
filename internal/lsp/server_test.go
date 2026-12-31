@@ -51,21 +51,6 @@ func determineTimeout() time.Duration {
 	return defaultTimeout
 }
 
-// drainMessages drains all pending messages from a channel.
-// This is useful in tests to clear buffered messages and avoid race conditions
-// where old messages are consumed instead of waiting for new ones.
-// It's common for messages to build up in the race detector when things are
-// running very slowly.
-func drainMessages[T any](ch chan T) {
-	for {
-		select {
-		case <-ch: // Keep draining
-		default:
-			return
-		}
-	}
-}
-
 func createAndInitServer(t *testing.T, tempDir string, clientHandler connection.HandlerFunc) (
 	*LanguageServer,
 	*jsonrpc2.Conn,
