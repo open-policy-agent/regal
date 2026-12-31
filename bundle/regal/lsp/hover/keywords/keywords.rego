@@ -82,10 +82,10 @@ by_row[keyword.location.row] contains keyword if {
 _keywords_with_location(expr) := keywords if {
 	expr.terms.symbols
 
-	[rs, cs] := strings.split_n(expr.location, ":", 2)
+	[row_str, col_str] := strings.split_n(expr.location, ":", 2)
 	location := {
-		"row": to_number(rs),
-		"col": to_number(cs),
+		"row": to_number(row_str),
+		"col": to_number(col_str),
 	}
 
 	keywords := array.flatten([{"name": "some", "location": location}, _in_on_row(location.row)])
@@ -94,10 +94,10 @@ _keywords_with_location(expr) := keywords if {
 _keywords_with_location(expr) := keywords if {
 	expr.domain
 
-	[rs, cs] := strings.split_n(expr.location, ":", 2)
+	[row_str, col_str] := strings.split_n(expr.location, ":", 2)
 	location := {
-		"row": to_number(rs),
-		"col": to_number(cs),
+		"row": to_number(row_str),
+		"col": to_number(col_str),
 	}
 
 	keywords := array.flatten([{"name": "every", "location": location}, _in_on_row(location.row)])

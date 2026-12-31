@@ -25,7 +25,7 @@ import data.regal.util
 #       },
 #     }
 #   }
-rule_tree := object.union_n([m | m := _aggregates[_][_].rule_tree])
+rule_tree := object.union_n([nodes | nodes := _aggregates[_][_].rule_tree])
 
 # METADATA
 # description: |

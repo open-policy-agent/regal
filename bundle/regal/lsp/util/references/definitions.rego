@@ -21,11 +21,11 @@ definitions contains {"uri": input.params.textDocument.uri, "range": range.parse
 	not find.import_alias_at_position
 }
 
-definitions contains {"uri": input.params.textDocument.uri, "range": range.parse(decl.location)} if {
-	[decl, rule_index] := find.definition_at_position
+definitions contains {"uri": input.params.textDocument.uri, "range": range.parse(term.location)} if {
+	[term, rule_index] := find.definition_at_position
 	[var, _] := find.var_at_position
 
-	decl != var
+	term != var
 
 	_hides_rule(var, rule_index)
 }

@@ -23,12 +23,12 @@ result contains token if {
 	some arg in rule.head.args
 	arg.type == "var"
 
-	tloc := util.to_location_object(arg.location)
+	arg_loc := util.to_location_object(arg.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": arg_loc.row - 1,
+		"col": arg_loc.col - 1,
+		"length": arg_loc.end.col - arg_loc.col,
 		"type": 1,
 		"modifiers": modifier,
 	}
@@ -51,12 +51,12 @@ result contains token if {
 	arg.type == "var"
 	arg.value in arg_names
 
-	tloc := util.to_location_object(arg.location)
+	arg_loc := util.to_location_object(arg.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": arg_loc.row - 1,
+		"col": arg_loc.col - 1,
+		"length": arg_loc.end.col - arg_loc.col,
 		"type": 1,
 		"modifiers": modifier,
 	}
@@ -78,12 +78,12 @@ result contains token if {
 
 	arg.value in arg_names
 
-	tloc := util.to_location_object(arg.location)
+	arg_loc := util.to_location_object(arg.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": arg_loc.row - 1,
+		"col": arg_loc.col - 1,
+		"length": arg_loc.end.col - arg_loc.col,
 		"type": 1,
 		"modifiers": modifier,
 	}

@@ -1,6 +1,6 @@
 # METADATA
 # description: |
-#   Helper package for semantictokens that returns packages
+#   Helper package for semantic tokens that returns packages
 # schemas:
 #   - input:        schema.regal.lsp.common
 #   - input.params: schema.regal.lsp.textdocument
@@ -17,12 +17,12 @@ module := data.workspace.parsed[input.params.textDocument.uri]
 # METADATA
 # description: Package keyword
 result contains token if {
-	tloc := util.to_location_object(module.package.location)
+	package_location := util.to_location_object(module.package.location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": package_location.row - 1,
+		"col": package_location.col - 1,
+		"length": package_location.end.col - package_location.col,
 		"type": 3,
 		"modifiers": 0,
 	}
@@ -31,13 +31,12 @@ result contains token if {
 # METADATA
 # description: Last package path term as token
 result contains token if {
-	term := regal.last(module.package.path)
-	tloc := util.to_location_object(term.location)
+	term_loc := util.to_location_object(regal.last(module.package.path).location)
 
 	token := {
-		"line": tloc.row - 1,
-		"col": tloc.col - 1,
-		"length": tloc.end.col - tloc.col,
+		"line": term_loc.row - 1,
+		"col": term_loc.col - 1,
+		"length": term_loc.end.col - term_loc.col,
 		"type": 0,
 		"modifiers": 0,
 	}

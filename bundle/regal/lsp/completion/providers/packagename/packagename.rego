@@ -19,7 +19,8 @@ items contains item if {
 
 	path_sep := input.regal.environment.path_separator
 
-	abs_dir := _base(input.params.textDocument.uri)
+	abs_str := trim_prefix(input.params.textDocument.uri, "file://")
+	abs_dir := substring(abs_str, 0, regal.last(indexof_n(abs_str, input.regal.environment.path_separator)))
 	rel_dir := trim_prefix(abs_dir, input.regal.environment.workspace_root_path)
 	fix_dir := replace(replace(trim_prefix(rel_dir, path_sep), ".", "_"), path_sep, ".")
 
@@ -36,11 +37,6 @@ items contains item if {
 			"newText": $"{suggestion}\n\n",
 		},
 	}
-}
-
-_base(u) := str if {
-	end := trim_prefix(u, "file://")
-	str := substring(end, 0, regal.last(indexof_n(end, input.regal.environment.path_separator)))
 }
 
 _suggestions(dir, text) := [str |
@@ -63,7 +59,6 @@ _suggestions(dir, text) := [str |
 
 	# it's not valid Rego to have a hypenated first part
 	not startswith(str, `["`)
-
 	startswith(str, text)
 ]
 

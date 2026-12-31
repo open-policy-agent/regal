@@ -9,15 +9,15 @@ import rego.v2
 #   input and parsed module for a snippet, where the cursor is on the character before the "@" in the
 #   snippet. A package declaration is added, and the module is available as file:///p.rego. Primarily
 #   for testing.
-at_cursor(snippet) := [tdp, modules["file:///p.rego"]] if {
-	[tdp, modules] := at_cursor_in({"file:///p.rego": $"package p\n\n{snippet}"})
+at_cursor(snippet) := [payload, modules["file:///p.rego"]] if {
+	[payload, modules] := at_cursor_in({"file:///p.rego": $"package p\n\n{snippet}"})
 }
 
 # METADATA
 # description: |
 #   input and parsed modules for policies keyed by file URI, where the cursor is on the character before
 #   the "@" in one of them. Primarily for testing.
-at_cursor_in(policies) := [tdp, modules] if {
+at_cursor_in(policies) := [payload, modules] if {
 	modules := {file: regal.parse_module(file, replace(policy, "@", "")) | some file, policy in policies}
 
 	some name, text in policies
@@ -25,7 +25,7 @@ at_cursor_in(policies) := [tdp, modules] if {
 
 	lines_before := split(split(text, "@")[0], "\n")
 
-	tdp := {
+	payload := {
 		"params": {
 			"textDocument": {"uri": name},
 			"position": {

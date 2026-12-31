@@ -37,7 +37,7 @@ _symbol["range"] := {
 
 _symbol["selectionRange"] := _symbol.range # regal ignore:prefer-snake-case
 
-_symbol["children"] := [sym | some sym in _rule_symbols] if _rule_symbols != set()
+_symbol["children"] := [symbol | some symbol in _rule_symbols] if _rule_symbols != set()
 
 _rule_symbols contains rule_symbol if {
 	some name, rules in ast.rules_by_name

@@ -27,11 +27,11 @@ package_refs contains ref if {
 
 	not _renaming_alias(imp)
 
-	id := ast.imported_identifier(imp)
+	ident := ast.imported_identifier(imp)
 
 	some rule in module.rules
 
-	some var in _uses_of(rule, id)
+	some var in _uses_of(rule, ident)
 	not _is_local(rule, var)
 
 	ref := {
@@ -82,14 +82,14 @@ package_refs contains ref if {
 	count(imp_path) < count(_package_target)
 	array.slice(_package_target, 0, count(imp_path)) == imp_path
 
-	id := ast.imported_identifier(imp)
+	ident := ast.imported_identifier(imp)
 
 	some rule in module.rules
 	some node in ["head", "body", "else"]
 	walk(rule[node], [_, value])
 
 	value.type == "ref"
-	value.value[0].value == id
+	value.value[0].value == ident
 	not _is_local(rule, value.value[0])
 
 	through := _through_import(imp_path, value.value)

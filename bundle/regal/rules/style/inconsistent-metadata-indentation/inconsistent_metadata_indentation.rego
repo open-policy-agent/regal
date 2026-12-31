@@ -106,10 +106,10 @@ key_line(text) if regex.match(`^#\s*[^-\s].*:\s*$`, text)
 #   above it that is not indented deeper, so a key nested inside a multi-line
 #   string cannot become the parent of a list that follows it
 key_index(block, i) := max({j |
-	some j
+	some j, comment in block
 	j < i
-	key_line(block[j].text)
-	indent(block[j].text) <= indent(block[i].text)
+	key_line(comment.text)
+	indent(comment.text) <= indent(block[i].text)
 })
 
 # METADATA
@@ -117,25 +117,25 @@ key_index(block, i) := max({j |
 #   whether the line at index i is the content of a block scalar, i.e. it follows a
 #   line opening one and does not fall back to that line's indentation
 scalar_content(block, i) if {
-	some j
+	some j, comment in block
 	j < i
-	regex.match(`:\s*[|>][-+]?\s*$`, block[j].text)
+	regex.match(`:\s*[|>][-+]?\s*$`, comment.text)
 
-	every m in numbers.range(j + 1, i) {
-		inside_scalar(block, j, m)
+	every position in numbers.range(j + 1, i) {
+		inside_scalar(block, j, position)
 	}
 }
 
 # METADATA
 # description: |
-#   whether a line is still part of the block scalar opened at index j: a blank
+#   whether a line is still part of the block scalar opened at index start: a blank
 #   comment line says nothing about the block's extent, and any other line has to
 #   stay deeper than the line that opened it
-inside_scalar(block, _, m) if trim_left(block[m].text, "# ") == ""
+inside_scalar(block, _, line) if trim_left(block[line].text, "# ") == ""
 
 # METADATA
 # description: whether a line stays deeper than the line that opened the block scalar
-inside_scalar(block, j, m) if indent(block[m].text) > indent(block[j].text)
+inside_scalar(block, start, line) if indent(block[line].text) > indent(block[start].text)
 
 # METADATA
 # description: |
