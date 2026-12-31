@@ -21,8 +21,8 @@ import (
 	"github.com/open-policy-agent/regal/internal/lsp/uri"
 	"github.com/open-policy-agent/regal/internal/lsp/workspace"
 	"github.com/open-policy-agent/regal/internal/util"
+	"github.com/open-policy-agent/regal/internal/yaml/modify"
 	"github.com/open-policy-agent/regal/pkg/config"
-	"github.com/open-policy-agent/regal/pkg/config/modify"
 	"github.com/open-policy-agent/regal/pkg/fixer"
 	"github.com/open-policy-agent/regal/pkg/fixer/fileprovider"
 	"github.com/open-policy-agent/regal/pkg/fixer/fixes"
@@ -300,8 +300,7 @@ func (l *LanguageServer) handleIgnoreRuleCommand(_ context.Context, args types.C
 	}
 
 	if configPath == "" {
-		regalDir := workspace.Path(".regal")
-		if err := os.MkdirAll(regalDir, 0o755); err != nil {
+		if err := os.MkdirAll(workspace.Path(".regal"), 0o755); err != nil {
 			return fmt.Errorf("failed to create .regal directory: %w", err)
 		}
 
@@ -313,9 +312,8 @@ func (l *LanguageServer) handleIgnoreRuleCommand(_ context.Context, args types.C
 		currentContent = outil.ByteSliceToString(content)
 	}
 
-	// default to empty set of rules
 	if strings.TrimSpace(currentContent) == "" {
-		currentContent = "rules: {}\n"
+		currentContent = "rules: {}\n" // default to empty set of rules
 	}
 
 	category := strings.TrimPrefix(*args.Diagnostic.Source, "regal/")

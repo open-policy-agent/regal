@@ -197,14 +197,8 @@ func TestMarshalConfigWithDefaultRuleConfigs(t *testing.T) {
 
 	conf := Config{
 		Defaults: Defaults{
-			Global: Default{
-				Level: "warn",
-			},
-			Categories: map[string]Default{
-				"bugs": {
-					Level: "error",
-				},
-			},
+			Global:     Default{Level: "warn"},
+			Categories: map[string]Default{"bugs": {Level: "error"}},
 		},
 		Rules: map[string]Category{
 			"bugs": {
@@ -217,12 +211,10 @@ func TestMarshalConfigWithDefaultRuleConfigs(t *testing.T) {
 		},
 	}
 
-	var buf bytes.Buffer
+	buf := new(bytes.Buffer)
+	enc, _ := yaml.NewDumper(buf, yaml.WithCompactSeqIndent(false))
 
-	enc := yaml.NewEncoder(&buf)
-	enc.SetIndent(2)
-
-	must.Equal(t, nil, enc.Encode(conf))
+	must.Equal(t, nil, enc.Dump(conf))
 
 	expect := `rules:
   default:
