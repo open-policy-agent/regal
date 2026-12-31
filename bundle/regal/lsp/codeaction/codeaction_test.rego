@@ -239,15 +239,17 @@ _diagnostics["use-assignment-operator"] := object.union(
 	{},
 )
 
-_ignore_rule(diagnostic) := {
-	"title": "Ignore this rule in config",
-	"kind": "quickfix",
-	"isPreferred": false,
-	"command": {
-		"arguments": [json.marshal({"diagnostic": diagnostic})],
-		"command": "regal.config.disable-rule",
-		"title": "Ignore this rule in config",
-		"tooltip": "Ignore this rule in config",
-	},
-	"diagnostics": [diagnostic],
+_ignore_rule(diagnostic) := expected if {
+	title := $`Ignore {diagnostic.code} rule in config`
+	expected := {
+		"title": title,
+		"kind": "quickfix",
+		"command": {
+			"arguments": [json.marshal({"diagnostic": diagnostic})],
+			"command": "regal.config.disable-rule",
+			"title": title,
+			"tooltip": title,
+		},
+		"diagnostics": [diagnostic],
+	}
 }

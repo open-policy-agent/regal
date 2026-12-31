@@ -57,15 +57,15 @@ actions contains action if {
 
 	some diagnostic in input.params.context.diagnostics
 
+	title := $"Ignore {diagnostic.code} rule in config"
 	action := {
-		"title": "Ignore this rule in config",
+		"title": title,
 		"kind": "quickfix",
 		"diagnostics": [diagnostic],
-		"isPreferred": false,
 		"command": {
-			"title": "Ignore this rule in config",
+			"title": title,
 			"command": "regal.config.disable-rule",
-			"tooltip": "Ignore this rule in config",
+			"tooltip": title,
 			"arguments": [json.marshal({"diagnostic": diagnostic})],
 		},
 	}
@@ -137,18 +137,42 @@ actions contains action if {
 # METADATA
 # description: All code actions for fixing reported diagnostics
 rules := {
-	"opa-fmt": ["Format using opa-fmt", ["target"]],
-	"use-rego-v1": ["Format for Rego v1 using opa fmt", ["target"]],
-	"use-assignment-operator": ["Replace = with := in assignment", ["target", "diagnostic"]],
-	"no-whitespace-comment": ["Format comment to have leading whitespace", ["target", "diagnostic"]],
-	"non-raw-regex-pattern": ["Replace \" with ` in regex pattern", ["target", "diagnostic"]],
+	"opa-fmt": [
+		"Format using opa-fmt",
+		["target"],
+	],
+	"use-rego-v1": [
+		"Format for Rego v1 using opa fmt",
+		["target"],
+	],
+	"use-assignment-operator": [
+		"Replace = with := in assignment",
+		["target", "diagnostic"],
+	],
+	"no-whitespace-comment": [
+		"Format comment to have leading whitespace",
+		["target", "diagnostic"],
+	],
+	"non-raw-regex-pattern": [
+		"Replace \" with ` in regex pattern",
+		["target", "diagnostic"],
+	],
 	"directory-package-mismatch": [
 		"Move file so that directory structure mirrors package path",
 		["target", "diagnostic"],
 	],
-	"prefer-equals-comparison": ["Replace = with == in comparison", ["target", "diagnostic"]],
-	"constant-condition": ["Remove constant condition", ["target", "diagnostic"]],
-	"redundant-existence-check": ["Remove redundant existence check", ["target", "diagnostic"]],
+	"prefer-equals-comparison": [
+		"Replace = with == in comparison",
+		["target", "diagnostic"],
+	],
+	"constant-condition": [
+		"Remove constant condition",
+		["target", "diagnostic"],
+	],
+	"redundant-existence-check": [
+		"Remove redundant existence check",
+		["target", "diagnostic"],
+	],
 }
 
 # METADATA
@@ -157,6 +181,10 @@ rules := {
 #   be hierarchical — if only contains "source" it matches all source actions,
 #   while "source.foo" matches only source actions with a "foo" prefix.
 # scope: document
-default only := ["quickfix", "source.explore", "source.createTest"]
+default only := [
+	"quickfix",
+	"source.explore",
+	"source.createTest",
+]
 
 only := input.params.context.only if input.params.context.only != []
