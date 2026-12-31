@@ -14,7 +14,6 @@ import (
 
 	"github.com/open-policy-agent/regal/internal/lsp/clients"
 	"github.com/open-policy-agent/regal/internal/lsp/connection"
-	"github.com/open-policy-agent/regal/internal/lsp/test"
 	"github.com/open-policy-agent/regal/internal/lsp/types"
 	"github.com/open-policy-agent/regal/internal/lsp/uri"
 	"github.com/open-policy-agent/regal/internal/test/must"
@@ -190,9 +189,10 @@ func TestNewFileTemplating(t *testing.T) {
 func TestTemplateWorkerSkipsDidOpenWhenTemplating(t *testing.T) {
 	t.Parallel()
 
-	receivedMessages := receivedMessagesMap{"policy.rego": make(chan []string, 10)}
 	tempDir := testutil.TempDirectoryOf(t, map[string]string{".regal/config.yaml": `{}`})
-	clientHandler := createPublishDiagnosticsHandler(t, test.DebugLogger(t), receivedMessages)
+	clientHandler := func(context.Context, *jsonrpc2.Conn, *jsonrpc2.Request) (any, error) {
+		return struct{}{}, nil
+	}
 	ls, connClient, ctx := createAndInitServer(t, tempDir, clientHandler)
 
 	// note that the template worker is not started, we simulate it's running
@@ -226,19 +226,11 @@ func TestTemplateWorkerSkipsDidOpenWhenTemplating(t *testing.T) {
 		TextDocument: types.TextDocumentItem{URI: newFileURI, LanguageID: "rego", Version: 1, Text: ""},
 	}
 
-	// Send didOpen while "templating" - should be skipped
-	if err := connClient.Notify(ctx, "textDocument/didOpen", params, nil); err != nil {
-		t.Fatalf("failed to send didOpen notification: %s", err)
+	// Send didOpen while "templating" - should be skipped.
+	// Use Call instead of Notify so the test waits for the didOpen handler to return.
+	if err := connClient.Call(ctx, "textDocument/didOpen", params, nil); err != nil {
+		t.Fatalf("failed to send didOpen request: %s", err)
 	}
-
-	// Wait for didOpen to complete
-	timeout = time.NewTimer(determineTimeout())
-	waitForViolations(t, "policy.rego", []string{}, []string{}, timeout, receivedMessages)
-
-	// Drain any additional pending diagnostics messages from workspace linting
-	// to avoid race condition where buffered messages from first didOpen are
-	// consumed by the second waitForViolations call
-	drainMessages(receivedMessages["policy.rego"])
 
 	// Cache should still have initial content because didOpen was skipped
 	cacheContent := testutil.MustBeOK(ls.cache.GetFileContents(newFileURI))(t)
@@ -263,16 +255,9 @@ func TestTemplateWorkerSkipsDidOpenWhenTemplating(t *testing.T) {
 		TextDocument: types.TextDocumentItem{URI: newFileURI, LanguageID: "rego", Version: 2, Text: newContent},
 	}
 
-	if err := connClient.Notify(ctx, "textDocument/didOpen", openParams, nil); err != nil {
-		t.Fatalf("failed to send second didOpen notification: %s", err)
+	if err := connClient.Call(ctx, "textDocument/didOpen", openParams, nil); err != nil {
+		t.Fatalf("failed to send second didOpen request: %s", err)
 	}
-
-	// Wait for second didOpen to complete
-	timeout = time.NewTimer(determineTimeout())
-	waitForViolations(t, "policy.rego", []string{}, []string{}, timeout, receivedMessages)
-
-	// Drain any pending messages before checking final state
-	drainMessages(receivedMessages["policy.rego"])
 
 	// Verify cache was updated
 	finalContent := testutil.MustBeOK(ls.cache.GetFileContents(newFileURI))(t)
