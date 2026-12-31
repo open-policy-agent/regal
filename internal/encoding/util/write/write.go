@@ -99,6 +99,7 @@ func Map[T any](enc *jsontext.Encoder, m map[string]T) error {
 
 	enc.WriteToken(jsontext.BeginObject)
 
+	//nolint:errchkjson
 	for k, v := range m {
 		_ = String(enc, k)
 		_ = json.MarshalEncode(enc, v)

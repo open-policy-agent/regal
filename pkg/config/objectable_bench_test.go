@@ -23,8 +23,8 @@ func TestToValueVsRastStructToValue(t *testing.T) {
 	v2 := rast.StructToValue(cfg)
 
 	if v1.Compare(v2) != 0 {
-		v1bs, _ := json.Marshal(v1, noast.Options)
-		v2bs, _ := json.Marshal(v2, noast.Options)
+		v1bs := must.Return(json.Marshal(v1, noast.Options))(t)
+		v2bs := must.Return(json.Marshal(v2, noast.Options))(t)
 
 		assert.JSONEqual(t, v1bs, v2bs)
 	}
