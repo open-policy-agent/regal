@@ -279,6 +279,8 @@ _name_range(term) := {
 	"start": {"line": term_range.start.line, "character": term_range.start.character + 1},
 	"end": {"line": term_range.end.line, "character": term_range.end.character - 1},
 } if {
+	term.type == "string"
+
 	term_range := range.parse(term.location)
-	term_range.end.character - term_range.start.character == count(term.value) + 2
+	term_range.end.character - term_range.start.character > count(term.value)
 } else := range.parse(term.location)

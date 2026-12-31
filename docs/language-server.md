@@ -103,7 +103,7 @@ like `data.pkg.rule`, and through an import like `pkg.rule`.
 
 Renaming a package changes the last name of its path. Regal changes the `package` line of each file, the import paths,
 and the uses of the import name. If an import has an alias, Regal changes the import path and leaves the alias and its uses
-as they are.
+as they are. Sub-packages, like `foo.bar.sub` when `foo.bar` is renamed, are renamed too.
 
 The new name must be a valid Rego name. It starts with a letter or an underscore, and contains only letters, numbers
 and underscores. It must not be a Rego keyword like `if` or `package`. If the name is not valid, Regal makes no change.

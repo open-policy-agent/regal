@@ -16,7 +16,7 @@ package_refs contains ref if {
 
 	ref := {
 		"uri": file,
-		"range": range.parse(regal.last(imp.path.value).location),
+		"range": _name_range(regal.last(imp.path.value)),
 		"kind": kind_read,
 	}
 }
@@ -50,7 +50,7 @@ package_refs contains ref if {
 
 	ref := {
 		"uri": file,
-		"range": range.parse(term.location),
+		"range": _name_range(term),
 		"kind": kind_read,
 	}
 }
@@ -67,7 +67,7 @@ package_refs contains ref if {
 
 	ref := {
 		"uri": file,
-		"range": range.parse(imp.path.value[count(_package_target) - 1].location),
+		"range": _name_range(imp.path.value[count(_package_target) - 1]),
 		"kind": kind_read,
 	}
 }
@@ -98,7 +98,7 @@ package_refs contains ref if {
 
 	ref := {
 		"uri": file,
-		"range": range.parse(value.value[count(_package_target) - count(imp_path)].location),
+		"range": _name_range(value.value[count(_package_target) - count(imp_path)]),
 		"kind": kind_read,
 	}
 }
@@ -113,7 +113,25 @@ package_refs contains ref if {
 
 	ref := {
 		"uri": file,
-		"range": range.parse(regal.last(module.package.path).location),
+		"range": _name_range(regal.last(module.package.path)),
+		"kind": kind_write,
+	}
+}
+
+# when renaming, the packages below the one at the cursor move along with it
+package_refs contains ref if {
+	_renaming
+	_package_target
+
+	some file, module in _scope
+
+	pkg_path := _term_values(module.package.path)
+	count(pkg_path) > count(_package_target)
+	array.slice(pkg_path, 0, count(_package_target)) == _package_target
+
+	ref := {
+		"uri": file,
+		"range": _name_range(module.package.path[count(_package_target) - 1]),
 		"kind": kind_write,
 	}
 }
@@ -130,6 +148,17 @@ _package_imports contains [file, module, imp] if {
 _in_package(path, package_path) if count(path) == count(package_path)
 
 _in_package(path, package_path) if _is_known_path(array.slice(path, 0, count(package_path) + 1))
+
+# when renaming, the packages below it count too, and the rules in them, but not other data under the same path
+_in_package(path, _) if {
+	_renaming
+	_is_package_path(path)
+}
+
+_in_package(path, _) if {
+	_renaming
+	_rules_of_paths({path}) != set()
+}
 
 # the path of the package at the cursor
 _package_target := _term_values(find.package_at_position.path)

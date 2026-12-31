@@ -281,6 +281,128 @@ z if data.foo.bar.allow`
 	}}
 }
 
+test_rename_package_with_sub_packages if {
+	policies := {
+		"file:///a.rego": "package p\n\nallow if input.a",
+		"file:///b.rego": "package p.sub\n\nallow if input.b\n\nconf.a := 1",
+		"file:///c.rego": "package p.sub.deep\n\nallow if input.c",
+		"file:///d.rego": `package app
+
+import data.p.sub
+import data.p.sub as s
+import data.p.sub.allow
+
+a if sub.allow
+b if s.allow
+c if data.p.sub.allow
+d := data.p.sub
+e if data.p.sub.deep.allow
+f := data["p"].sub
+g if data.pp.allow
+h if data.p.unknown
+i if data.p.sub.unknown
+j if data.p.sub.conf.unknown`,
+		"file:///e.rego": "package pp\n\nallow if input.e",
+	}
+	modules := {file: regal.parse_module(file, src) | some file, src in policies}
+
+	resp := rename.result.response with data.workspace.parsed as modules
+		with input.params.textDocument.uri as "file:///a.rego"
+		with input.params.position as {"line": 0, "character": 8}
+		with input.params.newName as "q"
+		with input.regal as modules["file:///a.rego"].regal
+		with input.method as "textDocument/rename"
+
+	resp == {"changes": {
+		"file:///a.rego": {
+			{"newText": "q", "range": {"start": {"line": 0, "character": 8}, "end": {"line": 0, "character": 9}}},
+		},
+		"file:///b.rego": {
+			{"newText": "q", "range": {"start": {"line": 0, "character": 8}, "end": {"line": 0, "character": 9}}},
+		},
+		"file:///c.rego": {
+			{"newText": "q", "range": {"start": {"line": 0, "character": 8}, "end": {"line": 0, "character": 9}}},
+		},
+		"file:///d.rego": {
+			{"newText": "q", "range": {"start": {"line": 2, "character": 12}, "end": {"line": 2, "character": 13}}},
+			{"newText": "q", "range": {"start": {"line": 3, "character": 12}, "end": {"line": 3, "character": 13}}},
+			{"newText": "q", "range": {"start": {"line": 4, "character": 12}, "end": {"line": 4, "character": 13}}},
+			{"newText": "q", "range": {"start": {"line": 8, "character": 10}, "end": {"line": 8, "character": 11}}},
+			{"newText": "q", "range": {"start": {"line": 9, "character": 10}, "end": {"line": 9, "character": 11}}},
+			{"newText": "q", "range": {"start": {"line": 10, "character": 10}, "end": {"line": 10, "character": 11}}},
+			{"newText": "q", "range": {"start": {"line": 11, "character": 11}, "end": {"line": 11, "character": 12}}},
+		},
+	}}
+}
+
+test_rename_package_sub_package_through_parent_import if {
+	policies := {
+		"file:///a.rego": "package foo.bar\n\nallow if input.a",
+		"file:///b.rego": "package foo.bar.sub\n\nallow if input.b",
+		"file:///c.rego": `package app
+
+import data.foo
+import data.foo as f
+
+x if foo.bar.sub.allow
+y if f.bar.sub.allow
+z := foo.bar.sub
+q := foo["bar"].sub
+r := data.foo["bar"].sub
+u if foo.bar.unknown
+v if foo.bar.sub.unknown`,
+	}
+	modules := {file: regal.parse_module(file, src) | some file, src in policies}
+
+	resp := rename.result.response with data.workspace.parsed as modules
+		with input.params.textDocument.uri as "file:///a.rego"
+		with input.params.position as {"line": 0, "character": 13}
+		with input.params.newName as "qux"
+		with input.regal as modules["file:///a.rego"].regal
+		with input.method as "textDocument/rename"
+
+	resp == {"changes": {
+		"file:///a.rego": {
+			{"newText": "qux", "range": {"start": {"line": 0, "character": 12}, "end": {"line": 0, "character": 15}}},
+		},
+		"file:///b.rego": {
+			{"newText": "qux", "range": {"start": {"line": 0, "character": 12}, "end": {"line": 0, "character": 15}}},
+		},
+		"file:///c.rego": {
+			{"newText": "qux", "range": {"start": {"line": 5, "character": 9}, "end": {"line": 5, "character": 12}}},
+			{"newText": "qux", "range": {"start": {"line": 6, "character": 7}, "end": {"line": 6, "character": 10}}},
+			{"newText": "qux", "range": {"start": {"line": 7, "character": 9}, "end": {"line": 7, "character": 12}}},
+			{"newText": "qux", "range": {"start": {"line": 8, "character": 10}, "end": {"line": 8, "character": 13}}},
+			{"newText": "qux", "range": {"start": {"line": 9, "character": 15}, "end": {"line": 9, "character": 18}}},
+		},
+	}}
+}
+
+test_rename_package_with_quoted_name if {
+	policies := {
+		"file:///a.rego": "package foo[\"b-r\"]\n\nallow if input.a",
+		"file:///b.rego": "package foo[\"b\\u002dr\"].sub\n\nimport data.foo[\"b-r\"] as b\n\nallow if b.allow",
+	}
+	modules := {file: regal.parse_module(file, src) | some file, src in policies}
+
+	resp := rename.result.response with data.workspace.parsed as modules
+		with input.params.textDocument.uri as "file:///a.rego"
+		with input.params.position as {"line": 0, "character": 13}
+		with input.params.newName as "bar"
+		with input.regal as modules["file:///a.rego"].regal
+		with input.method as "textDocument/rename"
+
+	resp == {"changes": {
+		"file:///a.rego": {
+			{"newText": "bar", "range": {"start": {"line": 0, "character": 13}, "end": {"line": 0, "character": 16}}},
+		},
+		"file:///b.rego": {
+			{"newText": "bar", "range": {"start": {"line": 0, "character": 13}, "end": {"line": 0, "character": 21}}},
+			{"newText": "bar", "range": {"start": {"line": 2, "character": 17}, "end": {"line": 2, "character": 20}}},
+		},
+	}}
+}
+
 test_rename_import_not_supported[name] if {
 	policy := `package p
 
