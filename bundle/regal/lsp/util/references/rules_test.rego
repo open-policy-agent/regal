@@ -481,3 +481,15 @@ foo if input.b`,
 		},
 	}[cursor]
 }
+
+test_rule_key_with_an_array_is_not_a_quoted_name if {
+	[tdp, module] := testing.at_cursor(`allowed[["adm@in", "write"]] := true`)
+
+	refs := references.refs
+		with input as object.union(tdp, {"params": {"context": {"includeDeclaration": true}}})
+		with data.workspace.parsed["file:///p.rego"] as module
+
+	{ref.range | some ref in refs} == {
+		{"start": {"line": 2, "character": 8}, "end": {"line": 2, "character": 26}},
+	}
+}
