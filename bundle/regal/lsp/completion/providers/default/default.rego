@@ -33,6 +33,8 @@ items contains item if {
 
 	startswith("default", line)
 
+	edit_range := location.from_start_of_line_to_position(input.params.position)
+
 	some name in ast.rule_and_function_names
 
 	item := {
@@ -40,7 +42,7 @@ items contains item if {
 		"kind": kind.keyword,
 		"detail": $"add default assignment for {name} rule",
 		"textEdit": {
-			"range": location.from_start_of_line_to_position(input.params.position),
+			"range": edit_range,
 			"newText": $"default {name} := ",
 		},
 	}

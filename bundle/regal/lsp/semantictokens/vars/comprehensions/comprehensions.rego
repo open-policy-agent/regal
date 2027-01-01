@@ -25,6 +25,8 @@ _declared_var_names contains name if {
 # METADATA
 # description: Extract comprehension variable declarations from array/set/object comprehensions
 result contains token if {
+	modifiers := bits.lsh(1, 1)
+
 	comprehension := ast.found.comprehensions[_][_]
 
 	some expr in comprehension.value.body
@@ -39,13 +41,15 @@ result contains token if {
 		"col": var_loc.col - 1,
 		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
-		"modifiers": bits.lsh(1, 1),
+		"modifiers": modifiers,
 	}
 }
 
 # METADATA
 # description: Extract comprehension variable references in the output
 result contains token if {
+	modifiers := bits.lsh(1, 2)
+
 	comprehension := ast.found.comprehensions[_][_]
 
 	output_vars := array.flatten([
@@ -64,7 +68,7 @@ result contains token if {
 		"col": var_loc.col - 1,
 		"length": var_loc.end.col - var_loc.col,
 		"type": 1,
-		"modifiers": bits.lsh(1, 2),
+		"modifiers": modifiers,
 	}
 }
 

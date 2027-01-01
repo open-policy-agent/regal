@@ -20,6 +20,8 @@ items contains item if {
 	line := input.regal.file.lines[input.params.position.line]
 	not startswith(line, "default")
 
+	edit_range := location.from_start_of_line_to_position(input.params.position)
+
 	some label in _suggested_names
 
 	startswith(label, line)
@@ -33,7 +35,7 @@ items contains item if {
 			"value": $`"{label}" is a common rule name`,
 		},
 		"textEdit": {
-			"range": location.from_start_of_line_to_position(input.params.position),
+			"range": edit_range,
 			"newText": $"{label} ",
 		},
 	}
