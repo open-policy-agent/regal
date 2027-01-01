@@ -140,11 +140,12 @@ test_preparerename_import_not_supported[name] if {
 	policy := `package p
 
 import data.pkgb as wow
+import data.ext
 
-allow if wow.b == 1`
+allow if ext.b == 1`
 	module := regal.parse_module("p.rego", policy)
 
-	some name, position in {"path": [2, 10], "alias": [2, 21], "use": [4, 10]}
+	some name, position in {"path": [3, 10], "path with alias": [2, 10], "use": [5, 10]}
 
 	resp := preparerename.result.response
 		with data.workspace.parsed["file:///p.rego"] as module
@@ -154,6 +155,29 @@ allow if wow.b == 1`
 		with input.method as "textDocument/prepareRename"
 
 	resp == null
+}
+
+test_preparerename_import_alias[name] if {
+	policy := `package p
+
+import data.pkgb as wow
+
+allow if wow.b == 1`
+	module := regal.parse_module("p.rego", policy)
+
+	some name, start in {
+		"alias": {"line": 2, "character": 20},
+		"use": {"line": 4, "character": 9},
+	}
+
+	resp := preparerename.result.response
+		with data.workspace.parsed["file:///p.rego"] as module
+		with input.params.textDocument.uri as "file:///p.rego"
+		with input.params.position as {"line": start.line, "character": start.character + 1}
+		with input.regal as module.regal
+		with input.method as "textDocument/prepareRename"
+
+	resp == {"start": start, "end": {"line": start.line, "character": start.character + 3}}
 }
 
 test_preparerename_assign_var[name] if {

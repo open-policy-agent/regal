@@ -87,23 +87,26 @@ import_at_position := imp if {
 # METADATA
 # description: |
 #   find the import statement at input.params.position, if the position is on its alias.
-#   The alias has no location in the AST, so it is found in the text following the import path.
 # schemas:
 #   - input.params: schema.regal.lsp.textdocumentposition
 import_alias_at_position := imp if {
 	some imp in data.workspace.parsed[input.params.textDocument.uri].imports
 
-	imp.alias
+	range.contains_position(alias_range(imp), input.params.position)
+}
 
+# METADATA
+# description: |
+#   the range of the alias of an import in the current file, if it has one.
+#   The alias has no location in the AST, so it is found in the text following the import path.
+alias_range(imp) := {
+	"start": {"line": path_end.line, "character": start},
+	"end": {"line": path_end.line, "character": start + count(imp.alias)},
+} if {
 	path_end := range.parse(imp.path.location).end
-
-	input.params.position.line == path_end.line
 
 	rest := substring(input.regal.file.lines[path_end.line], path_end.character, -1)
 	start := path_end.character + count(regex.find_n(`^\s+as\s+`, rest, 1)[0])
-
-	input.params.position.character >= start
-	input.params.position.character <= start + count(imp.alias)
 }
 
 # METADATA

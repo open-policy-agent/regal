@@ -124,7 +124,7 @@ rule_refs contains ref if {
 	some file, module in _scope
 	some imp in module.imports
 	_term_values(imp.path.value) == _rule_target
-	not _renaming_alias(imp)
+	not _renaming or not imp.alias
 
 	ident := ast.imported_identifier(imp)
 
@@ -184,6 +184,7 @@ _rule_target := path if {
 
 	some imp in _module.imports
 	ast.imported_identifier(imp) == var.value
+	not _renaming or not imp.alias
 
 	path := _term_values(imp.path.value)
 	_is_known_path(path)
