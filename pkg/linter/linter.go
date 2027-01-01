@@ -116,6 +116,8 @@ var (
 		rast.Item("file", aggregateObject),
 	)}
 
+	aggregateReportTerm = ast.VarTerm("aggregate_report")
+
 	internalPreparedNoticesPath = storage.Path{"internal", "prepared", "notices"}
 	preparedPath                = internalPreparedNoticesPath[:2]
 
@@ -652,12 +654,19 @@ func (l Linter) prepareData(conf *config.Config) ast.Object {
 		rules[category] = make([]*ast.Term, 0, len(categoryRules))
 	}
 
+	// Rules that only report in the aggregate stage, which is skipped when linting a single file.
+	var aggregateRules []*ast.Term
+
 	for _, b := range l.ruleBundles { // Add all built-in rules
 		for _, module := range b.Modules {
 			if ref := module.Parsed.Package.Path[1:]; len(ref) == 4 && rast.Text(ref[1]) == "rules" {
 				category := rast.Text(ref[2])
 
 				rules[category] = append(rules[category], ref[3])
+
+				if definesAggregateReport(module.Parsed) {
+					aggregateRules = append(aggregateRules, ref[3])
+				}
 			}
 		}
 	}
@@ -666,6 +675,10 @@ func (l Linter) prepareData(conf *config.Config) ast.Object {
 		if ref := module.Package.Path[1:]; len(ref) == 5 && rast.Text(ref[2]) == "rules" {
 			category := rast.Text(ref[3])
 			rules[category] = append(rules[category], ref[4])
+
+			if definesAggregateReport(module) {
+				aggregateRules = append(aggregateRules, ref[4])
+			}
 		}
 	}
 
@@ -683,8 +696,15 @@ func (l Linter) prepareData(conf *config.Config) ast.Object {
 			rast.Item("path_prefix", ast.InternedTerm(l.pathPrefix)),
 			rast.Item("prepared", ast.InternedNullTerm),
 			rast.Item("rules", ast.NewTerm(rulesObj)),
+			rast.Item("aggregate_rules", ast.SetTerm(aggregateRules...)),
 		)),
 	)
+}
+
+func definesAggregateReport(module *ast.Module) bool {
+	return slices.ContainsFunc(module.Rules, func(rule *ast.Rule) bool {
+		return rule.Head.Ref()[0].Equal(aggregateReportTerm)
+	})
 }
 
 func toReport(result ogre.Result[lintContext]) (*report.Report, error) {
