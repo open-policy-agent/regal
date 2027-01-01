@@ -58,6 +58,8 @@ rules:
     var-shadows-builtin:
       level: error
       except-names: []
+    with-override:
+      level: error
     zero-arity-function:
       level: ignore
   custom:
