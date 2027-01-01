@@ -21,11 +21,11 @@ package_refs contains ref if {
 	}
 }
 
-# uses of the import name
+# uses of the import name. When renaming, not those of an alias, as that is not the name of the package
 package_refs contains ref if {
 	some [file, module, imp] in _package_imports
 
-	not _renaming_alias(imp)
+	not _renaming or not imp.alias
 
 	ident := ast.imported_identifier(imp)
 
@@ -142,11 +142,4 @@ _package_target := path if {
 
 	some module in data.workspace.parsed
 	_term_values(module.package.path) == path
-}
-
-# an alias is the name of the import, not of the package, so renaming the package leaves its uses alone
-_renaming_alias(imp) if {
-	_renaming
-
-	ast.imported_identifier(imp) != regal.last(imp.path.value).value
 }

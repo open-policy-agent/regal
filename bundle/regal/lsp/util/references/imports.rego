@@ -9,8 +9,9 @@ import data.regal.lsp.util.range
 # METADATA
 # description: |
 #   References to the import at the cursor within the same file, i.e. every use of its identifier.
+#   When renaming, only that of an alias, as an import without one is named by its path.
 _import_refs contains ref if {
-	not _renaming
+	_renamed_alias_range or not _renaming
 	not _rule_target
 
 	_import.path.value[0].value in {"input", "data"}
@@ -39,6 +40,22 @@ _import_refs contains ref if {
 		"range": range.parse(_import.path.location),
 		"kind": kind_write,
 	}
+}
+
+_import_refs contains ref if {
+	not _rule_target
+
+	ref := {
+		"uri": input.params.textDocument.uri,
+		"range": _renamed_alias_range,
+		"kind": kind_write,
+	}
+}
+
+_renamed_alias_range := find.alias_range(_import) if {
+	_renaming
+
+	not find.import_at_position
 }
 
 _uses_of(rule, name) := [var |

@@ -17,7 +17,7 @@ import data.regal.lsp.util.references
 default result["response"] := null
 
 result["response"] := ref.range if {
-	some ref in ((references.variable_refs | references.rule_refs) | references.package_refs)
+	some ref in references.refs
 
 	ref.uri == input.params.textDocument.uri
 

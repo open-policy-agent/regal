@@ -96,10 +96,11 @@ in your editor. Regal can rename:
 - Variables declared with `:=`, `some`, `every` and in comprehensions
 - Rules and functions
 - Packages, from the `package` line or from an import of the package
+- Import aliases
 
-Regal renames variables within the file. It renames function arguments in all heads of the function, in any file of the
-package. It renames rules and functions in all files of the workspace. This includes uses by bare name, by full path
-like `data.pkg.rule`, and through an import like `pkg.rule`.
+Regal renames variables and import aliases within the file. It renames function arguments in all heads of the function,
+in any file of the package. It renames rules and functions in all files of the workspace. This includes uses by bare
+name, by full path like `data.pkg.rule`, and through an import like `pkg.rule`.
 
 Renaming a package changes the last name of its path. Regal changes the `package` line of each file, the import paths,
 and the uses of the import name. If an import has an alias, Regal changes the import path and leaves the alias and its uses
