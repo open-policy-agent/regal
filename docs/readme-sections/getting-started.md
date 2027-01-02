@@ -60,3 +60,20 @@ page, and published Docker images at the [packages](https://github.com/open-poli
 page.
 
 </details>
+
+### Upgrading Regal
+
+To upgrade an existing installation, use the same installation method you used originally, then verify the new version
+with `regal version`. Review the [release notes](https://github.com/open-policy-agent/regal/releases) for notable changes
+before upgrading.
+
+- **Homebrew:** run `brew update && brew upgrade regal`.
+- **mise:** run `mise use -g regal@latest`.
+- **Manual download:** download the latest binary for your platform again and replace the existing `regal` executable in
+  your `PATH`.
+- **Docker:** run `docker pull ghcr.io/open-policy-agent/regal:latest`.
+- **Community packages:** upgrade with your package manager. These packages are maintained by their respective
+  communities and may not always have the latest Regal version available.
+
+Editor extensions that invoke Regal from your `PATH` will use the updated binary. Update the extension itself through
+your editor's extension manager if you also want the latest client-side fixes.
